@@ -1,0 +1,56 @@
+---
+title: Project overview
+type: project-overview
+status: current
+updated: 2026-11-16
+tags:
+  - project
+---
+
+# Project overview
+
+## What it is
+
+Barcoded is a C#/.NET library that draws one-dimensional (linear) barcodes as images. Besides the image it can return the bar and space widths ([[04-Applications/Barcoded|vectors]]) and a string with the encoded data for Zebra ZPL label printers ([[02-Architecture/ZPL-Output]]). Details of the code are in [[04-Applications/Barcoded]] and [[02-Architecture/System-Overview]].
+
+Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](../../Barcoded/Enums.cs) (the enum member name, then the `Description` attribute text exactly as written in the source):
+
+- `Code128ABC`: "Code 128 Start A"
+- `Code128BAC`: "Code 128 Start B"
+- `Code128AB`: "Code 128 Start A Supress C"
+- `Code128BA`: "Code 128 Start B Supress C"
+- `GS1128`: "GS1-128"
+- `Code39`: "Code 39"
+- `Code39Full`: "Code 39 Full ASCII"
+- `Code39C`: "Code 39 With Check Digit"
+- `Code39FullC`: "Code 39 Full ASCII With Check Digit"
+- `I2of5`: "Interleaved 2 of 5"
+- `I2of5C`: "Interleaved 2 of 5 With Check Digit"
+- `Ean13`: "EAN-13"
+- `UpcA`: "UPC-A"
+- `Ean8`: "EAN-8"
+
+## Origin
+
+- The library continues an existing open-source tool: the upstream project is `brettreynolds/Barcoded-dotNet-Framework` on GitHub (named in [README](../../README.md) and in the Git remote called `upstream`). The user states that the original developer did not update it further. The last upstream commit is `6ae2734` (2020-04-22).
+- This repository is a fork (Git remote `origin`). Its own commits start on 2025-06-07: conversion to .NET 8 with the Upgrade Assistant (`9860a80`) and migration to SkiaSharp (`238e309`). Commit messages are history, not decisions (see [[00-Project/Project-History]]).
+- There is no client and there are no stakeholders (stated by the user on 2026-11-16). The user continues the project.
+
+## Licence
+
+GPL-3.0: the licence text is in [LICENSE](../../LICENSE) and `Barcoded/Barcoded.nuspec` declares `GPL-3.0-only`. `AUD-2026-001` ([[07-Audits/Audit-Records/AUD-2026-001]]) adds a remark that closed-source software that distributes the library has GPL obligations; that remark is the report's, not a legal opinion confirmed by the project.
+
+## Technology (from the project files)
+
+- `Barcoded/Barcoded.csproj`: SDK-style class library, C#; `TargetFrameworks` = `netframework4.6.2;netstandard2.0;net8.0`; one package reference, `SkiaSharp` 3.119.0. See [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]] for the first target.
+- `Barcoded.sln` (root) lists the library project.
+- Details and dependencies: [[10-Development/Dependencies]].
+
+## Stated purpose of the ZPL output (user, 2026-11-16)
+
+The user stated that the ZPL output is meant to make it possible to generate the correct command to print a barcode with the ZPL language of Zebra printers (many other printers also emulate ZPL). This is a statement of purpose, not an approved requirement. What the library generates today differs from a complete command; see [[02-Architecture/ZPL-Output]] and [[07-Audits/Follow-Up/Proposed-Findings]]. The printer language itself is summarised in [[02-Architecture/ZPL-Language-Reference]].
+
+## Not known
+
+- Which printer models and firmware will receive the ZPL; the manufacturer manual that is stored in the project covers the language, not a specific model ([[12-References/External-Documentation]]).
+- Whether the library is published as a package: `Barcoded.nuspec` still contains the original author's data (owner, URLs, 2019 copyright); the audit reports that the SDK project does not read it ([[07-Audits/Findings/FIND-017]]), which was not rechecked.

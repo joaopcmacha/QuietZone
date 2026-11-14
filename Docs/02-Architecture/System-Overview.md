@@ -1,0 +1,40 @@
+---
+title: System overview
+type: architecture
+status: current
+updated: 2026-11-16
+tags:
+  - architecture
+---
+
+# System overview
+
+One library (`Barcoded`). No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
+
+## Generation flow (read in the source)
+
+```mermaid
+flowchart LR
+    A[LinearBarcode] --> B[LinearEncoder subclass]
+    B --> C[Validator Parse]
+    C --> D[Encode: LinearEncoding]
+    D --> E[LinearRenderer: SkiaSharp image]
+    E --> F[SKBitmap + LinearVectors]
+    B --> G[ZplEncode string]
+```
+
+1. The caller creates a `LinearBarcode` with a value and a symbology (`Symbology` enum, or a string name). The constructor picks the encoder: `Code128Encoder` for `Code128ABC`, `Code128BAC`, `Code128AB`, `Code128BA` and `GS1128`; `Code39Encoder` for the four Code 39 symbologies; `Interleaved2Of5Encoder` for `I2of5` and `I2of5C`; `Ean138Encoder` for `Ean13`, `UpcA` and `Ean8`. An unknown enum value or an unknown string name gives a `Code128BAC` encoder ([LinearBarcode.cs](../../Barcoded/LinearBarcode.cs)); [[07-Audits/Findings/FIND-006]] reports this as a problem.
+2. `LinearEncoder.GetImage` clears the previous `LinearEncoding`, calls `Generate` (the symbology validator's `Parse` produces `EncodedValue`, then `Encode` fills `LinearEncoding` and `ZplEncode`) and passes the encoder to `LinearRenderer.DrawImageMemoryStream` ([LinearEncoder.cs](../../Barcoded/LinearEncoder.cs)).
+3. `LinearBarcode` decodes the produced bytes into an `SKBitmap` (`Image`) and builds `LinearVectors` from the encoder.
+4. `ImageWriter` (base class of `LinearBarcode`) provides `SaveToFile` and `SaveImageToFile`; `ImageDpiInjector` writes the DPI into the image bytes.
+
+How these classes are used in detail is in [[04-Applications/Barcoded]]. Internal behaviour of the renderer and of the encoding algorithms was not read in full ([[00-Project/Scope]]).
+
+## Shared and per-symbology parts
+
+- Shared: `LinearEncoder` (settings and base logic), `LinearEncoding`, `LinearSymbol`, `LinearPattern`, `LinearModule`, `LinearVectors`, `LinearHelpers`, `ImageHelpers`, `LinearRenderer`, `ImageWriter`, `ImageDpiInjector`, `Enums`, `ILinearValidator`.
+- Per symbology: `Code128Encoder` + `Code128Validator`, `Code39Encoder` + `Code39Validator`, `Ean138Encoder` + `Ean138Validator`, `Interleaved2of5Encoder` + `Interleaved2of5Validator`.
+
+## Constraints visible in the project files
+
+Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; dependency on `SkiaSharp` 3.119.0 ([[10-Development/Dependencies]]).

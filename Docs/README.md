@@ -1,0 +1,26 @@
+---
+title: Barcoded documentation
+type: index
+status: current
+updated: 2026-11-16
+tags:
+  - index
+---
+
+# Barcoded documentation
+
+Knowledge base for the Barcoded library (a continuation of an existing open-source barcode library). It separates what the code does, what was requested or approved, what audits found and what manufacturer documents say. Read [[00-Project/Conventions]] first for the status words and rules.
+
+## Navigation
+
+- Project: [[00-Project/Overview]], [[00-Project/Scope]], [[00-Project/Conventions]], [[00-Project/Project-History]], [[00-Project/Progress]]
+- Architecture: [[02-Architecture/System-Overview]], [[02-Architecture/ZPL-Output]] (what the code does), [[02-Architecture/ZPL-Language-Reference]] (what the manual says)
+- Applications: [[04-Applications/Barcoded]]
+- Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved)
+- Audits: [[07-Audits/README]], [[07-Audits/Follow-Up/Proposed-Findings]]
+- Technical debt: [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]
+- Development: [[10-Development/Dependencies]]
+- Templates: [[11-Templates/Finding]], [[11-Templates/Change-Request]]
+- References: [[12-References/External-Documentation]]
+
+Not created because nothing is established for them: client and business context, equipment records (no printer model identified), decisions (ADRs), operations procedures.

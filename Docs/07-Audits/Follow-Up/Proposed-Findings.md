@@ -1,0 +1,43 @@
+---
+title: Proposed findings (not opened)
+type: audit-follow-up
+status: proposed
+request_origin: "Proposed by the assistant"
+approval_status: "Not established"
+updated: 2026-11-16
+tags:
+  - audit
+  - proposal
+---
+
+# Proposed findings (not opened)
+
+These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Language-Reference]]) with the output of the library ([[02-Architecture/ZPL-Output]]) on 2026-11-16. They are proposals: no finding identifier was assigned and none is opened until the user approves. Facts marked "observed" were obtained by running a copy of the library; nothing was verified on a printer.
+
+## P-1. EAN-13 ZPL string loses the first digit
+
+- Observed: `Ean13` with `5901234123457` gives `90123412345` (11 digits), and with `590123412345` also `90123412345`.
+- Manual (page 109): `^BE` field data is exactly 12 characters and is padded on the left with zeros.
+- Consequence if the string is used as `^BE` data: the printer would receive 11 digits and pad a leading `0`, so the printed number would differ from the intended one. Not verified on a printer.
+- Source: the loop in [Ean138Encoder.cs](../../../Barcoded/Ean138Encoder.cs) starts at position 1 for EAN-13 and adds only those digits to `ZplEncode`.
+
+## P-2. Code 39 with check digit: the ZPL string has no check information
+
+- Observed: `Code39C` and `Code39` give the same string for `ABC-123`.
+- Manual (page 70): `^B3` has a Mod-43 check-digit parameter; the printer generates the start and stop characters.
+- Open question: whether the caller is expected to set that parameter itself. The library does not generate the command (see [[02-Architecture/ZPL-Output]]), so the symbology choice (`Code39C`) is not reflected in the string.
+
+## P-3. A `>` in Code 128 data is not escaped
+
+- Observed: `A>B` gives `>:A>B`.
+- Manual (pages 95 and 96): `>` followed by a character is an invocation code inside `^FD` data; the extracted table also lists a code for a literal `>` (garbled, check the PDF).
+- Unconfirmed: what a printer does with `>B`. Possible misinterpretation of user data that contains `>`.
+
+## P-4. Subset A characters are written as two-digit symbol values
+
+- Observed: Code128ABC with a control character U+0001 gives `>:Ab>765>6x`; the code writes the symbol value (`65`) for subset A characters.
+- The manual text read does not show how control characters are given in `^FD`; `^FH` hexadecimal escapes exist (page 193). Whether the two-digit form is accepted by printers is not established.
+
+## What would be needed to decide
+
+Printer tests (or the manual pages for each case) and the user's decision on whether `ZplEncode` should stay a data string or become a complete command ([[00-Project/Overview]]).

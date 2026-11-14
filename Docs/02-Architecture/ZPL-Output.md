@@ -1,0 +1,48 @@
+---
+title: ZPL output of the library (software implementation)
+type: integration-implementation
+status: current
+implementation_state: "Implemented (partly observed by execution of a copy)"
+updated: 2026-11-16
+tags:
+  - architecture
+  - zpl
+  - implementation
+---
+
+# ZPL output of the library (software implementation)
+
+This page describes only what the project's code does. What the printer language defines is in [[02-Architecture/ZPL-Language-Reference]]; the two are kept apart on purpose.
+
+## What the code produces
+
+- Public entry point: `LinearBarcode.ZplEncode` (read-only property, [LinearBarcode.cs](../../Barcoded/LinearBarcode.cs) line 80). It calls `Encoder.Generate(ValueToEncode)` and returns `Encoder.ZplEncode`, an internal string that each encoder fills in `Encode` ([LinearEncoder.cs](../../Barcoded/LinearEncoder.cs) line 80).
+- The string is only the data to place inside a `^FD` field: no `^XA`, `^XZ`, `^FO`, `^BY`, `^FS` or barcode command (`^BC`, `^B3`, `^B2`, `^BE`, `^BU`, `^B8`) is generated anywhere in the C# or VB source (searched on 2026-11-16 for the text `^B`, `^F` and `^X`). The caller has to build the rest of the label. [README](../../README.md) calls it "Output to ZPL string".
+- The user's stated purpose (generating the complete, correct print command, see [[00-Project/Overview]]) is therefore not implemented; it is not recorded as a requirement because it has not been approved as one.
+
+## How each encoder fills the string (read in the source)
+
+- **Code 128 family and GS1-128** ([Code128Encoder.cs](../../Barcoded/Code128Encoder.cs)): `EncodeSection` appends an invocation code for every start or subset change, then the characters. Mapping in `GetZplFunction` (line 670 onwards), complete: `SAB` `>9`; `SBA` `>:`; `AC` and `BC` `>5`; `AB` and `CB` `>6`; `BA` and `CA` `>7`; `A` `>9`; `B` `>:`; `C` `>;`; `FNC1` `>8`; anything else gives an empty string. For GS1-128 an FNC1 (`>8`) is appended right after the first start code. In subset C the digit pairs are appended as they are; in subset A each symbol value is appended as two digits ("0" + value, last two characters); in subset B the characters are appended as they are.
+- **Code 39** ([Code39Encoder.cs](../../Barcoded/Code39Encoder.cs)): the (full-ASCII expanded) characters, without start or stop `*` and without the check character.
+- **Interleaved 2 of 5** ([Interleaved2of5Encoder.cs](../../Barcoded/Interleaved2of5Encoder.cs)): `EncodedValue`, with the check digit appended when the symbology is `I2of5C`.
+- **EAN-13, UPC-A, EAN-8** ([Ean138Encoder.cs](../../Barcoded/Ean138Encoder.cs)): the digits between the start and end points of the symbol (see the observed values below).
+
+## Observed output (execution of a copy)
+
+On 2026-11-16 a copy of the library source (net8.0, SkiaSharp 3.119.0, .NET SDK 10.0.404) was compiled outside the project and `LinearBarcode.ZplEncode` was printed for these inputs. These are observations, not specifications.
+
+- Code128BAC, `Abc123456` gives `>:Abc>5123456`.
+- Code128BAC, `1234567890` gives `>;1234567890`.
+- Code128BAC, `A>B` gives `>:A>B` (the `>` is passed through unchanged).
+- Code128ABC, `Ab` + control character U+0001 + `x` gives `>:Ab>765>6x`.
+- GS1128, `0105601234567892` gives `>;>80105601234567892`.
+- Code39, `ABC-123` gives `ABC-123`; Code39C, same input, gives the same string (no check character).
+- Code39Full, `abc` gives `+A+B+C`.
+- I2of5, `12345678` gives `12345678`; I2of5C, `1234567` gives `12345670`; I2of5, `123` gives `0123`.
+- Ean13, `5901234123457` gives `90123412345`; Ean13, `590123412345` gives `90123412345`.
+- UpcA, `036000291452` gives `03600029145`.
+- Ean8, `96385074` gives `9638507`; `9638507` gives `9638507`.
+
+## Open points
+
+Four differences between this output and the manual's field-data rules are listed in [[07-Audits/Follow-Up/Proposed-Findings]] for the user to decide. They are not findings yet.
