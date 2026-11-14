@@ -322,6 +322,27 @@ namespace Barcoded
             }
         }
 
+        private Rotation _rotation = Rotation.None;
+        /// <summary>
+        /// Clockwise rotation of the image.
+        /// Only the image is rotated; TargetWidth, BarcodeHeight, BarcodeWidth and Vectors refer to the unrotated barcode.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Value is not a defined Rotation (e.g. an integer cast to it).</exception>
+        public Rotation Rotation
+        {
+            get => _rotation;
+            set
+            {
+                // Casts and VB Option Strict Off still let any integer through; other angles would blur the bars.
+                if (!Enum.IsDefined(typeof(Rotation), value))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), value, "Rotation must be None, Rotate90, Rotate180 or Rotate270.");
+                }
+                _rotation = value;
+                PropertyChanged = true;
+            }
+        }
+
         /// <summary>
         /// Gets or sets the image codec format using Barcoded.ImageFormat.
         /// </summary>

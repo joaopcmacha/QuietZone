@@ -63,7 +63,13 @@ LinearBarcode newBarcode = new LinearBarcode("SomeValue", Symbology.Code128BAC)
   newBarcode.Encoder.Quietzone = true;
   ```
   
+* **Rotate image** (clockwise; keeps the DPI metadata)
+  ```C#
+  newBarcode.Encoder.Rotation = Rotation.Rotate90;
+  ```
+
 * **Save to file**
   ```C#
   newBarcode.SaveImageToFile(destinationPath, Barcoded.ImageFormat.Png);
   ```
+  The saved file carries `Encoder.Dpi` in its metadata (PNG/JPEG), so it prints at the right size. `newBarcode.Image` is an `SKBitmap`, which has no DPI: re-encoding it with `Image.Encode(...)` loses that metadata. For bytes instead of a file use `newBarcode.SaveImage("png")`.

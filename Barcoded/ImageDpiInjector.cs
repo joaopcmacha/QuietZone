@@ -76,8 +76,8 @@ namespace Barcoded
 
         public static byte[] InjectPhysChunk(byte[] pngBytes, int dpi)
         {
-            const double inchesPerMeter = 39.3701;
-            int pixelsPerMeter = (int)(dpi * inchesPerMeter);
+            // Round, not truncate: (int)(96 * 39.3701) = 3779 reads back as 95.99 dpi.
+            int pixelsPerMeter = (int)Math.Round(dpi / 0.0254);
 
             using (MemoryStream ms = new MemoryStream())
             {

@@ -153,7 +153,8 @@ namespace Barcoded
                 // Save the image to the memory stream.
                 // Convert Barcoded.ImageFormat to SKEncodedImageFormat for SkiaSharp
                 SKEncodedImageFormat skFormat = ImageHelpers.ToSkiaImageFormat(linearEncoder.ImageCodec);
-                using (var image = SKImage.FromBitmap(combinedImage))
+                using (var rotatedImage = Rotate(combinedImage, (int)linearEncoder.Rotation))
+                using (var image = SKImage.FromBitmap(rotatedImage ?? combinedImage))
                 using (var data = image.Encode(skFormat, 100))
                 {
                     var rawBytes = data.ToArray();
@@ -183,6 +184,31 @@ namespace Barcoded
             MemoryStream memoryStream = new MemoryStream();
             Draw(ref memoryStream, linearEncoder);
             return memoryStream;
+        }
+
+        /// <summary>
+        /// Rotates the image clockwise by 90, 180 or 270 degrees.
+        /// </summary>
+        /// <returns>A new rotated bitmap, or null when degrees is 0.</returns>
+        private static SKBitmap Rotate(SKBitmap source, int degrees)
+        {
+            if (degrees == 0)
+            {
+                return null;
+            }
+
+            bool swap = degrees != 180;
+            SKBitmap rotated = new SKBitmap(swap ? source.Height : source.Width, swap ? source.Width : source.Height, source.ColorType, source.AlphaType);
+            using (SKCanvas canvas = new SKCanvas(rotated))
+            {
+                // Rotating about both centres maps pixel corners onto pixel corners, so bars stay sharp.
+                canvas.Clear(SKColors.White);
+                canvas.Translate(rotated.Width / 2f, rotated.Height / 2f);
+                canvas.RotateDegrees(degrees);
+                canvas.Translate(-source.Width / 2f, -source.Height / 2f);
+                canvas.DrawBitmap(source, 0, 0);
+            }
+            return rotated;
         }
 
         /// <summary>

@@ -43,6 +43,10 @@ namespace Barcoded
         /// <summary>
         /// Barcode image.
         /// </summary>
+        /// <remarks>
+        /// SKBitmap has no resolution, so re-encoding this image (e.g. Image.Encode) loses the Dpi metadata.
+        /// Use SaveToFile, SaveImageToFile or SaveImage to get an image that prints at Encoder.Dpi.
+        /// </remarks>
         public SKBitmap Image
         {
             get

@@ -42,6 +42,17 @@ namespace Barcoded
         Embedded
     };
 
+    /// <summary>
+    /// Clockwise image rotation; the value is the angle in degrees.
+    /// </summary>
+    public enum Rotation
+    {
+        None = 0,
+        Rotate90 = 90,
+        Rotate180 = 180,
+        Rotate270 = 270
+    };
+
     public enum Code128Subset
     {
         A,
