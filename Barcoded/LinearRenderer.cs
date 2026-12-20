@@ -190,7 +190,7 @@ namespace Barcoded
         /// Rotates the image clockwise by 90, 180 or 270 degrees.
         /// </summary>
         /// <returns>A new rotated bitmap, or null when degrees is 0.</returns>
-        private static SKBitmap Rotate(SKBitmap source, int degrees)
+        internal static SKBitmap Rotate(SKBitmap source, int degrees)
         {
             if (degrees == 0)
             {
