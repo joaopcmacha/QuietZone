@@ -1,0 +1,76 @@
+using Barcoded;
+using SkiaSharp;
+using ZXing;
+using ZXing.Common;
+
+namespace Barcoded.Tests;
+
+internal static class TestHelpers
+{
+    /// <summary>Barcode com parametros que um leitor consegue ler (X-dimension 2, zona de silencio, altura suficiente).</summary>
+    public static LinearBarcode Create(string value, Symbology symbology)
+    {
+        var barcode = new LinearBarcode(value, symbology);
+        barcode.Encoder.XDimension = 2;
+        barcode.Encoder.BarcodeHeight = 100;
+        barcode.Encoder.Quietzone = true;
+        return barcode;
+    }
+
+    /// <summary>Descodifica a imagem gerada com o ZXing (leitor independente da biblioteca).</summary>
+    public static Result Decode(LinearBarcode barcode, BarcodeFormat format, bool assumeGs1 = false)
+    {
+        var hints = new Dictionary<DecodeHintType, object>
+        {
+            [DecodeHintType.POSSIBLE_FORMATS] = new List<BarcodeFormat> { format },
+            [DecodeHintType.TRY_HARDER] = true,
+        };
+        if (assumeGs1) hints[DecodeHintType.ASSUME_GS1] = true;
+
+        var result = new MultiFormatReader().decode(ToBinaryBitmap(barcode), hints);
+        Assert.NotNull(result);
+        return result;
+    }
+
+    public static BinaryBitmap ToBinaryBitmap(LinearBarcode barcode) => ToBinaryBitmap(barcode.Image);
+
+    public static BinaryBitmap ToBinaryBitmap(SKBitmap image)
+    {
+        using var bgra = image.Copy(SKColorType.Bgra8888);
+        var source = new RGBLuminanceSource(bgra.Bytes, bgra.Width, bgra.Height, RGBLuminanceSource.BitmapFormat.BGRA32);
+        return new BinaryBitmap(new HybridBinarizer(source));
+    }
+
+    /// <summary>Descodifica um QR Code com o ZXing. Para os testes de QR (ver QrCodeTests), quando a biblioteca os gerar.</summary>
+    public static Result DecodeQr(SKBitmap image)
+    {
+        var hints = new Dictionary<DecodeHintType, object>
+        {
+            [DecodeHintType.POSSIBLE_FORMATS] = new List<BarcodeFormat> { BarcodeFormat.QR_CODE },
+            [DecodeHintType.TRY_HARDER] = true,
+        };
+        // O HybridBinarizer falha por vezes em imagens sinteticas perfeitas (depende do tamanho do modulo); tenta os dois.
+        var result = new MultiFormatReader().decode(ToBinaryBitmap(image), hints) ?? new MultiFormatReader().decode(ToGlobalBitmap(image), hints);
+        Assert.NotNull(result);
+        return result;
+    }
+
+    private static BinaryBitmap ToGlobalBitmap(SKBitmap image)
+    {
+        using var bgra = image.Copy(SKColorType.Bgra8888);
+        var source = new RGBLuminanceSource(bgra.Bytes, bgra.Width, bgra.Height, RGBLuminanceSource.BitmapFormat.BGRA32);
+        return new BinaryBitmap(new GlobalHistogramBinarizer(source));
+    }
+
+    /// <summary>Digito de controlo mod-10 GS1 (EAN/UPC/ITF), calculado aqui de forma independente da biblioteca.</summary>
+    public static int Mod10CheckDigit(string digits)
+    {
+        int sum = 0;
+        for (int i = 0; i < digits.Length; i++)
+        {
+            int d = digits[digits.Length - 1 - i] - '0';
+            sum += i % 2 == 0 ? d * 3 : d;
+        }
+        return (10 - sum % 10) % 10;
+    }
+}
