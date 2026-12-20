@@ -1,0 +1,47 @@
+name: CI
+
+# Garante que o repositório compila.
+# - master/main: corre em cada push (commit direto ou merge de PR).
+# - Restantes branches: só corre em Pull Requests, por isso commits intermédios
+#   num branch de trabalho não são verificados até haver PR.
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore Barcoded.sln
+
+      # Compila todos os targets (net462, netstandard2.0, net8.0) e os testes.
+      - name: Build
+        run: dotnet build Barcoded.sln --configuration Release --no-restore
+
+      # Gera barcodes e le-os com o ZXing; valida tambem ZPL, vetores e metadados das imagens (DPI).
+      - name: Test
+        run: dotnet test Barcoded.Tests/Barcoded.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: Barcoded.Tests/TestResults/*.trx
+          if-no-files-found: ignore
