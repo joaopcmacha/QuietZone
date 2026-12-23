@@ -300,7 +300,7 @@ namespace Barcoded
                     }
                     else
                     {
-                        ZplEncode += character;
+                        ZplEncode += character == ">" ? ">0" : character; // In ^BC data ">" starts a command; ">0" is the character itself.
                     }
                     
                 }
