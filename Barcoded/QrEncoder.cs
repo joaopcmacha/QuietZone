@@ -40,7 +40,8 @@ namespace Barcoded
             bool ascii = text.All(c => c < 128);
             if (gs1 && !ascii) throw new InvalidOperationException("GS1 QR Code accepts ASCII only.");
 
-            int mode = text.All(c => c >= '0' && c <= '9') ? 0 : text.All(c => AlphanumericChars.IndexOf(c) >= 0) ? 1 : 2;
+            int mode = text.All(c => c >= '0' && c <= '9') ? 0 : text.All(c => AlphanumericChars.IndexOf(c) >= 0)
+                && !(gs1 && text.Contains("%")) ? 1 : 2; // in GS1 alphanumeric mode "%" stands for the separator
             byte[] bytes = Encoding.UTF8.GetBytes(text);
             var payload = new List<bool>();
             int count;

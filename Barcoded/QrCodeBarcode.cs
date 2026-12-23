@@ -45,18 +45,31 @@ namespace Barcoded
         public static QrCodeBarcode FromDigitalLink(string uri, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
             => FromDigitalLink(Gs1DigitalLink.Parse(uri), errorCorrection);
 
+        /// <summary>
+        /// A GS1 QR Code (<see cref="Gs1"/> on) that holds the element strings. The associations between AIs are checked when the
+        /// barcode is generated, so <see cref="Gs1Rules"/> can still be changed.
+        /// </summary>
+        /// <exception cref="ArgumentException">A value has a wrong format or content.</exception>
+        public static QrCodeBarcode FromElementString(Gs1ElementString elements, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
+        {
+            if (elements == null) throw new ArgumentNullException(nameof(elements));
+            return new QrCodeBarcode(elements.ToFnc1String(), errorCorrection) { Gs1 = true };
+        }
+
         /// <summary>Text to encode.</summary>
         public string ValueToEncode { get; set; }
 
         public QrErrorCorrection ErrorCorrection { get; set; }
 
         /// <summary>
-        /// GS1 QR Code: adds the FNC1 indicator. ValueToEncode is the plain AI element string without parentheses,
-        /// for example "0109506000134352" + GS + "10ABC123", where GS is (char)29 after a variable-length AI.
-        /// ASCII only. A "%" in text made only of digits, capitals and the 9 symbols QR alphanumeric mode allows
-        /// would be read as a separator, so avoid it there.
+        /// GS1 QR Code: adds the FNC1 indicator. ValueToEncode is a GS1 element string, with the AIs in parentheses
+        /// ("(01)09506000134352(10)ABC123") or raw, with GS, (char)29, after each value of variable length. It is validated when
+        /// the barcode is generated, with an ArgumentException that lists the errors.
         /// </summary>
         public bool Gs1 { get; set; }
+
+        /// <summary>The rules applied when <see cref="Gs1"/> is on. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.</summary>
+        public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
 
         /// <summary>Pixels per module (whole pixels, so edges stay sharp). Minimum 1.</summary>
         public int ModuleSize
@@ -105,9 +118,10 @@ namespace Barcoded
         {
             get
             {
-                RequireValue();
-                if (Gs1) return ErrorCorrection + "A,>8" + ValueToEncode.Trim((char)29).Replace(((char)29).ToString(), ">8");
-                return ErrorCorrection + "A," + ValueToEncode;
+                string data = DataToEncode();
+                if (!Gs1) return ErrorCorrection + "A," + data;
+                if (data.Contains(">8")) throw new InvalidOperationException("The data contains \">8\", which the printer would read as a GS1 separator. Print the image instead.");
+                return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
             }
         }
 
@@ -123,17 +137,16 @@ namespace Barcoded
             }
         }
 
-        private void RequireValue()
+        private string DataToEncode()
         {
             if (string.IsNullOrEmpty(ValueToEncode))
                 throw new InvalidOperationException("No BarcodeValue set");
+            return Gs1 ? Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules) : ValueToEncode;
         }
 
         private SKBitmap Render()
         {
-            RequireValue();
-
-            bool[,] qr = QrEncoder.Encode(ValueToEncode, ErrorCorrection, Gs1);
+            bool[,] qr = QrEncoder.Encode(DataToEncode(), ErrorCorrection, Gs1);
             {
                 int quiet = Quietzone ? 4 : 0;
                 int modules = qr.GetLength(0);

@@ -135,7 +135,7 @@ public class QrCodeTests : IDisposable
     [Fact]
     public void Gs1_qr_rejects_non_ascii()
     {
-        Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode("01095060001343ç") { Gs1 = true }.Image);
+        Assert.Throws<ArgumentException>(() => new QrCodeBarcode("0109506000134352" + "10ç") { Gs1 = true }.Image);
     }
 
     // Notas de versao Link-OS 6.6: FNC1 inicial com ">8" como primeiros dados; o separador ">8" e o mesmo convencionado do Code 128.
