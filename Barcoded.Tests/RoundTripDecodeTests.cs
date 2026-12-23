@@ -26,7 +26,7 @@ public class RoundTripDecodeTests
     public void Gs1128_starts_with_fnc1_and_decodes_fields()
     {
         // GS (char 29) separa campos de comprimento variavel; e codificado como FNC1.
-        var value = "0105601234567891" + "10ABC123" + (char)29 + "21SERIAL";
+        var value = "0105601234567892" + "10ABC123" + (char)29 + "21SERIAL";
         var result = TestHelpers.Decode(TestHelpers.Create(value, Symbology.GS1128), BarcodeFormat.CODE_128, assumeGs1: true);
 
         // Com ASSUME_GS1 o ZXing prefixa "]C1" quando ha FNC1 logo a seguir ao Start (assim se distingue GS1-128 de Code 128),

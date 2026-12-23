@@ -25,8 +25,8 @@ public class ZplEncodingTests
     {
         char gs = (char)29;
 
-        Assert.Equal(">:>810ABC123>821SERIAL", new LinearBarcode("10ABC123" + gs + "21SERIAL", Symbology.GS1128).ZplEncode);
-        Assert.Equal(">:>810ABC", new LinearBarcode(gs + "10ABC" + gs, Symbology.GS1128).ZplEncode);
+        Assert.Equal(">:>810ABC123>821SERIAL", new LinearBarcode("10ABC123" + gs + "21SERIAL", Symbology.GS1128) { Gs1Rules = Gs1Validation.Relaxed }.ZplEncode);
+        Assert.Equal(">:>810ABC", new LinearBarcode(gs + "10ABC" + gs, Symbology.GS1128) { Gs1Rules = Gs1Validation.Relaxed }.ZplEncode);
     }
 
     // Falha hoje: o ZPL do EAN-13 perde o primeiro digito (achado P-1 em Docs/07-Audits/Follow-Up/Proposed-Findings.md,

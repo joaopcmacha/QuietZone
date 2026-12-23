@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Barcoded
 {
@@ -55,6 +56,10 @@ namespace Barcoded
         }
 
         internal override ILinearValidator BarcodeValidator { get; } = new Code128Validator();
+
+        // Not Gs1ElementString.ToString(), which escapes a "(" inside a value.
+        internal override string Gs1HumanReadable =>
+            _isGs1 ? string.Concat(Gs1ElementString.Parse(EncodedValue).Elements.Select(e => "(" + e.Key + ")" + e.Value)) : null;
 
         protected override void Encode(string barcodeValue)
         {

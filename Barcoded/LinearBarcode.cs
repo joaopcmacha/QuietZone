@@ -15,7 +15,9 @@ namespace Barcoded
 
         private string _internalBarcodeValue; // Renamed to avoid conflict with inherited abstract property
         /// <summary>
-        /// Value to encode.
+        /// Value to encode. For <see cref="Symbology.GS1128"/> it is a GS1 element string, with the AIs in parentheses
+        /// ("(01)09506000134352(10)ABC123") or raw, with GS, (char)29, after each value of variable length. It is validated when
+        /// the barcode is generated, with an ArgumentException that lists the errors.
         /// </summary>
         public string ValueToEncode // Renamed for clarity, or use the abstract property directly
         {
@@ -26,6 +28,22 @@ namespace Barcoded
                 _barcodeValueChanged = true;
             }
         }
+
+        private Gs1Validation _gs1Rules = Gs1Validation.All;
+        /// <summary>
+        /// The rules applied to <see cref="Symbology.GS1128"/>. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.
+        /// </summary>
+        public Gs1Validation Gs1Rules
+        {
+            get => _gs1Rules;
+            set
+            {
+                _gs1Rules = value;
+                _barcodeValueChanged = true;
+            }
+        }
+
+        private string DataToEncode() => Symbology == Symbology.GS1128 ? Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules) : ValueToEncode;
 
         protected SKBitmap _image;
 
@@ -76,7 +94,7 @@ namespace Barcoded
         {
             get
             {
-                Encoder.Generate(ValueToEncode);
+                Encoder.Generate(DataToEncode());
                 return Encoder.LinearEncoding.MinimumWidth;
             }
         }
@@ -85,7 +103,7 @@ namespace Barcoded
         {
             get
             {
-                Encoder.Generate(ValueToEncode);
+                Encoder.Generate(DataToEncode());
                 return Encoder.ZplEncode;
             }
         }
@@ -254,7 +272,7 @@ namespace Barcoded
                 throw new InvalidOperationException("No BarcodeValue set");
             }
 
-            using (MemoryStream imageMemoryStream = Encoder.GetImage(ValueToEncode))
+            using (MemoryStream imageMemoryStream = Encoder.GetImage(DataToEncode()))
             {
                 using (SKImage skiaImage = SKImage.FromEncodedData(imageMemoryStream))
                 {
@@ -285,7 +303,7 @@ namespace Barcoded
 
             if (_barcodeValueChanged | Encoder.PropertyChanged)
             {
-                using (MemoryStream imageMemoryStream = Encoder.GetImage(this.ValueToEncode))
+                using (MemoryStream imageMemoryStream = Encoder.GetImage(DataToEncode()))
                 {
                     using (SKImage skiaImage = SKImage.FromEncodedData(imageMemoryStream))
                     {
