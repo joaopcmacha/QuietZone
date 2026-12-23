@@ -2,11 +2,12 @@
 id: CR-002
 title: GS1 syntax engine (all Application Identifiers), complete GS1 Digital Link and GS1-128
 type: change-request
-status: proposed
+status: approved
 request_origin: "Requested by the user"
 request_note: "The user asked for the complete GS1 specification to be planned, documented, validating rules and structure, with an option to bypass structural rules (internal labels) while AI data formats and linters stay enforced."
-approval_status: "Not established"
-implementation_state: "Not implemented"
+approval_status: "Approved by the user"
+approval_date: 2026-12-22
+implementation_state: "Not implemented (phases 1 to 5 of 8 implemented)"
 report_date: 2026-12-20
 tags:
   - change-request
@@ -21,7 +22,7 @@ tags:
 
 - Request origin: Requested by the user (the goal, the "bypass some rules" option, the choice of approach 1, and that linters stay on in relaxed mode).
 - The design below (components, API shape, phases): Proposed by the assistant.
-- Approval status: Not established. The user decided the points under "Decisions" on 2026-12-21 but answered "not yet" to approving the plan as a whole, so no phase may start.
+- Approval status: Approved by the user on 2026-12-22, for the plan as a whole. Phases still run one at a time, and each one starts only when the user says so.
 
 ## Decisions (user, 2026-12-20)
 
@@ -33,6 +34,7 @@ tags:
 - Compressed Digital Link: later, separate decision.
 - Demo application updated: `Barcoded.TestApp` (WPF).
 - Git: code on a branch from `master`, one change set per phase; the user makes the commits (the assistant does not commit). Documentation goes on `docs/project-docs`.
+- Git, changed by the user on 2026-12-22: `feature/qr-gs1-digital-link` and `docs/project-docs` were joined into `feature/gs1-syntax-engine` and deleted. Code and documentation now go on that one branch.
 
 ## Description (mandatory)
 
@@ -109,6 +111,68 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 7. Demo application: `Barcoded.TestApp` gets the Digital Link, element string and rules options for QR and GS1-128.
 8. Documentation (this vault, on branch `docs/project-docs`): architecture page, usage guide, rule catalogue, third-party notices, README section, update `Progress.md`.
 9. (Later, separate decision) Compressed Digital Link, section 8.
+
+## Implementation log
+
+### Step 0, plan validation (2026-12-22, no code)
+
+- Dictionary against Turtle: the same 541 AIs. Separator, Digital Link key, qualifier and data attribute flags are identical.
+- Dictionary against the AI table of the General Specifications 26.0 (section 3.2): length and separator agree on the 513 AIs compared. The other 28 (`703s`, `723s`, 92 to 99) were not read by the script. The association rules (section 4.13) were not compared.
+- Linters: the dictionary uses 34, and each one has a C source file. `key` and `keyoff1`, named in the brief, are now `gcppos1` and `gcppos2`.
+- Test vectors of the C engine: `ai.c`, `dl.c`, `scandata.c` and `gs1encoders.c` of `gs1/gs1-syntax-engine`.
+- GS1-128 today: the human readable line prints the raw data, without the parentheses around the AIs that the standard requires (section 4.14), and an input written as `(01)...` is encoded literally. Both belong to phase 5.
+- `RoundTripDecodeTests` uses GTIN `05601234567891`, whose check digit is wrong (it should end in 2). It will fail once GS1-128 is validated (phase 5).
+- Where the dictionary and the Turtle differ, the dictionary is followed.
+
+### Phase 1, dictionary and parser (2026-12-22, commit `ad912d8`): Implemented
+
+- `Barcoded/gs1-syntax-dictionary.txt` (embedded, unchanged) and `Barcoded/Gs1SyntaxDictionary.cs`. Syntax that the parser does not know throws, with the line number.
+- `Barcoded.Tests/Gs1SyntaxDictionaryTests.cs` compares all 541 AIs with `Resources/gs1-ai-turtle.tsv`. Full suite on net8.0: 124 passed, 2 skipped, 0 failed. The library builds for the three targets.
+- Known differences from the Turtle, fixed in the tests: 30 and 7004 (the Turtle accepts an empty value), 8010 (the Turtle asks for 5 characters, the linter for 4), 4307 and 4317 (country letters are checked by a linter), 4330 to 4333 and 7258 (hyphen and slash are checked by linters), 8043 (notation only).
+- Not analysed: the licence of the Turtle extract, which is in a public repository.
+
+### Phase 2, linters (2026-12-22): Implemented
+
+- `Barcoded/Gs1Linters.cs`: the 34 linters used by the dictionary, ported from the C reference (`src/lint_*.c`, same commit as the dictionary), with its ISO 3166, ISO 4217, media type and package type tables and its English messages. The file keeps the Apache-2.0 notice and says that it was modified.
+- The dictionary does not load if it names a linter that does not exist.
+- Tests: the 4801 unit tests of the reference for these linters (`Barcoded.Tests/Resources/gs1-linter-vectors.tsv`) give the same message, under three cultures. Digits of other scripts are rejected.
+- Extra check, not in the repository: the C reference was compiled and compared with the port on 426,368 generated inputs, with no difference at the end. It found one error that the reference tests do not cover (`yymmdd` accepted eight digits), now fixed and tested.
+- Limits: `gcppos1` and `gcppos2` only check that the company prefix starts with four digits, as the reference does without a lookup service. The error position that the C linters return was not ported, because the validation result has no field for it.
+- The character set linters (`cset39`, `cset64`, `cset82`, `csetnumeric`) are not named by the dictionary; character sets belong to the Format layer (phase 3).
+- Nothing in the library calls the linters yet, so its behaviour is unchanged.
+
+### Phase 3, validator (2026-12-22): Implemented
+
+- `Barcoded/Gs1Validation.cs` (public): the `Gs1Validation` flags, `Gs1ValidationResult` (`IsValid`, `Errors`, `ThrowIfInvalid()`), `Gs1Error` and `Gs1ErrorCode`. `Barcoded/Gs1Validator.cs` (internal) does the checks. The error codes for URIs are added in phase 6, with the code that uses them.
+- All errors are reported, not only the first: one per component of a value, then the associations. Format and linters always run, whatever flags are given.
+- The character sets N, X, Y and Z were added to `Gs1Linters.cs`, with the 908 reference tests for them.
+- Two rules come from the reference engine, not from the dictionary: a repeated AI must always have the same value, and 253, 255 and 8003 need their serial part when used with 8030. Proposed by the assistant: both belong to Associations, so relaxed mode does not apply them.
+- Tests: the 184 tests of the reference engine for values and associations (`Barcoded.Tests/Resources/gs1-engine-vectors.tsv`), and a truth table for every `req` rule of the dictionary. Full suite on net8.0: 169 passed, 2 skipped, 0 failed.
+- Extra check, not in the repository: the C engine, loaded with the same dictionary, and the validator gave the same result for 100,000 generated labels (56,288 valid), including the AI and the kind of error.
+- Nothing in the library calls the validator yet, so its behaviour is unchanged. Phase 4 is the first to use it.
+
+### Phase 4, element string and GS1 QR Code (2026-12-22): Implemented
+
+- `Barcoded/Gs1ElementString.cs` (public): `Add`, `Parse` (parentheses or raw data with GS), `Elements`, `Validate`, `ToString` (parentheses) and `ToFnc1String` (raw). A "(" inside a value is written `\(`, as the reference engine does. `ToFnc1String` throws when a value has a wrong format or content, in every mode, because the raw data could be read back as other AIs.
+- `QrCodeBarcode`: new `FromElementString` and `Gs1Rules` (default All). With `Gs1` on, the value can have parentheses and is validated when the image or the ZPL is generated.
+- Behaviour changes with `Gs1` on: invalid GS1 data now throws `ArgumentException` (before, it was encoded; non-ASCII text threw `InvalidOperationException`). GS at the start or end is dropped in the image too, as already happened in the ZPL.
+- Fixed: a value with "%" and only alphanumeric-mode characters was encoded so that readers took "%" for a separator. The ZPL output refuses data with ">8", which the printer would take for a separator.
+- Tests: 104 more tests of the reference engine (27 with parentheses, 77 raw) and round trips read with ZXing. `Gs1_qr_rejects_non_ascii` now expects `ArgumentException`. Full suite on net8.0: 193 passed, 2 skipped, 0 failed.
+- Extra check, not in the repository: 119,327 texts converted by the C engine and by this code, in both directions, with no difference. The one intended difference is left out of that count: repeated GS at the start is accepted here and rejected by the C engine.
+- Not done: `ToDigitalLink()`, listed in the brief, moves to phase 6, because the current `Gs1DigitalLink` does not know all the keys and qualifiers.
+- Not checked: the ZPL output on a printer.
+
+### Phase 5, GS1-128 (2026-12-23): Implemented
+
+- `LinearBarcode` with `Symbology.GS1128`: new `Gs1Rules` (default All). The value can have parentheses or be raw data with GS, and it is validated each time the image, the vectors, the ZPL or the minimum width are generated, not in the constructor.
+- Behaviour change: invalid GS1 data now throws `ArgumentException`. Before, any text was encoded and non-ASCII characters became spaces. The bars and the ZPL of valid raw data do not change.
+- The human readable line shows the AIs in parentheses and no separators (General Specifications 4.14), unless the caller sets `HumanReadableValue`. It follows a change of the value. [[07-Audits/Findings/FIND-003|FIND-003]] stays open for the other symbologies.
+- EAN-13, EAN-8, UPC-A and ITF review: no change. The EAN and UPC encoders compute the check digit from the digits before it, so there is none to validate, and Interleaved 2 of 5 is not always a GTIN.
+- Tests changed: the two GS1-128 cases of `ZplEncodingTests` use relaxed rules, with the same expected ZPL, and the GTIN of `RoundTripDecodeTests` has the right check digit. New `Gs1128Tests` (10). Full suite on net8.0: 203 passed, 2 skipped, 0 failed.
+- Not enforced: the limits of General Specifications 5.4.4.3 (48 data characters, separators included, and 165.10 mm). Longer data is still encoded.
+- Open: a ">" inside a value goes to the GS1-128 ZPL as it is, and the printer can read it as a command (P-3 of [[07-Audits/Follow-Up/Proposed-Findings]]). The image is not affected.
+- `HumanReadableSymbolAligned` still draws the characters under the bars, without parentheses.
+- Not checked: the ZPL output on a printer.
 
 ## Tests
 

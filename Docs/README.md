@@ -2,7 +2,7 @@
 title: Barcoded documentation
 type: index
 status: current
-updated: 2026-11-16
+updated: 2026-12-22
 tags:
   - index
 ---
@@ -16,7 +16,7 @@ Knowledge base for the Barcoded library (a continuation of an existing open-sour
 - Project: [[00-Project/Overview]], [[00-Project/Scope]], [[00-Project/Conventions]], [[00-Project/Project-History]], [[00-Project/Progress]]
 - Architecture: [[02-Architecture/System-Overview]], [[02-Architecture/ZPL-Output]] (what the code does), [[02-Architecture/ZPL-Language-Reference]] (what the manual says)
 - Applications: [[04-Applications/Barcoded]]
-- Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved)
+- Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved), [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link]] (approved, in progress), [[05-Requirements/Change-Requests/CR-002-Implementation-Brief]]
 - Audits: [[07-Audits/README]], [[07-Audits/Follow-Up/Proposed-Findings]]
 - Technical debt: [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]
 - Development: [[10-Development/Dependencies]]

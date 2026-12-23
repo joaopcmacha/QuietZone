@@ -2,7 +2,7 @@
 title: Documentation progress
 type: work-log
 status: current
-updated: 2026-11-16
+updated: 2026-12-22
 tags:
   - project
   - progress
@@ -17,6 +17,11 @@ tags:
 - Project, architecture, application, ZPL, dependency and reference documents written from the sources listed in [[00-Project/Scope]].
 - Findings FIND-001 to FIND-008, FIND-010 and FIND-011 reproduced on a copy of the code outside the project (2026-11-16) and marked "Confirmed"; FIND-009 not reproduced (needs a visual check).
 
+## Done (2026-12-22)
+
+- [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]] approved by the user. Step 0, phase 1 (dictionary and parser), phase 2 (linters), phase 3 (validator), phase 4 (element string and GS1 QR Code) and phase 5 (GS1-128) done.
+- QR, documentation and CR-002 branches joined into `feature/gs1-syntax-engine`.
+
 ## Pending (user decisions or inputs)
 
 - `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]): decided on 2026-11-16 to leave it unchanged; nothing pending.
@@ -27,6 +32,7 @@ tags:
 
 ## Next
 
+- CR-002: phase 6 (Digital Link on the engine), then phases 7 and 8, one at a time.
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.
