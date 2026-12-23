@@ -1,0 +1,75 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Barcoded
+{
+    /// <summary>Which GS1 rules are applied. The format and the content of each AI are always checked, even when their flags are missing.</summary>
+    [Flags]
+    public enum Gs1Validation
+    {
+        /// <summary>Known AI, length and character set of its value. Always applied.</summary>
+        Format = 1,
+        /// <summary>Content of the value: check digits, dates, country codes, ... Always applied.</summary>
+        Linters = 2,
+        /// <summary>Rules between the AIs of one item: AIs that need or exclude others, and one value for each AI.</summary>
+        Associations = 4,
+        /// <summary>GS1 Digital Link only: which AIs can be the key, its qualifiers (and their order) and the query attributes.</summary>
+        UriStructure = 8,
+        All = Format | Linters | Associations | UriStructure,
+        /// <summary>For internal labels: only the format and the content of each AI.</summary>
+        Relaxed = Format | Linters
+    }
+
+    public enum Gs1ErrorCode
+    {
+        /// <summary>The AI does not exist.</summary>
+        UnknownAi,
+        /// <summary>The value is too short, too long, or ends in the middle of one of its parts.</summary>
+        Length,
+        /// <summary>The value has a character that the AI does not allow.</summary>
+        Character,
+        /// <summary>The content breaks a rule, such as the check digit. The message ends with the name of the rule in the GS1 dictionary.</summary>
+        Linter,
+        /// <summary>The AI needs another one that is not present.</summary>
+        MissingRequired,
+        /// <summary>The AI cannot be used together with another one that is present.</summary>
+        Excluded,
+        /// <summary>The AI is repeated with different values.</summary>
+        DuplicateAi
+    }
+
+    public sealed class Gs1Error
+    {
+        internal Gs1Error(string ai, Gs1ErrorCode code, string reason)
+        {
+            Ai = ai;
+            Code = code;
+            Message = "AI " + ai + ": " + reason;
+        }
+
+        public string Ai { get; }
+
+        public Gs1ErrorCode Code { get; }
+
+        public string Message { get; }
+
+        public override string ToString() => Message;
+    }
+
+    public sealed class Gs1ValidationResult
+    {
+        internal Gs1ValidationResult(IReadOnlyList<Gs1Error> errors) => Errors = errors;
+
+        public bool IsValid => Errors.Count == 0;
+
+        /// <summary>Every problem found, those of the values first, in the order of the data. Empty when the data is valid.</summary>
+        public IReadOnlyList<Gs1Error> Errors { get; }
+
+        /// <exception cref="ArgumentException">The data is not valid. The message lists all the errors.</exception>
+        public void ThrowIfInvalid()
+        {
+            if (!IsValid) throw new ArgumentException("Invalid GS1 data. " + string.Join(" ", Errors.Select(e => e.Message)));
+        }
+    }
+}
