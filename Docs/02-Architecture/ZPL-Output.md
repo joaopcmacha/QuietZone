@@ -25,7 +25,7 @@ This page describes only what the project's code does. What the printer language
 - **Code 128 family and GS1-128** ([Code128Encoder.cs](../../Barcoded/Code128Encoder.cs)): `EncodeSection` appends an invocation code for every start or subset change, then the characters. Mapping in `GetZplFunction` (line 670 onwards), complete: `SAB` `>9`; `SBA` `>:`; `AC` and `BC` `>5`; `AB` and `CB` `>6`; `BA` and `CA` `>7`; `A` `>9`; `B` `>:`; `C` `>;`; `FNC1` `>8`; anything else gives an empty string. For GS1-128 an FNC1 (`>8`) is appended right after the first start code. In subset C the digit pairs are appended as they are; in subset A each symbol value is appended as two digits ("0" + value, last two characters); in subset B the characters are appended as they are, except three that ZPL uses for its own commands, written with their code since 2026-12-23: `>` as `>0`, `^` as `><` and `~` as `>=`.
 - **Code 39** ([Code39Encoder.cs](../../Barcoded/Code39Encoder.cs)): the (full-ASCII expanded) characters, without start or stop `*` and without the check character.
 - **Interleaved 2 of 5** ([Interleaved2of5Encoder.cs](../../Barcoded/Interleaved2of5Encoder.cs)): `EncodedValue`, with the check digit appended when the symbology is `I2of5C`.
-- **EAN-13, UPC-A, EAN-8** ([Ean138Encoder.cs](../../Barcoded/Ean138Encoder.cs)): the digits between the start and end points of the symbol (see the observed values below).
+- **EAN-13, UPC-A, EAN-8** ([Ean138Encoder.cs](../../Barcoded/Ean138Encoder.cs)): all the digits except the check digit, which the printer adds (12, 11 and 7 digits). Until 2026-12-23 EAN-13 lost its first digit.
 
 ## Observed output (execution of a copy)
 
@@ -39,7 +39,7 @@ On 2026-11-16 a copy of the library source (net8.0, SkiaSharp 3.119.0, .NET SDK 
 - Code39, `ABC-123` gives `ABC-123`; Code39C, same input, gives the same string (no check character).
 - Code39Full, `abc` gives `+A+B+C`.
 - I2of5, `12345678` gives `12345678`; I2of5C, `1234567` gives `12345670`; I2of5, `123` gives `0123`.
-- Ean13, `5901234123457` gives `90123412345`; Ean13, `590123412345` gives `90123412345`.
+- Ean13, `5901234123457` gives `90123412345`; Ean13, `590123412345` gives `90123412345`. Changed on 2026-12-23: both now give `590123412345`.
 - UpcA, `036000291452` gives `03600029145`.
 - Ean8, `96385074` gives `9638507`; `9638507` gives `9638507`.
 

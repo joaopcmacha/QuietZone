@@ -74,6 +74,15 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 ^XA^FO50,50^BQN,2,6^FDMA,>8010950600013435210ABC123>821SERIAL^FS^XZ
 ```
 
+### PT-07. EAN-13, first digit
+
+- Value: `590123412345`
+- Expected reading: `5901234123457`. Wrong if it starts with `0`.
+
+```text
+^XA^BY3^FO50,50^BEN,150,Y,N^FD590123412345^FS^XZ
+```
+
 ## Results
 
 | Test | Result | Date | Printer and firmware |
@@ -84,5 +93,6 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 | PT-04 | Pending | | |
 | PT-05 | Pending | | |
 | PT-06 | Pending | | |
+| PT-07 | Pending | | |
 
-The ZPL questions that are still to be decided (P-1, P-2 and P-4) are in [[07-Audits/Follow-Up/Proposed-Findings]] and are not repeated here.
+The ZPL questions that are still to be decided (P-2 and P-4) are in [[07-Audits/Follow-Up/Proposed-Findings]] and are not repeated here.

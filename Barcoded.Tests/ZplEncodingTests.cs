@@ -19,6 +19,8 @@ public class ZplEncodingTests
     [InlineData(Symbology.I2of5, "12345678", "12345678")]
     [InlineData(Symbology.UpcA, "03600029145", "03600029145")]  // ^BU: 11 digitos
     [InlineData(Symbology.Ean8, "7351353", "7351353")]          // ^B8: 7 digitos
+    [InlineData(Symbology.Ean13, "400638133393", "400638133393")]   // ^BE: 12 digitos
+    [InlineData(Symbology.Ean13, "5901234123457", "590123412345")]  // com o digito de controlo, que a impressora acrescenta
     public void ZplEncode_matches_reference(Symbology symbology, string value, string expected)
     {
         Assert.Equal(expected, new LinearBarcode(value, symbology).ZplEncode);
@@ -31,13 +33,5 @@ public class ZplEncodingTests
 
         Assert.Equal(">:>810ABC123>821SERIAL", new LinearBarcode("10ABC123" + gs + "21SERIAL", Symbology.GS1128) { Gs1Rules = Gs1Validation.Relaxed }.ZplEncode);
         Assert.Equal(">:>810ABC", new LinearBarcode(gs + "10ABC" + gs, Symbology.GS1128) { Gs1Rules = Gs1Validation.Relaxed }.ZplEncode);
-    }
-
-    // Falha hoje: o ZPL do EAN-13 perde o primeiro digito (achado P-1 em Docs/07-Audits/Follow-Up/Proposed-Findings.md,
-    // ainda por decidir). Ao corrigir, remover o Skip. O ^BE espera 12 digitos.
-    [Fact(Skip = "Achado P-1: ZplEncode do EAN-13 perde o primeiro digito")]
-    public void Ean13_zpl_has_all_twelve_digits()
-    {
-        Assert.Equal("400638133393", new LinearBarcode("400638133393", Symbology.Ean13).ZplEncode);
     }
 }
