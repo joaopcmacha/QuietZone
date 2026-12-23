@@ -142,6 +142,7 @@ public class Gs1SyntaxDictionaryTests
     [InlineData("01 *? N14 req # X")]           // atributo sem valor
     [InlineData("01 *? Q14 # X")]               // tipo desconhecido
     [InlineData("01 *? [N14 # X")]              // parentese reto por fechar
+    [InlineData("01 *? N14,foo # X")]           // linter que nao existe
     [InlineData("01 *? # X")]                   // sem componentes
     [InlineData("01 X..5 N2 # X")]              // comprimento variavel a meio
     [InlineData("01 [N2] N2 # X")]              // obrigatorio depois de opcional

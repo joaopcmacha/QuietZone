@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="Resources\gs1-ai-turtle.tsv" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Resources\*.tsv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

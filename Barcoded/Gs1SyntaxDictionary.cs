@@ -146,13 +146,16 @@ namespace Barcoded
             bool optional = match.Groups[4].Success;
             int offset = optional ? 3 : 0;
             int max = int.Parse(match.Groups[3 + offset].Value, CultureInfo.InvariantCulture);
+            string[] linters = match.Groups[7].Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            string unknown = linters.FirstOrDefault(name => Gs1Linters.Find(name) == null);
+            if (unknown != null) throw new FormatException("linter '" + unknown + "' is not implemented.");
             return new Gs1Component
             {
                 Type = match.Groups[1 + offset].Value[0],
                 Min = match.Groups[2 + offset].Success ? 1 : max,
                 Max = max,
                 Optional = optional,
-                Linters = match.Groups[7].Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                Linters = linters
             };
         }
 
