@@ -36,7 +36,13 @@ namespace Barcoded
         /// <summary>The AI cannot be used together with another one that is present.</summary>
         Excluded,
         /// <summary>The AI is repeated with different values.</summary>
-        DuplicateAi
+        DuplicateAi,
+        /// <summary>The AI cannot be the key of a GS1 Digital Link URI.</summary>
+        UriKey,
+        /// <summary>The AI is a qualifier of the key, but not together with the others or not in this order.</summary>
+        UriQualifierOrder,
+        /// <summary>The AI cannot be used in the URI of this key.</summary>
+        UriAttributeNotAllowed
     }
 
     public sealed class Gs1Error

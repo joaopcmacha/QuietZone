@@ -19,7 +19,7 @@ tags:
 
 ## Done (2026-12-22)
 
-- [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]] approved by the user. Step 0, phase 1 (dictionary and parser), phase 2 (linters), phase 3 (validator), phase 4 (element string and GS1 QR Code) and phase 5 (GS1-128) done.
+- [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]] approved by the user. Step 0, phase 1 (dictionary and parser), phase 2 (linters), phase 3 (validator), phase 4 (element string and GS1 QR Code), phase 5 (GS1-128) and phase 6 (Digital Link on the engine) done.
 - QR, documentation and CR-002 branches joined into `feature/gs1-syntax-engine`.
 
 ## Pending (user decisions or inputs)
@@ -33,7 +33,7 @@ tags:
 
 ## Next
 
-- CR-002: phase 6 (Digital Link on the engine), then phases 7 and 8, one at a time.
+- CR-002: phase 7 (demo application), then phase 8 (documentation).
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

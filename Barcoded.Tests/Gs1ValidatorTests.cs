@@ -58,7 +58,7 @@ public class Gs1ValidatorTests
     public void Reference_engine_vectors_give_the_same_result()
     {
         string[][] vectors = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Resources", "gs1-engine-vectors.tsv")).Skip(2).Select(l => l.Split('\t'))
-            .Where(v => v[0] is not ("Parentheses" or "Raw")).ToArray();   // esses sao do Gs1ElementStringTests
+            .Where(v => v[0] is not ("Parentheses" or "Raw" or "Uri" or "ToUri")).ToArray();   // esses sao do Gs1ElementStringTests e do Gs1DigitalLinkEngineTests
         Assert.Equal(184, vectors.Length);
         var differences = new List<string>();
         foreach (string[] v in vectors)

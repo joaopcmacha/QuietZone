@@ -1,17 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 
 namespace Barcoded
 {
     /// <summary>
     /// A GS1 Digital Link URI (GS1 Digital Link Standard 1.1.1): a web address that carries GS1 identifiers, for
-    /// example "https://id.gs1.org/01/09506000134352/10/ABC123?17=261231". Everything is validated as it is set
-    /// (lengths, characters, check digits, qualifier order, dates) and an <see cref="ArgumentException"/> says what is wrong.
-    /// Build it with the constructor and <see cref="Set"/>, or read an existing URI with <see cref="Parse"/>;
-    /// <see cref="ToString"/> gives the URI to put in a QR Code (see <see cref="QrCodeBarcode.FromDigitalLink(Gs1DigitalLink, QrErrorCorrection)"/>).
+    /// example "https://id.gs1.org/01/09506000134352/10/ABC123?17=261231". Build it with the constructor and <see cref="Set"/>,
+    /// or read an existing URI with <see cref="Parse"/>; <see cref="ToString"/> gives the URI to put in a QR Code (see
+    /// <see cref="QrCodeBarcode.FromDigitalLink(Gs1DigitalLink, QrErrorCorrection)"/>).
+    /// Each value is checked as it is set. The rules between AIs need the complete item, so they are checked by
+    /// <see cref="ToString"/>, or before that by <see cref="Validate"/>. An <see cref="ArgumentException"/> says what is wrong.
     /// The output always uses numeric AIs and a 14-digit GTIN, with the query sorted by key, as the canonical form asks.
-    /// shortcut: the AI combination rules of the GS1 General Specifications (4.14) and compressed URIs are not checked.
+    /// shortcut: compressed URIs are not read or written, which is a separate decision (CR-002, phase 9).
     /// </summary>
     public sealed class Gs1DigitalLink
     {
@@ -19,28 +21,40 @@ namespace Barcoded
 
         private static readonly string[] ReservedExtensions = { "lot", "exp", "expdt", "linkType", "context" };
 
-        private readonly Gs1Ai _key;
-        private readonly Dictionary<string, string> _qualifiers = new Dictionary<string, string>();
-        private readonly SortedDictionary<string, string> _attributes = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        // Short names, which the GS1 reference engine marks as deprecated. They are only read: the output has the numeric AIs.
+        private static readonly Dictionary<string, string> KeyNames = new Dictionary<string, string>
+        {
+            { "gtin", "01" }, { "itip", "8006" }, { "gmn", "8013" }, { "cpid", "8010" }, { "shipTo", "410" }, { "billTo", "411" },
+            { "purchasedFrom", "412" }, { "shipFor", "413" }, { "gln", "414" }, { "payTo", "415" }, { "glnProd", "416" }, { "party", "417" },
+            { "gsrnp", "8017" }, { "gsrn", "8018" }, { "gcn", "255" }, { "sscc", "00" }, { "gdti", "253" }, { "ginc", "401" },
+            { "gsin", "402" }, { "grai", "8003" }, { "giai", "8004" }
+        };
+
+        private static readonly Dictionary<string, string> OtherNames = new Dictionary<string, string>
+        {
+            { "cpv", "22" }, { "lot", "10" }, { "ser", "21" }, { "cpsn", "8011" }, { "glnx", "254" }, { "srin", "8019" }, { "refno", "8020" },
+            { "exp", "17" }, { "expdt", "7003" }
+        };
+
+        // Qualifiers and attributes together: which of them go in the path depends on all the AIs present (see PathOrder).
+        private readonly SortedDictionary<string, string> _others = new SortedDictionary<string, string>(StringComparer.Ordinal);
         private readonly List<KeyValuePair<string, string>> _extensions = new List<KeyValuePair<string, string>>();
         private string _domain;
 
-        /// <param name="key">The identification key: its AI ("01") or short name ("gtin"). Keys: gtin, itip, gmn, cpid, shipTo, billTo, purchasedFrom, shipFor, gln, payTo, glnProd, party, gsrnp, gsrn, gcn, sscc, gdti, ginc, gsin, grai, giai.</param>
+        /// <param name="key">The identification key: its AI ("01") or short name ("gtin", "sscc", "gln", ...).</param>
         /// <param name="value">The key value. A GTIN of 8, 12 or 13 digits is padded to 14.</param>
         /// <param name="domain">http or https address up to (not including) the AI path. Default <see cref="DefaultDomain"/>.</param>
         public Gs1DigitalLink(string key, string value, string domain = DefaultDomain)
         {
-            _key = Gs1AiRegistry.Find(key ?? "", Gs1AiRole.Key);
-            if (_key == null) throw new ArgumentException("'" + key + "' is not a supported GS1 key.", nameof(key));
-            Check(_key, value);
-            KeyValue = _key.Ai == "01" ? value.PadLeft(14, '0') : value;
+            KeyAi = Resolve(key, KeyNames);
+            KeyValue = CheckedValue(KeyAi, value);
             Domain = domain;
         }
 
         /// <summary>A link for a GTIN (8, 12, 13 or 14 digits).</summary>
         public static Gs1DigitalLink ForGtin(string gtin, string domain = DefaultDomain) => new Gs1DigitalLink("01", gtin, domain);
 
-        public string KeyAi => _key.Ai;
+        public string KeyAi { get; }
 
         public string KeyValue { get; }
 
@@ -60,49 +74,85 @@ namespace Barcoded
         }
 
         /// <summary>
+        /// The rules applied. Use <see cref="Gs1Validation.Relaxed"/> for internal labels: any AI can be the key or a query attribute.
+        /// Change it before calling <see cref="Set"/>.
+        /// </summary>
+        public Gs1Validation Validation { get; set; } = Gs1Validation.All;
+
+        private bool HasUriRules => (Validation & Gs1Validation.UriStructure) != 0;
+
+        /// <summary>
         /// Adds or replaces a key qualifier (cpv/22, lot/10, ser/21, ...) or a data attribute (17 or exp, 15, 3103, ...), by AI or short name.
         /// </summary>
         public Gs1DigitalLink Set(string ai, string value)
         {
-            Gs1Ai def = Gs1AiRegistry.Find(ai ?? "", Gs1AiRole.Qualifier);
-            if (def != null)
-            {
-                if (Array.IndexOf(_key.Qualifiers, def.Ai) < 0)
-                    throw new ArgumentException("AI " + def.Ai + " (" + def.Name + ") cannot qualify key " + _key.Ai + " (" + _key.Name + ").", nameof(ai));
-                Check(def, value);
-                _qualifiers[def.Ai] = value;
-                return this;
-            }
-
-            def = Gs1AiRegistry.Find(ai ?? "", Gs1AiRole.Attribute);
-            if (def == null) throw new ArgumentException("AI '" + ai + "' is not a supported data attribute.", nameof(ai));
-            Check(def, value);
-            _attributes[def.Ai] = value;
+            ai = Resolve(ai, OtherNames);
+            value = CheckedValue(ai, value);
+            if (ai == KeyAi) throw new ArgumentException("AI " + ai + " is already the key of this link.", nameof(ai));
+            if (HasUriRules && !IsQualifier(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute) Fail(NotAllowed(ai));
+            _others[ai] = value;
             return this;
         }
 
+        /// <summary>Checks the complete item with the rules of <see cref="Validation"/>.</summary>
+        public Gs1ValidationResult Validate()
+        {
+            var item = new List<KeyValuePair<string, string>> { new KeyValuePair<string, string>(KeyAi, KeyValue) };
+            item.AddRange(_others);
+            var errors = new List<Gs1Error>(Gs1Validator.Validate(item, Validation).Errors);
+            if (HasUriRules)
+            {
+                if (Gs1SyntaxDictionary.Find(KeyAi).KeyQualifiers == null)
+                    errors.Add(new Gs1Error(KeyAi, Gs1ErrorCode.UriKey, "This AI cannot be the key of a GS1 Digital Link URI."));
+                string[] path = PathOrder();
+                errors.AddRange(_others.Keys.Where(ai => !path.Contains(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute).Select(NotAllowed));
+            }
+            return new Gs1ValidationResult(errors.AsReadOnly());
+        }
+
+        private string[][] QualifierSequences => Gs1SyntaxDictionary.Find(KeyAi).KeyQualifiers ?? new string[0][];
+
+        private bool IsQualifier(string ai) => QualifierSequences.Any(sequence => sequence.Contains(ai));
+
         /// <summary>
-        /// Adds a free query parameter. The name cannot be numeric, nor lot, exp, expdt, linkType or context (5.9.1).
+        /// The qualifiers of the key, in order. When the key has alternatives (01 takes "22, 10, 21" or "235"), the one that leaves out
+        /// the fewest AIs that cannot go in the query, and then the one with more AIs in the path.
+        /// </summary>
+        private string[] PathOrder() => QualifierSequences
+            .OrderBy(sequence => _others.Keys.Count(ai => !sequence.Contains(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute))
+            .ThenByDescending(sequence => sequence.Count(_others.ContainsKey))
+            .FirstOrDefault() ?? new string[0];
+
+        private Gs1Error NotAllowed(string ai) => IsQualifier(ai)
+            ? new Gs1Error(ai, Gs1ErrorCode.UriQualifierOrder, "This qualifier of key " + KeyAi + " cannot be used together with the others in the URI.")
+            : new Gs1Error(ai, Gs1ErrorCode.UriAttributeNotAllowed, "This AI cannot be used in the URI of key " + KeyAi + ".");
+
+        /// <summary>
+        /// Adds a free query parameter. The name cannot be numeric, nor lot, exp, expdt, linkType or context (5.9.1);
+        /// without <see cref="Gs1Validation.UriStructure"/> only numeric names are refused.
         /// Extensions are not part of the canonical form.
         /// </summary>
         public Gs1DigitalLink SetExtension(string name, string value)
         {
             if (string.IsNullOrEmpty(name) || name.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length == 0
-                || Array.IndexOf(ReservedExtensions, name) >= 0)
+                || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
                 throw new ArgumentException("'" + name + "' cannot be used as an extension parameter name.", nameof(name));
             _extensions.Add(new KeyValuePair<string, string>(name, value ?? ""));
             return this;
         }
 
         /// <summary>The URI, ready to encode in a QR Code.</summary>
+        /// <exception cref="ArgumentException">The item breaks the rules of <see cref="Validation"/>. The message lists all the errors.</exception>
         public override string ToString()
         {
-            var sb = new StringBuilder(_domain).Append('/').Append(_key.Ai).Append('/').Append(Encode(KeyValue));
-            foreach (string q in _key.Qualifiers)
-                if (_qualifiers.TryGetValue(q, out string v)) sb.Append('/').Append(q).Append('/').Append(Encode(v));
+            Validate().ThrowIfInvalid();
+            string[] path = PathOrder();
+            var sb = new StringBuilder(_domain).Append('/').Append(KeyAi).Append('/').Append(Encode(KeyValue));
+            foreach (string ai in path)
+                if (_others.TryGetValue(ai, out string value)) sb.Append('/').Append(ai).Append('/').Append(Encode(value));
 
             char sep = '?';
-            foreach (KeyValuePair<string, string> a in _attributes)
+            foreach (KeyValuePair<string, string> a in _others.Where(e => !path.Contains(e.Key)))
             {
                 sb.Append(sep).Append(a.Key).Append('=').Append(Encode(a.Value));
                 sep = '&';
@@ -117,9 +167,12 @@ namespace Barcoded
 
         /// <summary>
         /// Reads and validates an existing URI. Short names are accepted (and written back as numeric AIs by ToString).
-        /// The path must be the key followed by its qualifiers in the standard order; a fixed path before the key is kept as part of the domain.
+        /// The path must end with the key followed by its qualifiers in the standard order; a fixed path before the key is kept as part of
+        /// the domain. A qualifier in the query is accepted and moves to the path.
+        /// Without <see cref="Gs1Validation.UriStructure"/> the path can have any AIs in any order, and the first one is the key.
         /// </summary>
-        public static Gs1DigitalLink Parse(string uri)
+        /// <exception cref="ArgumentException">The URI is not valid.</exception>
+        public static Gs1DigitalLink Parse(string uri, Gs1Validation validation = Gs1Validation.All)
         {
             if (string.IsNullOrEmpty(uri)) throw new ArgumentException("URI is empty.", nameof(uri));
             if (uri.IndexOf('#') >= 0) throw new ArgumentException("A GS1 Digital Link URI for a QR Code has no fragment.", nameof(uri));
@@ -132,44 +185,51 @@ namespace Barcoded
             if (schemeEnd < 0) throw new ArgumentException("URI must start with http:// or https://.", nameof(uri));
             string[] seg = path.Substring(schemeEnd + 3).Split('/');
 
-            int k = 1;
-            while (k < seg.Length - 1 && Gs1AiRegistry.Find(seg[k], Gs1AiRole.Key) == null) k++;
-            if (k >= seg.Length - 1) throw new ArgumentException("No GS1 key and value found in the URI path.", nameof(uri));
+            int end = seg.Length;
+            if (seg[end - 1].Length == 0) end--;   // trailing slash
+
+            // From the end, two by two: the key is the last AI that can be one, as in the GS1 reference engine.
+            bool uriRules = (validation & Gs1Validation.UriStructure) != 0;
+            int k = 0;
+            for (int i = end - 2; i >= 1 && PathAi(seg[i]) != null; i -= 2)
+            {
+                bool isKey = Gs1SyntaxDictionary.Find(PathAi(seg[i])).KeyQualifiers != null;
+                if (isKey || !uriRules) k = i;
+                if (isKey && uriRules) break;
+            }
+            if (k == 0) throw new ArgumentException("The URI path does not end with a GS1 key, its value and pairs of qualifier and value.", nameof(uri));
 
             string domain = path.Substring(0, schemeEnd + 3) + string.Join("/", seg, 0, k);
-            var link = new Gs1DigitalLink(seg[k], Decode(seg[k + 1], false), domain);
+            var link = new Gs1DigitalLink(PathAi(seg[k]), Decode(seg[k + 1], false), domain) { Validation = validation };
 
-            int lastRank = -1;
-            for (int i = k + 2; i < seg.Length; i += 2)
+            var qualifiers = new List<string>();
+            for (int i = k + 2; i < end; i += 2)
             {
-                if (i == seg.Length - 1 && seg[i].Length == 0) break;   // trailing slash
-                if (i + 1 >= seg.Length) throw new ArgumentException("AI '" + seg[i] + "' has no value in the URI path.", nameof(uri));
-                Gs1Ai qualifier = Gs1AiRegistry.Find(seg[i], Gs1AiRole.Qualifier);
-                int rank = qualifier == null ? -1 : Array.IndexOf(link._key.Qualifiers, qualifier.Ai);
-                if (rank < 0) throw new ArgumentException("'" + seg[i] + "' is not a valid qualifier of key " + link._key.Ai + " here.", nameof(uri));
-                if (rank <= lastRank) throw new ArgumentException("Qualifiers are out of order or repeated at '" + seg[i] + "'.", nameof(uri));
-                lastRank = rank;
-                link.Set(qualifier.Ai, Decode(seg[i + 1], false));
+                qualifiers.Add(PathAi(seg[i]));
+                link.SetOnce(PathAi(seg[i]), Decode(seg[i + 1], false));
             }
+            if (uriRules && qualifiers.Count > 0 && !link.QualifierSequences.Any(sequence => sequence.Where(qualifiers.Contains).SequenceEqual(qualifiers)))
+                Fail(new Gs1Error(link.KeyAi, Gs1ErrorCode.UriQualifierOrder, "The qualifiers " + string.Join(", ", qualifiers) + " are not valid for this key, or not in this order."));
 
-            if (!string.IsNullOrEmpty(query))
-                foreach (string pair in query.Split('&', ';'))
-                {
-                    int eq = pair.IndexOf('=');
-                    if (eq <= 0) throw new ArgumentException("Query parameter '" + pair + "' is not name=value.", nameof(uri));
-                    string name = Decode(pair.Substring(0, eq), true), value = Decode(pair.Substring(eq + 1), true);
-                    if (Gs1AiRegistry.Find(name, Gs1AiRole.Attribute) != null || Gs1AiRegistry.Find(name, Gs1AiRole.Qualifier) != null) link.Set(name, value);
-                    else link.SetExtension(name, value);
-                }
+            foreach (string pair in (query ?? "").Split('&', ';'))
+            {
+                if (pair.Length == 0) continue;
+                int eq = pair.IndexOf('=');
+                if (eq <= 0) throw new ArgumentException("Query parameter '" + pair + "' is not name=value.", nameof(uri));
+                string name = Decode(pair.Substring(0, eq), true), value = Decode(pair.Substring(eq + 1), true);
+                if (OtherNames.ContainsKey(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetOnce(name, value);
+                else link.SetExtension(name, value);
+            }
+            link.Validate().ThrowIfInvalid();
             return link;
         }
 
         /// <summary>Like <see cref="Parse"/> without the exception; <paramref name="error"/> says what is wrong.</summary>
-        public static bool TryParse(string uri, out Gs1DigitalLink link, out string error)
+        public static bool TryParse(string uri, out Gs1DigitalLink link, out string error, Gs1Validation validation = Gs1Validation.All)
         {
             try
             {
-                link = Parse(uri);
+                link = Parse(uri, validation);
                 error = null;
                 return true;
             }
@@ -181,12 +241,34 @@ namespace Barcoded
             }
         }
 
-        private static void Check(Gs1Ai def, string value)
+        /// <summary>Like <see cref="Set"/>, but an AI that is already present must have the same value.</summary>
+        internal void SetOnce(string ai, string value)
         {
-            string error = def.Validate(value);
-            if (error != null)
-                throw new ArgumentException("AI " + def.Ai + (def.Name == null ? "" : " (" + def.Name + ")") + ": " + error + ".", "value");
+            ai = Resolve(ai, OtherNames);
+            string present = ai == KeyAi ? KeyValue : _others.TryGetValue(ai, out string other) ? other : null;
+            if (present == null) Set(ai, value);
+            else if (present != CheckedValue(ai, value)) Fail(new Gs1Error(ai, Gs1ErrorCode.DuplicateAi, "This AI is repeated with different values."));
         }
+
+        private static string Resolve(string aiOrName, Dictionary<string, string> names)
+            => names.TryGetValue(aiOrName ?? "", out string ai) ? ai : aiOrName ?? "";
+
+        /// <returns>The AI of a path segment, or null when it is not an AI.</returns>
+        private static string PathAi(string segment)
+        {
+            string ai = Resolve(Resolve(segment, KeyNames), OtherNames);
+            return Gs1SyntaxDictionary.Find(ai) == null ? null : ai;
+        }
+
+        /// <summary>Checks one value (format and content) and pads a shorter GTIN to 14 digits.</summary>
+        private static string CheckedValue(string ai, string value)
+        {
+            if (ai == "01" && value != null && (value.Length == 8 || value.Length == 12 || value.Length == 13)) value = value.PadLeft(14, '0');
+            Gs1Validator.Validate(new[] { new KeyValuePair<string, string>(ai, value) }, Gs1Validation.Relaxed).ThrowIfInvalid();
+            return value;
+        }
+
+        private static void Fail(Gs1Error error) => new Gs1ValidationResult(new[] { error }).ThrowIfInvalid();
 
         // Everything but the RFC 3986 unreserved characters is percent-encoded (the standard lists / # % & + , ! ( ) * ' : ; < = > ?).
         private static string Encode(string s)

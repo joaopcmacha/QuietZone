@@ -95,6 +95,20 @@ namespace Barcoded
         /// <summary>Checks the data. <see cref="Gs1Validation.UriStructure"/> does not apply here.</summary>
         public Gs1ValidationResult Validate(Gs1Validation rules = Gs1Validation.All) => Gs1Validator.Validate(_elements, rules);
 
+        /// <summary>
+        /// The same data as a GS1 Digital Link URI. The key is the first AI that can be one. The rules between AIs are checked when the
+        /// link is converted to text.
+        /// </summary>
+        /// <exception cref="ArgumentException">There is no data, a value is not valid, or an AI cannot be used in the URI.</exception>
+        public Gs1DigitalLink ToDigitalLink(string domain = Gs1DigitalLink.DefaultDomain, Gs1Validation validation = Gs1Validation.All)
+        {
+            if (_elements.Count == 0) throw new ArgumentException("The GS1 element string is empty.");
+            int key = Math.Max(0, _elements.FindIndex(e => Gs1SyntaxDictionary.Find(e.Key)?.KeyQualifiers != null));
+            var link = new Gs1DigitalLink(_elements[key].Key, _elements[key].Value, domain) { Validation = validation };
+            foreach (KeyValuePair<string, string> element in _elements) link.SetOnce(element.Key, element.Value);
+            return link;
+        }
+
         /// <summary>The text with each AI in parentheses, as <see cref="Parse"/> reads it.</summary>
         public override string ToString() => string.Concat(_elements.Select(e => "(" + e.Key + ")" + e.Value.Replace("(", "\\(")));
 

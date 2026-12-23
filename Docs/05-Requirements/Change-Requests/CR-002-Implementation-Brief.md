@@ -6,7 +6,7 @@ status: approved
 request_origin: "Requested by the user"
 approval_status: "Approved by the user"
 approval_date: 2026-12-22
-implementation_state: "Not implemented (phases 1 to 5 of 8 implemented)"
+implementation_state: "Not implemented (phases 1 to 6 of 8 implemented)"
 report_date: 2026-12-20
 tags:
   - change-request
@@ -16,7 +16,7 @@ tags:
 
 # CR-002 implementation brief
 
-> Update of 2026-12-22: the plan is approved, and step 0 and phases 1 to 5 are done (results in the implementation log of [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]]). Section 2 and the branch rules below describe the situation before that: code and documentation now share the branch `feature/gs1-syntax-engine`.
+> Update of 2026-12-22: the plan is approved, and step 0 and phases 1 to 6 are done (results in the implementation log of [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]]). Section 2 and the branch rules below describe the situation before that: code and documentation now share the branch `feature/gs1-syntax-engine`.
 
 Self-contained instructions for a Claude session that has **not** seen the conversation that produced [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]]. Read CR-002 first (goals, decisions, sources, design); this brief adds what it does not say: starting state, facts about the current code, contracts, gates, and how to behave. Everything here was checked on 2026-12-20 unless it says "not verified".
 

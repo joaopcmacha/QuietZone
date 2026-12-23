@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked for the complete GS1 specification to be planned, documented, validating rules and structure, with an option to bypass structural rules (internal labels) while AI data formats and linters stay enforced."
 approval_status: "Approved by the user"
 approval_date: 2026-12-22
-implementation_state: "Not implemented (phases 1 to 5 of 8 implemented)"
+implementation_state: "Not implemented (phases 1 to 6 of 8 implemented)"
 report_date: 2026-12-20
 tags:
   - change-request
@@ -177,6 +177,20 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - The tests that need a printer are in [[10-Development/Physical-Tests]].
 - `HumanReadableSymbolAligned` still draws the characters under the bars, without parentheses.
 - Not checked: the ZPL output on a printer.
+
+### Phase 6, Digital Link on the engine (2026-12-23): Implemented
+
+- `Barcoded/Gs1DigitalLink.cs` uses the dictionary: the 16 keys with `dlpkey`, their qualifiers (`235`, `7040` and `8020` included) and every AI flagged `?`. `Barcoded/Gs1AiRegistry.cs` deleted.
+- New: `Validation` (default All), `Validate()`, an optional `validation` argument in `Parse` and `TryParse`, and `Gs1ElementString.ToDigitalLink()`. New error codes `UriKey`, `UriQualifierOrder` and `UriAttributeNotAllowed`.
+- Each value is checked by `Set`. The rules between AIs need the complete item, so `ToString()` checks them and throws.
+- When a key has alternative qualifiers, the sequence that accepts all the AIs is chosen: with `235` in the path, `10` goes to the query.
+- Behaviour changes, in the default mode:
+  - The rules between AIs now apply. For example, 415 needs 8020.
+  - 410, 411, 412, 413 and 416 are no longer keys. The standard 1.1.1 lists them as keys, but the dictionary does not, and the dictionary is followed. Relaxed rules accept them.
+  - An AI repeated with different values is rejected, in every mode. Before, the last value replaced the other without warning.
+- Differences from the C engine, on purpose. Accepted here: a qualifier in the query (moved to the path), short GTINs and short names, a trailing slash, an AI repeated with the same value. Rejected here, as before: a fragment, a query parameter without "=", bad percent-encoding.
+- Tests: the 22 existing Digital Link tests are unchanged. New `Gs1DigitalLinkEngineTests` (22), with 102 vectors of the reference engine and the examples of section 6 of the standard. Full suite on net8.0: 232 passed, 2 skipped, 0 failed.
+- Extra check, not in the repository: 84,152 conversions compared with the C engine, in both directions. The 314 differences are all cases of the previous point or of the choice of qualifiers, where the C engine gives no URI.
 
 ## Tests
 
