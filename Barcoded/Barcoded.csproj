@@ -11,6 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Barcoded.ico" />
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="gs1-syntax-dictionary.txt" LogicalName="Barcoded.gs1-syntax-dictionary.txt" />

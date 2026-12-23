@@ -13,7 +13,7 @@ Folder `Barcoded/`; project [Barcoded.csproj](../../Barcoded/Barcoded.csproj). P
 
 ## Typical use (README)
 
-[README](../../README.md) shows `new LinearBarcode("SomeValue", Symbology.Code128BAC)` with `Encoder.Dpi` and `Encoder.BarcodeHeight`, and lists human-readable text, X dimension, target width, showing the encoding characters, ZPL string output, quiet zone and saving to a file as features.
+[README](../../README.md) has the basic examples. GS1 barcodes and Digital Link: [[04-Applications/GS1-Guide]].
 
 ## Public API (taken from the definitions)
 
@@ -30,6 +30,8 @@ Folder `Barcoded/`; project [Barcoded.csproj](../../Barcoded/Barcoded.csproj). P
 - Read-mostly: `EncodedValue`, `Description`, `PropertyChanged`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
 - Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `ImageCodec`, `CodecName`.
 - Methods: `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`.
+
+`QrCodeBarcode` ([QrCodeBarcode.cs](../../Barcoded/QrCodeBarcode.cs)), `Gs1ElementString`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
 
 Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`, `InjectPhysChunk`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Bmp`, `Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
 

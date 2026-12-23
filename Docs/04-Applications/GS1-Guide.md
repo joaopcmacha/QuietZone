@@ -1,0 +1,95 @@
+---
+title: GS1 usage guide
+type: guide
+status: current
+updated: 2026-12-23
+tags:
+  - application
+  - gs1
+---
+
+# GS1 usage guide
+
+How to make GS1 barcodes with the library. `using Barcoded;` is assumed. The examples were compiled and run on 2026-12-23, and the comment after each `Console.WriteLine` is what it prints.
+
+## Which barcode
+
+| Barcode | Class | Content |
+|---|---|---|
+| GS1-128 | `LinearBarcode`, `Symbology.GS1128` | AIs, at most 48 characters |
+| GS1 QR Code | `QrCodeBarcode.FromElementString` | AIs, without the limit of 48 |
+| QR Code with GS1 Digital Link | `QrCodeBarcode.FromDigitalLink` | A web address with the AIs, which a phone can open |
+
+## GS1-128
+
+```C#
+var gs1128 = new LinearBarcode("(01)09506000134352(10)ABC123", Symbology.GS1128);
+gs1128.SaveImageToFile("gs1-128.png", ImageFormat.Png);
+Console.WriteLine(gs1128.ZplEncode);   // >;>8010950600013435210>6ABC123
+```
+
+The text under the bars shows the AIs in parentheses.
+
+**A GS1-128 holds at most 48 characters** (General Specifications 5.4.4.3). The AIs and the separators count; the parentheses do not. Longer data throws, also with relaxed rules: use two barcodes or a GS1 QR Code. The standard also limits the printed length to 165.10 mm, which the library does not check.
+
+## GS1 QR Code
+
+```C#
+var item = new Gs1ElementString()
+    .Add("01", "09506000134352")
+    .Add("10", "ABC123")
+    .Add("17", "261231");
+QrCodeBarcode gs1Qr = QrCodeBarcode.FromElementString(item);
+gs1Qr.SaveImageToFile("gs1-qr.png", ImageFormat.Png);
+Console.WriteLine(item);   // (01)09506000134352(10)ABC123(17)261231
+```
+
+`Gs1ElementString.Parse` reads the same thing from a text, with parentheses or raw (without parentheses, with the GS character, `(char)29`, after each value of variable length). In a text with parentheses, a "(" that belongs to a value is written `\(`.
+
+## GS1 Digital Link
+
+```C#
+var link = Gs1DigitalLink.ForGtin("9506000134352", "https://example.com").Set("lot", "ABC123").Set("17", "261231");
+QrCodeBarcode.FromDigitalLink(link).SaveImageToFile("digital-link.png", ImageFormat.Png);
+Console.WriteLine(link);   // https://example.com/01/09506000134352/10/ABC123?17=261231
+
+Console.WriteLine(item.ToDigitalLink());   // https://id.gs1.org/01/09506000134352/10/ABC123?17=261231
+
+Gs1DigitalLink read = Gs1DigitalLink.Parse("https://example.com/01/09506000134352?17=261231");
+Console.WriteLine(read.KeyAi + " " + read.KeyValue);   // 01 09506000134352
+```
+
+- Do not turn on `QrCodeBarcode.Gs1` for a Digital Link: it is a normal QR Code with a web address.
+- The keys are 00, 01, 253, 255, 401, 402, 414, 415, 417, 8003, 8004, 8006, 8010, 8013, 8017 and 8018.
+- `SetExtension` adds a parameter that is not an AI.
+- Compressed URIs are not supported.
+
+## Rules: all or relaxed
+
+By default all the GS1 rules apply. For internal labels, `Gs1Validation.Relaxed` turns off the rules between AIs and the rules of the URI. The format and the content of each value, such as the check digit, are always checked.
+
+```C#
+var batch = Gs1ElementString.Parse("(10)ABC123");
+foreach (Gs1Error error in batch.Validate().Errors)
+    Console.WriteLine(error);   // AI 10: This AI must be used together with 01, or 02, or 03, or 8006, or 8026.
+Console.WriteLine(batch.Validate(Gs1Validation.Relaxed).IsValid);   // True
+
+var internalLabel = new LinearBarcode("(10)ABC123", Symbology.GS1128) { Gs1Rules = Gs1Validation.Relaxed };
+Console.WriteLine(internalLabel.ZplEncode);   // >:>810ABC123
+Console.WriteLine(batch.ToDigitalLink(validation: Gs1Validation.Relaxed));   // https://id.gs1.org/10/ABC123
+```
+
+`QrCodeBarcode` has the same `Gs1Rules` property. Relaxed mode also accepts an AI repeated with different values, except in a Digital Link.
+
+## Errors
+
+Invalid data throws `ArgumentException` when the barcode is generated, not in the constructor. To check first, use `Validate()`, which gives a list of `Gs1Error` (`Ai`, `Code`, `Message`), or `Gs1DigitalLink.TryParse`.
+
+```C#
+try { new LinearBarcode("(01)09506000134353", Symbology.GS1128).SaveImageToFile("x.png", ImageFormat.Png); }
+catch (ArgumentException e) { Console.WriteLine(e.Message); }   // Invalid GS1 data. AI 01: The numeric check digit is incorrect. (csum)
+```
+
+## Printing with ZPL
+
+`ZplEncode` gives only the text of the `^FD` field; the caller writes the rest of the label ([[02-Architecture/ZPL-Output]]). GS1 QR Code by ZPL needs Link-OS 6.6 or later. None of this was tested on a printer yet: [[10-Development/Physical-Tests]].

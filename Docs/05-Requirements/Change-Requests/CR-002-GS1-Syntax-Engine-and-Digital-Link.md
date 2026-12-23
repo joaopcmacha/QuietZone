@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked for the complete GS1 specification to be planned, documented, validating rules and structure, with an option to bypass structural rules (internal labels) while AI data formats and linters stay enforced."
 approval_status: "Approved by the user"
 approval_date: 2026-12-22
-implementation_state: "Not implemented (phases 1 to 7 of 8 implemented)"
+implementation_state: "Implemented (phases 1 to 8). Phase 9, compressed Digital Link, is a separate decision"
 report_date: 2026-12-20
 tags:
   - change-request
@@ -198,6 +198,14 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - "GS1 rules" (All or Relaxed) for GS1-128, GS1 QR Code and Digital Link. The GS1 examples now have the AIs in parentheses.
 - Checked by a script that creates the window without showing it: every format, both rule sets, valid and invalid data, and the layout. Nothing was sent to a printer, and nobody used the window by hand.
 - Library code unchanged. Full suite on net8.0: 232 passed, 2 skipped, 0 failed.
+
+### Phase 8, documentation (2026-12-23): Implemented
+
+- New: [[02-Architecture/GS1-Engine]], [[02-Architecture/GS1-Rules]] (rule catalogue) and [[04-Applications/GS1-Guide]]. [README](../../../README.md) rewritten to explain what the library is, with the GS1-128 limit of 48 characters.
+- The catalogue lists every linter with its AIs. The 541 AIs are not copied: it points to the dictionary file, which is what the library reads.
+- [THIRD-PARTY-NOTICES.txt](../../../THIRD-PARTY-NOTICES.txt): GS1 dictionary and engine (Apache-2.0, full text) and the QR encoder by Project Nayuki (MIT). `Barcoded.csproj` puts it in the package. The brief asked for `Barcoded.nuspec`, but `dotnet pack` does not read that file.
+- Checked: the C# examples of the README and of the guide were compiled and run, and they print what the comments say; `dotnet pack` puts the notices in the package.
+- Not done: compressed Digital Link (phase 9), and the printer tests in [[10-Development/Physical-Tests]].
 
 ## Tests
 

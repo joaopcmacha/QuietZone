@@ -24,3 +24,11 @@ tags:
 ## Licence
 
 - [LICENSE](../../LICENSE): GPL-3.0 text.
+- [THIRD-PARTY-NOTICES.txt](../../THIRD-PARTY-NOTICES.txt): GS1 material (Apache License 2.0) and the QR encoder by Project Nayuki (MIT).
+
+## GS1
+
+- GS1 Barcode Syntax Dictionary: `github.com/gs1/gs1-syntax-dictionary`, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`, retrieved 2026-12-22.
+- GS1 Barcode Syntax Engine: `github.com/gs1/gs1-syntax-engine`, retrieved 2026-12-22. Only its tests were used, as data.
+- GS1 vocabulary: `https://ref.gs1.org/ai/?format=text/turtle`, version 1.2, retrieved 2026-12-22. An extract is used by the tests; its licence was not analysed.
+- GS1 General Specifications 26.0 and GS1 Digital Link Standard 1.1.1: copyrighted PDF files, kept on the user's computer and not in the repository.

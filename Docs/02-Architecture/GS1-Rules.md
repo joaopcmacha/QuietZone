@@ -1,0 +1,102 @@
+---
+title: GS1 rule catalogue
+type: architecture
+status: current
+updated: 2026-12-23
+tags:
+  - architecture
+  - gs1
+---
+
+# GS1 rule catalogue
+
+Every GS1 rule that the library applies and where it comes from. How they are run: [[02-Architecture/GS1-Engine]].
+
+The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt](../../Barcoded/gs1-syntax-dictionary.txt), one line per AI or range of AIs, with the syntax explained at the top. That file is what the library reads, so it is always the correct list. It has 541 AIs.
+
+## Format (always applied)
+
+| Rule | Error code | Source |
+|---|---|---|
+| The AI exists | `UnknownAi` | Dictionary |
+| Minimum and maximum length of each part of the value | `Length` | Dictionary, for example `N14` or `X..20` |
+| Type N: digits | `Character` | `lint_csetnumeric.c` |
+| Type X: the 82 characters of GS1 | `Character` | `lint_cset82.c` |
+| Type Y: the 39 characters of GS1 | `Character` | `lint_cset39.c` |
+| Type Z: base64url | `Character` | `lint_cset64.c` |
+
+## Content (always applied)
+
+Error code `Linter`; the message ends with the name of the rule. The code is in [Gs1Linters.cs](../../Barcoded/Gs1Linters.cs), ported from the C files in the last column (`src/` of the GS1 dictionary repository, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`). The AIs are the ones that use the rule in the dictionary.
+
+| Rule | Checks | AIs | C source |
+|---|---|---|---|
+| `couponcode` | North American coupon data (AI 8110) | 8110 | `lint_couponcode.c` |
+| `couponposoffer` | North American positive offer file coupon data | 8112 | `lint_couponposoffer.c` |
+| `csum` | GS1 check digit (modulo 10), at the end | 00, 01, 02, 03, 253, 255, 402, 410, 411, 412, 413, 414, 415, 416, 417, 8003, 8006, 8017, 8018, 8026 | `lint_csum.c` |
+| `csumalpha` | GS1 check character pair, at the end | 8013, 8014 | `lint_csumalpha.c` |
+| `gcppos1` | Starts with a GS1 Company Prefix. Only checks that there are four digits | 253, 255, 401, 402, 410, 411, 412, 413, 414, 415, 416, 417, 7023, 8003, 8004, 8010, 8013, 8014, 8017, 8018 | `lint_gcppos1.c` |
+| `gcppos2` | The same, from the second character | 00, 01, 02, 03, 8006, 8026 | `lint_gcppos2.c` |
+| `hasnondigit` | At least one character is not a digit | 8014 | `lint_hasnondigit.c` |
+| `hh` | Hour, 00 to 23 | 8008 | `lint_hh.c` |
+| `hhmi` | Hour and minute | 4324, 4325, 7003, 7011, 7251 | `lint_hhmi.c` |
+| `hyphen` | Only hyphens | 4330, 4331, 4332, 4333 | `lint_hyphen.c` |
+| `iban` | IBAN: country, characters and check digits | 8007 | `lint_iban.c` |
+| `importeridx` | One importer index character | 7040 | `lint_importeridx.c` |
+| `iso3166` | Country, three digits | 421, 422, 423, 424, 425, 426 | `lint_iso3166.c` |
+| `iso3166999` | Country, three digits, or 999 | 7030, 7031, 7032, 7033, 7034, 7035, 7036, 7037, 7038, 7039 | `lint_iso3166999.c` |
+| `iso3166alpha2` | Country, two letters | 4307, 4317 | `lint_iso3166alpha2.c` |
+| `iso4217` | Currency, three digits | 3910-3919, 3930-3939 | `lint_iso4217.c` |
+| `iso5218` | Biological sex code: 0, 1, 2 or 9 | 7252 | `lint_iso5218.c` |
+| `latitude` | Latitude | 4309 | `lint_latitude.c` |
+| `longitude` | Longitude | 4309 | `lint_longitude.c` |
+| `mediatype` | AIDC media type | 7241 | `lint_mediatype.c` |
+| `mi` | Minute, 00 to 59 | 8008 | `lint_mi.c` |
+| `nonzero` | Not zero | 8001 | `lint_nonzero.c` |
+| `nozeroprefix` | Does not start with 0 | 8011 | `lint_nozeroprefix.c` |
+| `packagetype` | Package type code | 7041 | `lint_packagetype.c` |
+| `pcenc` | Valid percent-encoding | 4300, 4301, 4302, 4303, 4304, 4305, 4306, 4310, 4311, 4312, 4313, 4314, 4315, 4316, 4320, 7253, 7254, 7256, 7257, 7259 | `lint_pcenc.c` |
+| `pieceoftotal` | Piece and total: neither is zero, and the piece is not above the total | 8006, 8026 | `lint_pieceoftotal.c` |
+| `posinseqslash` | "position/end" in a sequence | 7258 | `lint_posinseqslash.c` |
+| `ss` | Second, 00 to 59 | 8008 | `lint_ss.c` |
+| `winding` | Winding direction: 0, 1 or 9 | 8001 | `lint_winding.c` |
+| `yesno` | 0 or 1 | 4321, 4322, 4323 | `lint_yesno.c` |
+| `yymmd0` | Date YYMMDD; day 00 is allowed | 11, 12, 13, 15, 16, 17, 4324, 4325 | `lint_yymmd0.c` |
+| `yymmdd` | Date YYMMDD | 4326, 7003, 7006, 7007, 7011, 8008 | `lint_yymmdd.c` |
+| `yyyymmdd` | Date YYYYMMDD | 7250, 7251 | `lint_yyyymmdd.c` |
+| `zero` | Only zeros | 8003 | `lint_zero.c` |
+
+## Rules between AIs (off in relaxed mode)
+
+| Rule | Error code | Source |
+|---|---|---|
+| An AI needs another one that is not there | `MissingRequired` | Dictionary, `req` |
+| Two AIs cannot be together | `Excluded` | Dictionary, `ex` |
+| An AI is repeated with different values | `DuplicateAi` | GS1 reference engine |
+| 253, 255 and 8003 need their serial part when used with 8030 | `MissingRequired` | GS1 reference engine |
+
+A Digital Link rejects a repeated AI with different values in relaxed mode too, because a URI cannot hold both.
+
+## Digital Link URI (off in relaxed mode)
+
+| Rule | Error code | Source |
+|---|---|---|
+| Only an AI with `dlpkey` can be the key | `UriKey` | Dictionary, `dlpkey` |
+| Qualifiers of the key, their order and their alternatives | `UriQualifierOrder` | Dictionary, `dlpkey` |
+| Only an AI with the `?` flag can be a query attribute | `UriAttributeNotAllowed` | Dictionary, flag `?` |
+| Names that an extension parameter cannot have | none (`ArgumentException`) | GS1 Digital Link Standard 1.1.1, 5.9.1 |
+
+These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
+
+## GS1-128 (always applied)
+
+| Rule | Source |
+|---|---|
+| At most 48 characters, with the AIs and the separators | General Specifications 26.0, 5.4.4.3 |
+
+## Not covered
+
+- Compressed Digital Link URIs (standard, section 8).
+- Whether GS1 issued a company prefix. Only its shape is checked.
+- The printed length of a GS1-128 (at most 165.10 mm) and the other print rules, such as sizes and quality.
+- Rules that the dictionary does not have, such as when a GTIN must change.
