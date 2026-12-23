@@ -32,7 +32,7 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 - Observed: `A>B` gives `>:A>B`.
 - Manual (pages 95 and 96): `>` followed by a character is an invocation code inside `^FD` data; the extracted table also lists a code for a literal `>` (garbled, check the PDF).
 - Unconfirmed: what a printer does with `>B`. Possible misinterpretation of user data that contains `>`.
-- Fixed on 2026-12-23, approved by the user: a `>` in subset B is written `>0`, the code in the invocation table of Zebra's `^BC` page (<https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-bc.html>). It covers Code 128 and GS1-128. Not verified on a printer.
+- Fixed on 2026-12-23, approved by the user: a `>` in subset B is written `>0`, the code in the invocation table of Zebra's `^BC` page (<https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-bc.html>). It covers Code 128 and GS1-128. The same was done for `^` (`><`) and `~` (`>=`), at the user's request; the table gives `><` as value 62 with no character, and 62 is `^` in Code 128. Not verified on a printer: [[10-Development/Physical-Tests]].
 
 ## P-4. Subset A characters are written as two-digit symbol values
 

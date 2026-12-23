@@ -19,7 +19,7 @@ Knowledge base for the Barcoded library (a continuation of an existing open-sour
 - Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved), [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link]] (approved, in progress), [[05-Requirements/Change-Requests/CR-002-Implementation-Brief]]
 - Audits: [[07-Audits/README]], [[07-Audits/Follow-Up/Proposed-Findings]]
 - Technical debt: [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]
-- Development: [[10-Development/Dependencies]]
+- Development: [[10-Development/Dependencies]], [[10-Development/Physical-Tests]] (need a printer, pending)
 - Templates: [[11-Templates/Finding]], [[11-Templates/Change-Request]]
 - References: [[12-References/External-Documentation]]
 

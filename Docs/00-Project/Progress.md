@@ -25,7 +25,8 @@ tags:
 ## Pending (user decisions or inputs)
 
 - `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]): decided on 2026-11-16 to leave it unchanged; nothing pending.
-- Decide on the four proposed ZPL findings ([[07-Audits/Follow-Up/Proposed-Findings]]).
+- Run the six physical tests, which need a Zebra printer and a scanner ([[10-Development/Physical-Tests]]).
+- Decide on the proposed ZPL findings P-1, P-2 and P-4 ([[07-Audits/Follow-Up/Proposed-Findings]]); P-3 is fixed.
 - Decide whether `Manuals/` should be kept out of version control ([[12-References/External-Documentation]]).
 - Sessions from the user's previous computer to complete [[00-Project/Project-History]].
 - Add the new files (`Docs/`, `Manuals/` as the user decides) to Git: the user makes the commits.

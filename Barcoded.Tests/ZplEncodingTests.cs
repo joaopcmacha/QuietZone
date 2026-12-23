@@ -4,7 +4,7 @@ namespace Barcoded.Tests;
 
 /// <summary>
 /// Valores de referencia do ZPL. Prefixos do comando ^BC da Zebra: >9 = Start A, >: = Start B, >; = Start C,
-/// >5 = muda para C, >6 = muda para B, >7 = muda para A, >8 = FNC1, >0 = o proprio caracter ">".
+/// >5 = muda para C, >6 = muda para B, >7 = muda para A, >8 = FNC1, >0, >< e >= = os proprios caracteres ">", "^" e "~".
 /// </summary>
 public class ZplEncodingTests
 {
@@ -13,6 +13,7 @@ public class ZplEncodingTests
     [InlineData(Symbology.Code128BAC, "1234567890", ">;1234567890")]
     [InlineData(Symbology.Code128BAC, "A>B", ">:A>0B")]
     [InlineData(Symbology.Code128BAC, "A>123456", ">:A>0>5123456")]
+    [InlineData(Symbology.Code128BAC, "A^B~C", ">:A><B>=C")]
     [InlineData(Symbology.GS1128, "(01)09506000134352(10)A>8B", ">;>8010950600013435210>6A>08B")]
     [InlineData(Symbology.Code39, "ABC-123", "ABC-123")]
     [InlineData(Symbology.I2of5, "12345678", "12345678")]

@@ -172,7 +172,9 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - Tests changed: the two GS1-128 cases of `ZplEncodingTests` use relaxed rules, with the same expected ZPL, and the GTIN of `RoundTripDecodeTests` has the right check digit. New `Gs1128Tests` (10). Full suite on net8.0: 203 passed, 2 skipped, 0 failed.
 - Added later the same day, at the user's request: more than 48 characters throws `ArgumentException`, in every mode (General Specifications 5.4.4.3, page 359; also 2.6.10, page 182, for internal applications). Tests: 48 accepted and 49 rejected in both modes. Full suite: 205 passed, 2 skipped, 0 failed.
 - Not enforced: the maximum length of 165.10 mm of the same section. It depends on the X-dimension and the resolution and, in ZPL, on the printer commands, so the caller has to check it.
-- Fixed the same day, approved by the user: a ">" inside a value, which GS1 allows (General Specifications table 7-20), is written ">0" in the Code 128 and GS1-128 ZPL, so the printer does not read it as a command (P-3 of [[07-Audits/Follow-Up/Proposed-Findings]]). Full suite: 208 passed, 2 skipped, 0 failed.
+- Fixed the same day, approved by the user: a ">" inside a value, which GS1 allows (General Specifications table 7-20), is written ">0" in the Code 128 and GS1-128 ZPL, so the printer does not read it as a command (P-3 of [[07-Audits/Follow-Up/Proposed-Findings]]). "^" and "~", which GS1 does not allow, got the same treatment for Code 128.
+- New test: at the start of each part of each of the 541 AIs, 258 characters are tried and only those of its type are accepted. Full suite: 210 passed, 2 skipped, 0 failed.
+- The tests that need a printer are in [[10-Development/Physical-Tests]].
 - `HumanReadableSymbolAligned` still draws the characters under the bars, without parentheses.
 - Not checked: the ZPL output on a printer.
 

@@ -6,6 +6,47 @@ namespace Barcoded.Tests;
 /// <summary>Validador GS1: formato, linters e associacoes entre AIs, com os vetores do motor de referencia da GS1.</summary>
 public class Gs1ValidatorTests
 {
+    // Gen Specs: X = tabela 7-20 (82 caracteres), Y = tabela 7-21 (39), Z = base64url, N = so 0 a 9. Escritos aqui de forma independente da biblioteca.
+    private static bool IsAllowed(char type, char c)
+    {
+        bool digit = c is >= '0' and <= '9', upper = c is >= 'A' and <= 'Z', lower = c is >= 'a' and <= 'z';
+        return type switch
+        {
+            'N' => digit,
+            'X' => digit || upper || lower || "!\"%&'()*+,-./:;<=>?_".Contains(c),
+            'Y' => digit || upper || "#-/".Contains(c),
+            'Z' => digit || upper || lower || "-_".Contains(c),   // o "=" so pode estar no fim
+            _ => throw new ArgumentOutOfRangeException(nameof(type)),
+        };
+    }
+
+    // No inicio de cada parte de cada AI, experimenta os 256 primeiros caracteres e dois algarismos que nao sao ASCII.
+    [Fact]
+    public void Every_ai_accepts_only_the_characters_of_its_type()
+    {
+        char[] all = Enumerable.Range(0, 256).Select(i => (char)i).Concat("\u0663\uff13").ToArray();
+        Assert.Equal(82, all.Count(c => IsAllowed('X', c)));
+
+        var wrong = new List<string>();
+        foreach (Gs1AiDefinition def in Gs1SyntaxDictionary.All)
+        {
+            // Em base64url o zero e "A"; um "0" no fim deixaria bits por usar.
+            string zeros = string.Concat(def.Components.Select(c => new string(c.Type == 'Z' ? 'A' : '0', c.Max)));
+            int start = 0;
+            foreach (Gs1Component component in def.Components)
+            {
+                foreach (char c in all)
+                {
+                    string value = zeros.Remove(start, 1).Insert(start, c.ToString());
+                    bool accepted = new Gs1ElementString().Add(def.Ai, value).Validate(Gs1Validation.Relaxed).Errors.All(e => e.Code != Gs1ErrorCode.Character);
+                    if (accepted != IsAllowed(component.Type, c)) wrong.Add($"({def.Ai}) {component.Type} U+{(int)c:X4} {accepted}");
+                }
+                start += component.Max;
+            }
+        }
+        Assert.True(wrong.Count == 0, wrong.Count + ": " + string.Join("; ", wrong.Take(20)));
+    }
+
     private const string Gtin = "(01)09506000134352";
 
     private static Gs1ValidationResult Validate(string elements, Gs1Validation rules = Gs1Validation.All) => Gs1Validator.Validate(
