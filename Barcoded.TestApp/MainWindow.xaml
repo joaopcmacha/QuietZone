@@ -51,9 +51,17 @@
             <StackPanel x:Name="QrPanel" Visibility="Collapsed" Margin="0,0,0,8">
                 <TextBlock Text="QR error correction" />
                 <ComboBox x:Name="EcBox" Margin="0,2,0,4" />
-                <CheckBox x:Name="Gs1Check" Content="GS1 QR Code" />
+                <TextBlock Text="QR content" />
+                <ComboBox x:Name="QrContentBox" Margin="0,2,0,4" SelectionChanged="QrContentBox_SelectionChanged"
+                          ToolTip="GS1 Digital Link takes a URI, or element strings that are converted to one" />
                 <CheckBox x:Name="QrImageCheck" Content="Print QR as image (^GFA)" Margin="0,4,0,0" Click="PrintSize_Changed"
                           ToolTip="Sends the library's own QR bitmap instead of a ^BQ command; needed for GS1 QR" />
+            </StackPanel>
+
+            <StackPanel x:Name="RulesPanel" Visibility="Collapsed" Margin="0,0,0,8">
+                <TextBlock Text="GS1 rules" />
+                <ComboBox x:Name="RulesBox" Margin="0,2,0,0" SelectionChanged="RulesBox_SelectionChanged"
+                          ToolTip="Relaxed, for internal labels: format and content are still checked, but not the rules between AIs" />
             </StackPanel>
 
             <CheckBox x:Name="QuietCheck" Content="Quiet zone" IsChecked="True" Margin="0,0,0,12" />

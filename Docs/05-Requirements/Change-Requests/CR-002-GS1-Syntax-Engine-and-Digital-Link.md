@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked for the complete GS1 specification to be planned, documented, validating rules and structure, with an option to bypass structural rules (internal labels) while AI data formats and linters stay enforced."
 approval_status: "Approved by the user"
 approval_date: 2026-12-22
-implementation_state: "Not implemented (phases 1 to 6 of 8 implemented)"
+implementation_state: "Not implemented (phases 1 to 7 of 8 implemented)"
 report_date: 2026-12-20
 tags:
   - change-request
@@ -191,6 +191,13 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - Differences from the C engine, on purpose. Accepted here: a qualifier in the query (moved to the path), short GTINs and short names, a trailing slash, an AI repeated with the same value. Rejected here, as before: a fragment, a query parameter without "=", bad percent-encoding.
 - Tests: the 22 existing Digital Link tests are unchanged. New `Gs1DigitalLinkEngineTests` (22), with 102 vectors of the reference engine and the examples of section 6 of the standard. Full suite on net8.0: 232 passed, 2 skipped, 0 failed.
 - Extra check, not in the repository: 84,152 conversions compared with the C engine, in both directions. The 314 differences are all cases of the previous point or of the choice of qualifiers, where the C engine gives no URI.
+
+### Phase 7, demo application (2026-12-23): Implemented
+
+- `Barcoded.TestApp`: "QR content" (text, GS1 element string or GS1 Digital Link) replaces the "GS1 QR Code" check box. Digital Link takes a URI, or element strings that are converted to one on `id.gs1.org`.
+- "GS1 rules" (All or Relaxed) for GS1-128, GS1 QR Code and Digital Link. The GS1 examples now have the AIs in parentheses.
+- Checked by a script that creates the window without showing it: every format, both rule sets, valid and invalid data, and the layout. Nothing was sent to a printer, and nobody used the window by hand.
+- Library code unchanged. Full suite on net8.0: 232 passed, 2 skipped, 0 failed.
 
 ## Tests
 

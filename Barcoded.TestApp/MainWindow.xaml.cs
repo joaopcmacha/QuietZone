@@ -19,16 +19,19 @@ namespace Barcoded.TestApp
     {
         private const string Gs = "\u001d";
         private const string QrName = "QR Code";
+        private const string PlainText = "Text";
+        private const string ElementString = "GS1 element string";
+        private const string DigitalLink = "GS1 Digital Link";
 
         // Fixed starting values per format; the user can edit them in the box.
-        // GS1-128 and GS1 QR use the plain AI string without parentheses.
+        // The QR Code has one per type of content.
         private static readonly Dictionary<string, string> Examples = new Dictionary<string, string>
         {
             { nameof(Symbology.Code128ABC), "Barcoded-123" },
             { nameof(Symbology.Code128BAC), "Barcoded-123" },
             { nameof(Symbology.Code128AB), "Barcoded-123" },
             { nameof(Symbology.Code128BA), "Barcoded-123" },
-            { nameof(Symbology.GS1128), "0109506000134352" + "<GS>" + "10ABC123" },
+            { nameof(Symbology.GS1128), "(01)09506000134352(10)ABC123" },
             { nameof(Symbology.Code39), "CODE-39" },
             { nameof(Symbology.Code39Full), "Code 39 Full" },
             { nameof(Symbology.Code39C), "CODE-39" },
@@ -38,7 +41,9 @@ namespace Barcoded.TestApp
             { nameof(Symbology.Ean13), "590123412345" },
             { nameof(Symbology.UpcA), "03600029145" },
             { nameof(Symbology.Ean8), "9638507" },
-            { QrName, "https://github.com/" },
+            { PlainText, "https://github.com/" },
+            { ElementString, "(01)09506000134352(10)ABC123(17)261231" },
+            { DigitalLink, "https://id.gs1.org/01/09506000134352/10/ABC123?17=261231" },
         };
 
         private byte[] _png;
@@ -58,6 +63,10 @@ namespace Barcoded.TestApp
             RotationBox.SelectedIndex = 0;
             EcBox.ItemsSource = Enum.GetNames(typeof(QrErrorCorrection));
             EcBox.SelectedItem = nameof(QrErrorCorrection.M);
+            QrContentBox.ItemsSource = new[] { PlainText, ElementString, DigitalLink };
+            QrContentBox.SelectedIndex = 0;
+            RulesBox.ItemsSource = new[] { nameof(Gs1Validation.All), nameof(Gs1Validation.Relaxed) };
+            RulesBox.SelectedIndex = 0;
             foreach (string name in PrinterSettings.InstalledPrinters) PrinterBox.Items.Add(name);
             if (PrinterBox.Items.Count > 0) PrinterBox.SelectedIndex = 0;
             ZDpiBox.ItemsSource = new[] { 203, 300, 600 };
@@ -68,9 +77,40 @@ namespace Barcoded.TestApp
 
         private bool IsQr => (string)FormatBox.SelectedItem == QrName;
 
+        private string QrContent => (string)QrContentBox.SelectedItem;
+        private Gs1Validation Rules => (Gs1Validation)Enum.Parse(typeof(Gs1Validation), (string)RulesBox.SelectedItem);
+
+        private void QrContentBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!_ready) return;
+            if (Examples.ContainsValue(ValueBox.Text)) ValueBox.Text = Examples[QrContent]; // keep what the user typed
+            ShowRules();
+            Generate();
+        }
+
+        private void RulesBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_ready) Generate();
+        }
+
+        private void ShowRules() => RulesPanel.Visibility = (IsQr ? QrContent != PlainText : (string)FormatBox.SelectedItem == nameof(Symbology.GS1128))
+            ? Visibility.Visible : Visibility.Collapsed;
+
+        private QrCodeBarcode NewQr()
+        {
+            string value = ValueBox.Text.Replace("<GS>", Gs);
+            var level = (QrErrorCorrection)Enum.Parse(typeof(QrErrorCorrection), (string)EcBox.SelectedItem);
+            if (QrContent == DigitalLink)
+                return QrCodeBarcode.FromDigitalLink(value.Contains("://")
+                    ? Gs1DigitalLink.Parse(value, Rules)
+                    : Gs1ElementString.Parse(value).ToDigitalLink(validation: Rules), level);
+            return new QrCodeBarcode(value, level) { Gs1 = QrContent == ElementString, Gs1Rules = Rules };
+        }
+
         private void FormatBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            ValueBox.Text = Examples[(string)FormatBox.SelectedItem];
+            ValueBox.Text = Examples[IsQr ? QrContent : (string)FormatBox.SelectedItem];
+            ShowRules();
             QrPanel.Visibility = IsQr ? Visibility.Visible : Visibility.Collapsed;
             HriBox.IsEnabled = !IsQr;
             SizeLabel.Text = IsQr ? "Module size (px)" : "Bar height (px)";
@@ -96,28 +136,24 @@ namespace Barcoded.TestApp
 
             try
             {
-                string value = ValueBox.Text.Replace("<GS>", Gs);
                 int dpi = int.Parse(DpiBox.Text);
                 int size = int.Parse(SizeBox.Text);
                 var rotation = (Rotation)Enum.Parse(typeof(Rotation), (string)RotationBox.SelectedItem);
 
                 if (IsQr)
                 {
-                    var qr = new QrCodeBarcode(value, (QrErrorCorrection)Enum.Parse(typeof(QrErrorCorrection), (string)EcBox.SelectedItem))
-                    {
-                        Gs1 = Gs1Check.IsChecked == true,
-                        Dpi = dpi,
-                        ModuleSize = size,
-                        Quietzone = QuietCheck.IsChecked == true,
-                        Rotation = rotation,
-                    };
+                    QrCodeBarcode qr = NewQr();
+                    qr.Dpi = dpi;
+                    qr.ModuleSize = size;
+                    qr.Quietzone = QuietCheck.IsChecked == true;
+                    qr.Rotation = rotation;
                     _png = ToPng(path => qr.SaveImageToFile(path, ImageFormat.Png));
                     _qr = qr;
                     TrySetZpl(() => QrImageCheck.IsChecked == true ? "" : qr.ZplEncode, null);
                 }
                 else
                 {
-                    var barcode = new LinearBarcode(value, (string)FormatBox.SelectedItem);
+                    var barcode = new LinearBarcode(ValueBox.Text.Replace("<GS>", Gs), (string)FormatBox.SelectedItem) { Gs1Rules = Rules };
                     barcode.Encoder.Dpi = dpi;
                     barcode.Encoder.BarcodeHeight = size;
                     barcode.Encoder.Quietzone = QuietCheck.IsChecked == true;
@@ -150,7 +186,7 @@ namespace Barcoded.TestApp
             {
                 _fieldData = data();
                 _symbology = symbology;
-                _modules = symbology == null ? QrModules() : new LinearBarcode(ValueBox.Text.Replace("<GS>", Gs), symbology.Value).MinimumPointWidth;
+                _modules = symbology == null ? QrModules() : new LinearBarcode(ValueBox.Text.Replace("<GS>", Gs), symbology.Value) { Gs1Rules = Rules }.MinimumPointWidth;
             }
             catch (Exception ex) { _fieldData = null; ZplBox.Text = "(" + ex.Message + ")"; ZInfo.Text = ""; return; }
             RebuildLabel();
@@ -159,8 +195,9 @@ namespace Barcoded.TestApp
         // A QR at 1 px per module and no quiet zone is exactly as wide as it has modules.
         private int QrModules()
         {
-            var probe = new QrCodeBarcode(ValueBox.Text.Replace("<GS>", Gs), (QrErrorCorrection)Enum.Parse(typeof(QrErrorCorrection), (string)EcBox.SelectedItem))
-            { Gs1 = Gs1Check.IsChecked == true, ModuleSize = 1, Quietzone = false };
+            QrCodeBarcode probe = NewQr();
+            probe.ModuleSize = 1;
+            probe.Quietzone = false;
             using (var bmp = probe.Image) return bmp.Width;
         }
 
