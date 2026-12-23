@@ -17,7 +17,8 @@ namespace Barcoded
         /// <summary>
         /// Value to encode. For <see cref="Symbology.GS1128"/> it is a GS1 element string, with the AIs in parentheses
         /// ("(01)09506000134352(10)ABC123") or raw, with GS, (char)29, after each value of variable length. It is validated when
-        /// the barcode is generated, with an ArgumentException that lists the errors.
+        /// the barcode is generated, with an ArgumentException that lists the errors. A GS1-128 barcode holds at most 48 characters
+        /// (GS1 General Specifications 5.4.4.3), counting the AIs and the GS separators but not the parentheses.
         /// </summary>
         public string ValueToEncode // Renamed for clarity, or use the abstract property directly
         {
@@ -43,7 +44,18 @@ namespace Barcoded
             }
         }
 
-        private string DataToEncode() => Symbology == Symbology.GS1128 ? Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules) : ValueToEncode;
+        private const int Gs1128MaxLength = 48;
+
+        private string DataToEncode()
+        {
+            if (Symbology != Symbology.GS1128) return ValueToEncode;
+
+            string data = Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules);
+            if (data.Length > Gs1128MaxLength)
+                throw new ArgumentException("The data has " + data.Length + " characters; a GS1-128 barcode holds at most " + Gs1128MaxLength
+                    + ", counting the AIs and the separators. Split it into two barcodes or use a GS1 QR Code.");
+            return data;
+        }
 
         protected SKBitmap _image;
 

@@ -97,6 +97,7 @@ Public surface:
 - `Gs1ElementString` (new): build or parse `(01)...(10)...` and raw FNC1 data, validate, convert to a `Gs1DigitalLink`, feed `QrCodeBarcode` (`Gs1 = true`).
 - `QrCodeBarcode.FromDigitalLink` stays; add `FromElementString`.
 - `LinearBarcode` with `Symbology.GS1128`: new `Gs1Rules` property (default All). The value is accepted as a parenthesised element string or in the existing raw form (GS, `(char)29`, after variable-length AIs), is validated by the engine and converted to the raw form before `Code128Encoder`. Existing GS1-128 callers who pass the raw form keep working when the value is valid.
+- **GS1-128 limit: at most 48 characters** (General Specifications 5.4.4.3), counting the AIs and the GS separators but not the parentheses. Longer data is rejected in every mode, relaxed included. Decided by the user on 2026-12-23. GS1 QR Code does not have this limit.
 
 Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs they require and combinations marked `ex` are allowed. With `UriStructure` off, any AI may be the path key, qualifiers may be in any order or omitted, and attributes not flagged `?` are accepted in the query. Everything is still checked for format and linters.
 
@@ -109,7 +110,7 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 5. GS1-128: validation and parenthesised input in `LinearBarcode`/`Code128Validator`; check what the human readable line prints today (the standard shows the AIs in parentheses) and the ZPL output; review EAN-13/EAN-8/ITF-14 for GTIN linter reuse.
 6. Rebuild `Gs1DigitalLink` on the engine (including `dlpkey` alternatives, `?` attributes, `Validation` option); delete `Gs1AiRegistry.cs`; keep the existing 11 Digital Link tests green and add the section 6 examples of the standard.
 7. Demo application: `Barcoded.TestApp` gets the Digital Link, element string and rules options for QR and GS1-128.
-8. Documentation (this vault, on branch `docs/project-docs`): architecture page, usage guide, rule catalogue, third-party notices, README section, update `Progress.md`.
+8. Documentation (this vault, on branch `docs/project-docs`): architecture page, usage guide, rule catalogue, third-party notices, README section, update `Progress.md`. The user will ask for a `README.md` at the root of the repository that explains what the library is; it must state the GS1-128 limit of 48 characters.
 9. (Later, separate decision) Compressed Digital Link, section 8.
 
 ## Implementation log
@@ -169,7 +170,8 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - The human readable line shows the AIs in parentheses and no separators (General Specifications 4.14), unless the caller sets `HumanReadableValue`. It follows a change of the value. [[07-Audits/Findings/FIND-003|FIND-003]] stays open for the other symbologies.
 - EAN-13, EAN-8, UPC-A and ITF review: no change. The EAN and UPC encoders compute the check digit from the digits before it, so there is none to validate, and Interleaved 2 of 5 is not always a GTIN.
 - Tests changed: the two GS1-128 cases of `ZplEncodingTests` use relaxed rules, with the same expected ZPL, and the GTIN of `RoundTripDecodeTests` has the right check digit. New `Gs1128Tests` (10). Full suite on net8.0: 203 passed, 2 skipped, 0 failed.
-- Not enforced: the limits of General Specifications 5.4.4.3 (48 data characters, separators included, and 165.10 mm). Longer data is still encoded.
+- Added later the same day, at the user's request: more than 48 characters throws `ArgumentException`, in every mode (General Specifications 5.4.4.3, page 359; also 2.6.10, page 182, for internal applications). Tests: 48 accepted and 49 rejected in both modes. Full suite: 205 passed, 2 skipped, 0 failed.
+- Not enforced: the maximum length of 165.10 mm of the same section. It depends on the X-dimension and the resolution and, in ZPL, on the printer commands, so the caller has to check it.
 - Open: a ">" inside a value goes to the GS1-128 ZPL as it is, and the printer can read it as a command (P-3 of [[07-Audits/Follow-Up/Proposed-Findings]]). The image is not affected.
 - `HumanReadableSymbolAligned` still draws the characters under the bars, without parentheses.
 - Not checked: the ZPL output on a printer.

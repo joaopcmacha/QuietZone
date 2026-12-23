@@ -51,6 +51,39 @@ public class Gs1128Tests
         Assert.Throws<ArgumentException>(() => barcode.Image);
     }
 
+    // Gen Specs 5.4.4.3: 48 caracteres, com AIs e separadores mas sem parenteses, seja qual for o modo.
+    [Theory]
+    [InlineData(Gs1Validation.All)]
+    [InlineData(Gs1Validation.Relaxed)]
+    public void More_than_48_characters_are_rejected(Gs1Validation rules)
+    {
+        string max = "(01)09506000134352(10)ABC1234(21)" + new string('S', 20);
+        string raw48 = "0109506000134352" + "10ABC1234" + Gs + "21" + new string('S', 20);
+        string raw49 = "0109506000134352" + "10ABC12345" + Gs + "21" + new string('S', 20);
+        Assert.Equal((48, 49), (raw48.Length, raw49.Length));
+
+        LinearBarcode barcode = TestHelpers.Create(max, Symbology.GS1128);
+        barcode.Gs1Rules = rules;
+        foreach (string value in new[] { max, raw48, Gs + raw48 + Gs })   // o GS nas pontas nao e codificado
+        {
+            barcode.ValueToEncode = value;
+            foreach (Action<LinearBarcode> output in Outputs) output(barcode);
+        }
+        barcode.ValueToEncode = raw48;
+        Assert.Equal("]C1" + raw48, TestHelpers.Decode(barcode, BarcodeFormat.CODE_128, assumeGs1: true).Text);
+
+        foreach (string value in new[] { raw49, "(01)09506000134352(10)ABC12345(21)" + new string('S', 20) })
+        {
+            barcode.ValueToEncode = value;
+            foreach (Action<LinearBarcode> output in Outputs)
+                Assert.Contains("49 characters", Assert.Throws<ArgumentException>(() => output(barcode)).Message);
+        }
+
+        // O GS1 QR nao tem este limite.
+        using var qr = new QrCodeBarcode(raw49) { Gs1 = true }.Image;
+        Assert.Equal(raw49, TestHelpers.DecodeQr(qr).Text);
+    }
+
     [Fact]
     public void Other_symbologies_are_not_validated() =>
         Assert.Equal(Incomplete, TestHelpers.Decode(TestHelpers.Create(Incomplete, Symbology.Code128BAC), BarcodeFormat.CODE_128).Text);
