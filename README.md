@@ -67,8 +67,8 @@ Data that was read can be asked for a value and changed. An AI is given as text 
 ```C#
 Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));   // ABC123, the same as data.GetValue("10")
 DateTime? expiry = data.GetDate(Gs1Ai.ExpirationDate);   // 2026-12-31
-data.Set(Gs1Ai.BatchLot, "NEW").Remove(Gs1Ai.ExpirationDate);
-Console.WriteLine(data);   // (01)09506000134352(10)NEW
+data.Set(Gs1Ai.BatchLot, "NEW").SetDate(Gs1Ai.ExpirationDate, new DateTime(2027, 1, 31));
+Console.WriteLine(data);   // (01)09506000134352(10)NEW(17)270131
 ```
 
 Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).

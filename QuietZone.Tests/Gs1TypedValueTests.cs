@@ -3,7 +3,7 @@ using QuietZone;
 
 namespace QuietZone.Tests;
 
-/// <summary>Reads the values of a Gs1ElementString as decimal, int, amount and dates.</summary>
+/// <summary>Reads and writes the values of a Gs1ElementString as decimal, int, amount and dates.</summary>
 public class Gs1TypedValueTests
 {
     private const int Year = 2026;
@@ -243,5 +243,193 @@ public class Gs1TypedValueTests
         Assert.False(Read("(4324)2612319998").Validate(Gs1Validation.Relaxed).IsValid);
         foreach (string text in new[] { "(7003)2612319999", "(7011)2612319999", "(7251)199001029999" })
             Assert.False(Read(text).Validate(Gs1Validation.Relaxed).IsValid, text);
+    }
+
+    [Theory]
+    [InlineData("3102", "12.5", "001250")]
+    [InlineData("3103", "1.500", "001500")]
+    [InlineData("3103", "1.5000", "001500")]
+    [InlineData("3100", "0", "000000")]
+    [InlineData("3105", "9.99999", "999999")]
+    [InlineData("3922", "0.05", "005")]
+    [InlineData("3929", "0", "0000000000")]
+    [InlineData("3900", "999999999999999", "999999999999999")]
+    [InlineData("3941", "5.5", "0055")]
+    [InlineData("3952", "1.99", "000199")]
+    [InlineData("4330", "230.2", "023020")]
+    [InlineData("4331", "-2.5", "000250-")]
+    [InlineData("4332", "0", "000000")]
+    public void Decimal_is_written_and_read_back(string ai, string value, string expected)
+    {
+        decimal number = decimal.Parse(value, CultureInfo.InvariantCulture);
+        Gs1ElementString item = new Gs1ElementString().SetDecimal(ai, number);
+        Assert.Equal(expected, item.GetValue(ai));
+        Assert.Equal(number, item.GetDecimal(ai));
+    }
+
+    [Theory]
+    [InlineData("3102", "1.555", "more than 2 decimal places")]
+    [InlineData("3103", "1000", "does not fit in 6 digits")]
+    [InlineData("3103", "-1", "negative")]
+    [InlineData("3900", "1000000000000000", "does not fit in 15 digits")]
+    [InlineData("3900", "79228162514264337593543950335", "does not fit in 15 digits")]
+    [InlineData("3941", "1000", "does not fit in 4 digits")]
+    [InlineData("4330", "10000", "does not fit in 6 digits")]
+    [InlineData("4330", "-1.005", "more than 2 decimal places")]
+    [InlineData("310n", "1", "310n needs the number of decimal places")]
+    [InlineData("3106", "1", "does not exist")]
+    [InlineData("3912", "1", "Use SetAmount")]
+    [InlineData("8005", "1", "Use Set.")]
+    public void Decimal_that_does_not_fit_is_an_error_and_changes_nothing(string ai, string value, string expected)
+    {
+        Gs1ElementString item = Read("(01)09506000134352(3103)001500");
+        Assert.Contains(expected, ErrorOf(() => item.SetDecimal(ai, decimal.Parse(value, CultureInfo.InvariantCulture))));
+        Assert.Equal("(01)09506000134352(3103)001500", item.ToString());
+    }
+
+    [Fact]
+    public void Enum_takes_the_number_of_decimal_places()
+    {
+        Assert.Equal("(3102)001250(10)A", Read("(3103)001500(10)A").SetDecimal(Gs1Ai.NetWeightKg, 12.5m, 2).ToString());
+        Assert.Equal("(4331)000250-", new Gs1ElementString().SetDecimal(Gs1Ai.MaximumTemperatureCelsius, -2.5m).ToString());
+        Assert.Equal("(3912)9781230", new Gs1ElementString().SetAmount(Gs1Ai.AmountPayableWithCurrency, 12.3m, "978", 2).ToString());
+
+        Gs1ElementString empty = new Gs1ElementString();
+        Assert.Contains("parameter decimals of SetDecimal", ErrorOf(() => empty.SetDecimal(Gs1Ai.NetWeightKg, 1m)));
+        Assert.Contains("Do not give decimals", ErrorOf(() => empty.SetDecimal(Gs1Ai.MaximumTemperatureCelsius, 1m, 2)));
+        Assert.Contains("3106 does not exist", ErrorOf(() => empty.SetDecimal(Gs1Ai.NetWeightKg, 1m, 6)));
+        Assert.Contains("between 0 and 9", ErrorOf(() => empty.SetDecimal(Gs1Ai.NetWeightKg, 1m, 10)));
+        Assert.Contains("between 0 and 9", ErrorOf(() => empty.SetDecimal(Gs1Ai.NetWeightKg, 1m, -1)));
+        Assert.Contains("Use SetDecimal", ErrorOf(() => empty.SetAmount(Gs1Ai.NetWeightKg, 1m, "978", 2)));
+        Assert.Contains("parameter decimals of SetAmount", ErrorOf(() => empty.Set(Gs1Ai.PriceWithCurrency, "1")));
+    }
+
+    [Fact]
+    public void Amount_is_written_and_read_back()
+    {
+        Gs1ElementString item = new Gs1ElementString().SetAmount("3932", 0.05m, "978");
+        Assert.Equal("(3932)978005", item.ToString());
+        Assert.Equal(0.05m, item.GetAmount("3932").Value.Value);
+        Assert.Equal("978", item.GetAmount("3932").Value.Currency);
+
+        foreach (string currency in new[] { "", "97", "9781", "EUR", "000" })
+            Assert.Contains("AI 3932", ErrorOf(() => item.SetAmount("3932", 81230m, currency)));
+        Assert.Throws<ArgumentNullException>(() => item.SetAmount("3932", 1m, null));
+        Assert.Contains("negative", ErrorOf(() => item.SetAmount("3932", -1m, "978")));
+        Assert.Equal("(3932)978005", item.ToString());
+    }
+
+    [Fact]
+    public void Count_is_written_and_read_back()
+    {
+        foreach (int count in new[] { 0, 1, 99999999 })
+        {
+            Assert.Equal(count, new Gs1ElementString().SetInt32("37", count).GetInt32("37"));
+            Assert.Equal(count, new Gs1ElementString().SetInt32(Gs1Ai.VariableCount, count).GetInt32("30"));
+        }
+        foreach (int count in new[] { -1, 100000000, int.MinValue, int.MaxValue })
+            Assert.Contains("AI 37", ErrorOf(() => new Gs1ElementString().SetInt32("37", count)));
+    }
+
+    [Theory]
+    [InlineData("17", "2026-12-31", "261231")]
+    [InlineData("11", "1977-01-01", "770101")]
+    [InlineData("15", "2076-12-31", "761231")]
+    [InlineData("4326", "2028-02-29", "280229")]
+    [InlineData("7006", "2000-01-01", "000101")]
+    [InlineData("7250", "1899-12-31", "18991231")]
+    [InlineData("4324", "2026-12-31", "2612319999")]
+    [InlineData("4325", "2026-12-31", "2612319999")]
+    [InlineData("7011", "2026-12-31", "261231")]
+    public void Date_is_written_and_read_back(string ai, string date, string expected)
+    {
+        DateTime day = DateTime.Parse(date, CultureInfo.InvariantCulture);
+        string text = Gs1TypedValue.FromDate(Gs1SyntaxDictionary.Find(ai), day, Year);
+        Assert.Equal(expected, text);
+        Assert.Equal(day, Gs1TypedValue.ToDate(ai, text, Year));
+        Assert.True(new Gs1ElementString().Add(ai, text).Validate(Gs1Validation.Relaxed).IsValid);
+    }
+
+    [Theory]
+    [InlineData("7003", "2026-12-31 23:59:00", "2612312359")]
+    [InlineData("4324", "2026-12-31 00:00:00", "2612310000")]
+    [InlineData("7011", "2026-12-31 08:05:00", "2612310805")]
+    [InlineData("7251", "1899-01-02 23:59:00", "189901022359")]
+    [InlineData("8008", "2026-12-31 23:58:59", "261231235859")]
+    [InlineData("8008", "2026-12-31 23:00:00", "261231230000")]
+    public void Date_and_time_is_written_and_read_back(string ai, string value, string expected)
+    {
+        DateTime time = DateTime.Parse(value, CultureInfo.InvariantCulture);
+        string text = Gs1TypedValue.FromDateTime(Gs1SyntaxDictionary.Find(ai), time, Year);
+        Assert.Equal(expected, text);
+        Assert.Equal(time, Gs1TypedValue.ToDateTime(ai, text, Year));
+        Assert.True(new Gs1ElementString().Add(ai, text).Validate(Gs1Validation.Relaxed).IsValid);
+    }
+
+    [Fact]
+    public void Date_that_does_not_fit_is_an_error()
+    {
+        Gs1ElementString empty = new Gs1ElementString();
+        var day = new DateTime(DateTime.Now.Year, 1, 31);
+
+        foreach (int year in new[] { 1976, 2077, 1, 9999 })
+            Assert.Contains("between 1977 and 2076", ErrorOf(() => Gs1TypedValue.FromDate(Gs1SyntaxDictionary.Find("17"), new DateTime(year, 1, 1), Year)));
+        foreach (string ai in new[] { "7003", "7251", "8008" })
+            Assert.Contains("Use SetDateTime", ErrorOf(() => empty.SetDate(ai, day)));
+        Assert.Contains("has a time", ErrorOf(() => empty.SetDate("17", day.AddHours(1))));
+        Assert.Contains("Use SetDate.", ErrorOf(() => empty.SetDateTime("17", day)));
+        Assert.Contains("hours and minutes", ErrorOf(() => empty.SetDateTime("7003", day.AddSeconds(1))));
+        Assert.Contains("and seconds", ErrorOf(() => empty.SetDateTime("8008", day.AddMilliseconds(1))));
+        Assert.Contains("Use SetDateRange", ErrorOf(() => empty.SetDate("7007", day)));
+        Assert.Contains("before the start", ErrorOf(() => empty.SetDateRange("7007", day, day.AddDays(-1))));
+        Assert.Contains("has a time", ErrorOf(() => empty.SetDateRange("7007", day, day.AddHours(1))));
+        Assert.Throws<ArgumentNullException>(() => empty.SetDate(null, day));
+        Assert.Empty(empty.Elements);
+    }
+
+    [Fact]
+    public void Dates_are_written_in_the_item_with_text_and_enum()
+    {
+        var day = new DateTime(DateTime.Now.Year, 1, 31);
+        Gs1ElementString text = new Gs1ElementString().SetDate("17", day).SetDateTime("7003", day.AddHours(9)).SetDateRange("7007", day, day.AddDays(1));
+        Gs1ElementString names = new Gs1ElementString().SetDate(Gs1Ai.ExpirationDate, day).SetDateTime(Gs1Ai.ExpirationDateTime, day.AddHours(9))
+            .SetDateRange(Gs1Ai.HarvestDate, day, day.AddDays(1));
+
+        Assert.Equal(text.ToString(), names.ToString());
+        Assert.Equal(day, text.GetDate("17"));
+        Assert.Equal(day.AddHours(9), text.GetDateTime("7003"));
+        Assert.Equal(day.AddDays(1), text.GetDateRange("7007").Value.End);
+        Assert.Equal(6, text.SetDateRange("7007", day, day).GetValue("7007").Length);
+    }
+
+    // The example of CR-005.
+    [Fact]
+    public void Item_that_was_read_is_changed_with_typed_values()
+    {
+        Gs1ElementString item = Read("(01)09506000134352(3103)001500(17)260200(10)ABC123");
+        item.SetDecimal("3102", 12.5m).SetDate("17", new DateTime(2027, 1, 31)).Remove("10").Set("21", "S1");
+        Assert.Equal("(01)09506000134352(3102)001250(17)270131(21)S1", item.ToString());
+    }
+
+    // Decimal comma, and a calendar where 2026 is another year.
+    [Theory]
+    [InlineData("pt-PT")]
+    [InlineData("th-TH")]
+    [InlineData("ar-SA")]
+    public void Culture_does_not_change_the_result(string culture)
+    {
+        CultureInfo before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+            var day = new DateTime(DateTime.Now.Year, 1, 31);
+            Gs1ElementString item = new Gs1ElementString().SetDecimal("3102", 12.5m).SetDecimal("4331", -2.5m).SetInt32("30", 7).SetDate("17", day).SetDateTime("8008", day.AddHours(13));
+            string yy = (DateTime.Now.Year % 100).ToString("00", CultureInfo.InvariantCulture);
+            Assert.Equal("(3102)001250(4331)000250-(30)7(17)" + yy + "0131(8008)" + yy + "0131130000", item.ToString());
+            Assert.Equal(12.5m, item.GetDecimal("3102"));
+            Assert.Equal(-2.5m, item.GetDecimal("4331"));
+            Assert.Equal(day, item.GetDate("17"));
+        }
+        finally { CultureInfo.CurrentCulture = before; }
     }
 }

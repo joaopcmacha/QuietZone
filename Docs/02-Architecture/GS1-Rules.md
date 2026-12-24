@@ -90,14 +90,15 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 
 These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
 
-## Reading typed values (`Gs1ElementString.Get...`)
+## Typed values (`Gs1ElementString.Get...` and `Set...`)
 
 | Rule | Source |
 |---|---|
 | A number has more digits than decimal places. `Validate` accepts fewer digits in 390n to 393n, as the dictionary does | General Specifications 26.0, 7.8.7 |
 | Day 00 is the last day of the month | General Specifications 26.0, 3.4.2 to 3.4.7, 3.7.45, 3.7.46 |
 | A year of two digits is between 49 years before the current year and 50 years after it | General Specifications 26.0, 7.12 |
-| A range of dates ends after it starts | General Specifications 26.0, 3.8.8 |
+| A range of dates ends after it starts. One day is written as one date | General Specifications 26.0, 3.8.8 |
+| A temperature has two decimal places, and "-" at the end when it is negative | General Specifications 26.0, 3.7.48 to 3.7.51 |
 
 ## Changing data (`Gs1ElementString.Set`)
 

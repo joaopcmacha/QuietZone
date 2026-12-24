@@ -49,7 +49,7 @@ namespace QuietZone
         {
             if (ai == null) throw new ArgumentNullException(nameof(ai));
             if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit to be read as text. Use "
-                + (Gs1SyntaxDictionary.Find(ai.Substring(0, 3) + "0")?.Components.Length == 2 ? "GetAmount" : "GetDecimal") + " to read the number.", nameof(ai));
+                + (IsAmountFamily(ai) ? "GetAmount" : "GetDecimal") + " to read the number.", nameof(ai));
             string[] values = _elements.Where(e => e.Key == ai).Select(e => e.Value).Distinct().ToArray();
             if (values.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
             return values.Length == 0 ? null : values[0];
@@ -125,12 +125,7 @@ namespace QuietZone
         /// <summary>Finds the only value of an AI that has the type asked for, and checks it.</summary>
         private bool Find(string ai, Gs1ValueKind asked, out string exact, out string value)
         {
-            if (ai == null) throw new ArgumentNullException(nameof(ai));
-            Gs1AiDefinition def = Gs1SyntaxDictionary.Find(IsFamily(ai) ? ai.Substring(0, 3) + "0" : ai) ?? throw new ArgumentException("AI " + ai + " does not exist.", nameof(ai));
-            Gs1ValueKind kind = Gs1TypedValue.KindOf(def);
-            if (kind != asked && !(kind == Gs1ValueKind.DateTime && asked == Gs1ValueKind.Date))
-                throw new ArgumentException("AI " + ai + " cannot be read with Get" + asked + ". Use Get" + kind + ".", nameof(ai));
-
+            Definition(ai, asked, "read", "Get");
             KeyValuePair<string, string>[] found = _elements.Where(e => Matches(e.Key, ai)).Distinct().ToArray();
             if (found.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
             Gs1Validator.Validate(found, Gs1Validation.Relaxed).ThrowIfInvalid();
@@ -148,7 +143,7 @@ namespace QuietZone
         public Gs1ElementString Set(string ai, string value)
         {
             if (ai == null) throw new ArgumentNullException(nameof(ai));
-            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit, such as " + ai.Substring(0, 3) + "2.", nameof(ai));
+            RequireDecimalPlaces(ai);
             if (value == null) throw new ArgumentNullException(nameof(value));
 
             string family = IsFamilyMember(ai) ? ai.Substring(0, 3) + "n" : ai;
@@ -161,6 +156,95 @@ namespace QuietZone
         /// <summary>Replaces the value of the AI in the same position, or adds the AI at the end. See <see cref="Set(string, string)"/>.</summary>
         /// <exception cref="ArgumentException">The AI needs the number of decimal places.</exception>
         public Gs1ElementString Set(Gs1Ai ai, string value) => Set(ToText(ai), value);
+
+        /// <summary>
+        /// Writes the number of an AI with decimal places, or of a temperature (4330 to 4333), in the same position or at the end. The last
+        /// digit of the AI is the number of decimal places: 12.5 in "3102" is 001250. Nothing is rounded.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDecimal(string ai, decimal value) => Write(ai, Gs1ValueKind.Decimal, def => Gs1TypedValue.FromDecimal(def, value));
+
+        /// <summary>
+        /// Writes the number of the AI. <paramref name="decimals"/> is the number of decimal places, and is mandatory except in temperatures,
+        /// which always have two: 12.5 in <see cref="Gs1Ai.NetWeightKg"/> with 2 is (3102)001250.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDecimal(Gs1Ai ai, decimal value, int? decimals = null) => SetDecimal(ToText(ai, decimals), value);
+
+        /// <summary>
+        /// Writes an amount and its currency (391n or 393n), in the same position or at the end. The last digit of the AI is the number of
+        /// decimal places. The currency is the ISO 4217 code in three digits: "978" is the euro. Nothing is rounded.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetAmount(string ai, decimal value, string currency) => Write(ai, Gs1ValueKind.Amount, def => Gs1TypedValue.FromAmount(def, value, currency));
+
+        /// <summary>Writes an amount and its currency, with this number of decimal places. See <see cref="SetAmount(string, decimal, string)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetAmount(Gs1Ai ai, decimal value, string currency, int decimals) => SetAmount(ToText(ai, decimals), value, currency);
+
+        /// <summary>Writes the count of AI 30 or 37, in the same position or at the end.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetInt32(string ai, int value) => Write(ai, Gs1ValueKind.Int32, def => Gs1TypedValue.FromInt32(def, value));
+
+        /// <summary>Writes the count of AI 30 or 37, in the same position or at the end. See <see cref="SetInt32(string, int)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetInt32(Gs1Ai ai, int value) => SetInt32(ToText(ai), value);
+
+        /// <summary>Writes a date, in the same position or at the end. In 4324, 4325 and 7011 it says that there is
+        /// no time. A date with a time is an error, and so is a year that two digits cannot hold (49 years back to 50 years ahead).</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDate(string ai, DateTime date) => Write(ai, Gs1ValueKind.Date, def => Gs1TypedValue.FromDate(def, date, DateTime.Now.Year));
+
+        /// <summary>Writes a date, in the same position or at the end. See <see cref="SetDate(string, DateTime)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDate(Gs1Ai ai, DateTime date) => SetDate(ToText(ai), date);
+
+        /// <summary>Writes a date and time, in the same position or at the end. The time is written up to the minutes, or up to
+        /// the seconds in 8008. A value with more precision is an error. The time zone is not used.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDateTime(string ai, DateTime value) => Write(ai, Gs1ValueKind.DateTime, def => Gs1TypedValue.FromDateTime(def, value, DateTime.Now.Year));
+
+        /// <summary>Writes a date and time, in the same position or at the end. See <see cref="SetDateTime(string, DateTime)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDateTime(Gs1Ai ai, DateTime value) => SetDateTime(ToText(ai), value);
+
+        /// <summary>Writes the harvest date or range of dates (AI 7007), in the same position or at the end. The same day twice is
+        /// written once, as the standard asks.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDateRange(string ai, DateTime start, DateTime end) => Write(ai, Gs1ValueKind.DateRange, def => Gs1TypedValue.FromDateRange(def, start, end, DateTime.Now.Year));
+
+        /// <summary>Writes the harvest date or range of dates (AI 7007), in the same position or at the end. See <see cref="SetDateRange(string, DateTime, DateTime)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, or the value does not fit. The data does not change.</exception>
+        public Gs1ElementString SetDateRange(Gs1Ai ai, DateTime start, DateTime end) => SetDateRange(ToText(ai), start, end);
+
+        /// <summary>Replaces the value only after the new one was converted and checked, so that an error leaves the data as it was.</summary>
+        private Gs1ElementString Write(string ai, Gs1ValueKind asked, Func<Gs1AiDefinition, string> convert)
+        {
+            Gs1AiDefinition def = Definition(ai, asked, "written", "Set");
+            RequireDecimalPlaces(ai);
+            string value = convert(def);
+            Gs1Validator.Validate(new[] { new KeyValuePair<string, string>(ai, value) }, Gs1Validation.Relaxed).ThrowIfInvalid();
+            return Set(ai, value);
+        }
+
+        /// <summary>The definition of an AI, or of the first one of a family, that has the type asked for.</summary>
+        private static Gs1AiDefinition Definition(string ai, Gs1ValueKind asked, string verb, string prefix)
+        {
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            Gs1AiDefinition def = Gs1SyntaxDictionary.Find(IsFamily(ai) ? ai.Substring(0, 3) + "0" : ai) ?? throw new ArgumentException("AI " + ai + " does not exist.", nameof(ai));
+            Gs1ValueKind kind = Gs1TypedValue.KindOf(def);
+            if (kind != asked && !(kind == Gs1ValueKind.DateTime && asked == Gs1ValueKind.Date))
+                throw new ArgumentException("AI " + ai + " cannot be " + verb + " with " + prefix + asked + ". Use " + (kind == Gs1ValueKind.Value && prefix == "Set" ? "Set" : prefix + kind) + ".", nameof(ai));
+            return def;
+        }
+
+        private static void RequireDecimalPlaces(string ai)
+        {
+            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places: the last digit of the text, such as " + ai.Substring(0, 3)
+                + "2, or the parameter decimals of " + (IsAmountFamily(ai) ? "SetAmount" : "SetDecimal") + ".", nameof(ai));
+        }
+
+        private static bool IsAmountFamily(string ai) => Gs1SyntaxDictionary.Find(ai.Substring(0, 3) + "0")?.Components.Length == 2;
 
         /// <summary>Removes the AI, repeated or not. Nothing happens when it is not present. "310n" removes any of 3100 to 3105.</summary>
         public Gs1ElementString Remove(string ai)
@@ -187,6 +271,16 @@ namespace QuietZone
         {
             string digits = ((int)ai).ToString("00", CultureInfo.InvariantCulture);
             return digits.Length == 3 && digits[0] == '3' ? digits + "n" : digits;
+        }
+
+        /// <summary>The AI as text with the number of decimal places: "3102" for 310 and 2.</summary>
+        private static string ToText(Gs1Ai ai, int? decimals)
+        {
+            string text = ToText(ai);
+            if (decimals == null) return text;
+            if (!IsFamily(text)) throw new ArgumentException("AI " + text + " does not have a variable number of decimal places. Do not give decimals.", nameof(decimals));
+            if (decimals < 0 || decimals > 9) throw new ArgumentOutOfRangeException(nameof(decimals), "The number of decimal places must be between 0 and 9.");
+            return text.Substring(0, 3) + decimals.Value.ToString(CultureInfo.InvariantCulture);
         }
 
         // General Specifications, 3.3.2 to 3.3.4. AI 03 does not accept a GTIN-8.

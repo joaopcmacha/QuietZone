@@ -95,6 +95,21 @@ Console.WriteLine(box.GetDate(Gs1Ai.ProductionDate) == null);    // True
 - A year of two digits is between 49 years before the current year and 50 years after it.
 - The times are local times. The standard does not give a time zone.
 
+Each method has a `Set` that writes the value:
+
+```C#
+box.SetDecimal(Gs1Ai.NetWeightKg, 12.5m, 2)          // 2 decimal places: AI 3102, the same as SetDecimal("3102", 12.5m)
+   .SetDate(Gs1Ai.ExpirationDate, new DateTime(2027, 1, 31))
+   .SetAmount(Gs1Ai.AmountPayableWithCurrency, 9.99m, "978", 2);
+Console.WriteLine(box);   // (01)09506000134352(3102)001250(17)270131(3912)978999
+```
+
+- The value goes in the same position, or at the end when the AI is not present, as with `Set`.
+- The value is checked immediately. Nothing is rounded or cut: a value that does not fit throws an `ArgumentException`, and the data does not change.
+- `SetDate` writes "no time" in 4324, 4325 and 7011. 7003, 7251 and 8008 need a time: use `SetDateTime`.
+- `SetDateTime` writes hours and minutes, and also seconds in 8008. More precision is an error.
+- `SetDate` always writes the real day. To write day 00, use `Set` with text.
+
 ## GS1 Digital Link
 
 ```C#
