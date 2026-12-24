@@ -89,7 +89,9 @@ namespace QuietZone
             int quietzone = 0;
             if (linearEncoder.Quietzone)
             {
-                quietzone = Math.Max(20 * linearEncoder.XDimension, linearEncoder.Dpi / 4) / 2;
+                // GS1 asks for 11 modules on the left of EAN-13, and 10 or less for the others.
+                int modules = linearEncoder.Symbology == Symbology.Ean13 ? 11 : 10;
+                quietzone = Math.Max(2 * modules * linearEncoder.XDimension, linearEncoder.Dpi / 4) / 2;
             }
 
             // Create each of the image elements.
@@ -334,8 +336,7 @@ namespace QuietZone
                         if (!string.IsNullOrEmpty(linearEncoder.LinearEncoding.HumanReadablePrefix))
                         {
                             string prefix = linearEncoder.LinearEncoding.HumanReadablePrefix;
-                            float prefixTextWidth = font.MeasureText(prefix, paint);
-                            float prefixX = xPosition + (prefixWidth - prefixTextWidth) / 2f;
+                            float prefixX = xPosition + prefixWidth / 2f;
                             float prefixY = yPosition + font.Size;
                             humanReadableGraphics.DrawText(prefix, prefixX, prefixY, SKTextAlign.Center, font, paint);
                             xPosition += prefixWidth;
@@ -349,8 +350,7 @@ namespace QuietZone
 
                             if (linearEncoder.LinearEncoding.Symbols[symbol].CharacterType == 0)
                             {
-                                float charTextWidth = font.MeasureText(humanReadableCharacter, paint);
-                                float charX = xPosition + (symbolWidth * linearEncoder.XDimension - charTextWidth) / 2f;
+                                float charX = xPosition + symbolWidth * linearEncoder.XDimension / 2f;
                                 float charY = yPosition + font.Size;
                                 humanReadableGraphics.DrawText(humanReadableCharacter, charX, charY, SKTextAlign.Center, font, paint);
                             }
@@ -362,8 +362,7 @@ namespace QuietZone
                         if (!string.IsNullOrEmpty(linearEncoder.LinearEncoding.HumanReadableSuffix))
                         {
                             string suffix = linearEncoder.LinearEncoding.HumanReadableSuffix;
-                            float suffixTextWidth = font.MeasureText(suffix, paint);
-                            float suffixX = xPosition + (suffixWidth - suffixTextWidth) / 2f;
+                            float suffixX = xPosition + suffixWidth / 2f;
                             float suffixY = yPosition + font.Size;
                             humanReadableGraphics.DrawText(suffix, suffixX, suffixY, SKTextAlign.Center, font, paint);
                         }
@@ -535,8 +534,7 @@ namespace QuietZone
                             }
 
                             // Centraliza o texto no bloco
-                            float charTextWidth = font.MeasureText(encodeCharacter);
-                            float charX = xPosition + ((symbolWidth * linearEncoder.XDimension) - charTextWidth) / 2f;
+                            float charX = xPosition + symbolWidth * linearEncoder.XDimension / 2f;
                             float charY = yPosition + font.Size;
 
                             encodingTextGraphics.DrawText(encodeCharacter, charX, charY, SKTextAlign.Center, font, paint);

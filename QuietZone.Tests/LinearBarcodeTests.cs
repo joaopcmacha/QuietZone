@@ -288,6 +288,76 @@ public class LinearBarcodeTests
         Assert.True(Height(4) < Height(8));
     }
 
+    /// <summary>Middle of the pixels of one colour in an area, in x.</summary>
+    private static double InkCentre(SKBitmap image, int left, int right, int top, int bottom, bool dark)
+    {
+        var columns = Enumerable.Range(left, right - left)
+            .Where(x => Enumerable.Range(top, bottom - top).Any(y => image.GetPixel(x, y).Red < 128 == dark)).ToList();
+        Assert.NotEmpty(columns);
+        return (columns.First() + columns.Last() + 1) / 2.0;
+    }
+
+    [Theory]
+    [InlineData(Symbology.Ean13, "5901234123457", 6)]
+    [InlineData(Symbology.Ean8, "73513537", 4)]
+    public void Digits_are_centred_below_their_bars(Symbology symbology, string value, int digitsPerSide)
+    {
+        const int x = 10;
+        var barcode = WithLabel(value, symbology);
+        barcode.Encoder.XDimension = x;
+        var image = barcode.Image;
+        int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
+
+        for (int digit = 0; digit < digitsPerSide * 2; digit++)
+        {
+            // Start pattern of 3 modules, 7 modules for each digit, and 5 modules in the middle.
+            int cell = left + (3 + digit * 7 + (digit >= digitsPerSide ? 5 : 0)) * x;
+            // The font has 50 pixels. A digit is not always in the middle of its own width, but it is close.
+            Assert.InRange(InkCentre(image, cell - x, cell + 8 * x, barcode.Encoder.BarcodeHeight, image.Height, dark: true) - (cell + 3.5 * x), -5, 5);
+        }
+    }
+
+    [Fact]
+    public void Characters_of_the_encoding_row_are_centred()
+    {
+        const int x = 10;
+        var barcode = new LinearBarcode("HHH", Symbology.Code128BA);
+        barcode.Encoder.XDimension = x;
+        barcode.Encoder.ShowEncoding = true;
+        var image = barcode.Image;
+        int bottom = image.Height - barcode.Encoder.BarcodeHeight;
+
+        // The start symbol has 11 modules, with white text on black. The next one has black text inside a border.
+        Assert.InRange(InkCentre(image, 0, 11 * x, 0, bottom, dark: false), 5.5 * x - 4, 5.5 * x + 4);
+        Assert.InRange(InkCentre(image, 11 * x + 3, 22 * x - 3, 3, bottom - 3, dark: true), 16.5 * x - 4, 16.5 * x + 4);
+    }
+
+    // GS1 General Specifications: the smallest quiet zones, in modules. The image has the same margin on both sides, so the largest one counts.
+    [Theory]
+    [InlineData(Symbology.Ean13, "5901234123457", 11)]
+    [InlineData(Symbology.UpcA, "036000291452", 9)]
+    [InlineData(Symbology.Ean8, "73513537", 7)]
+    [InlineData(Symbology.GS1128, "(01)09506000134352", 10)]
+    public void Quiet_zone_is_large_enough(Symbology symbology, string value, int modules)
+    {
+        foreach (int dpi in new[] { 96, 203, 300, 600 })
+        {
+            foreach (int x in new[] { 1, 4, 7, 12 })
+            {
+                var barcode = new LinearBarcode(value, symbology);
+                barcode.Encoder.SetHumanReadablePosition("Hidden");
+                barcode.Encoder.Dpi = dpi;
+                barcode.Encoder.XDimension = x;
+                barcode.Encoder.Quietzone = true;
+                var image = barcode.Image;
+                int required = modules * barcode.Encoder.XDimension;
+
+                Assert.True(Enumerable.Range(0, required).All(i => image.GetPixel(i, 0).Red > 128 && image.GetPixel(image.Width - 1 - i, 0).Red > 128),
+                    symbology + " at " + dpi + " dpi, X " + barcode.Encoder.XDimension);
+            }
+        }
+    }
+
     private static LinearBarcode WithLabel(string value, Symbology symbology = Symbology.Code128BAC)
     {
         var barcode = new LinearBarcode(value, symbology);

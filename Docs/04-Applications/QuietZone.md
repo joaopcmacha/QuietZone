@@ -50,7 +50,7 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 
 ## Known problems
 
-Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is recorded as findings ([[07-Audits/README]]), not as design. Still open: the digits below EAN and UPC bars, and the encoding row, are drawn too far left ([[07-Audits/Findings/FIND-009]]), and the left quiet zone of EAN-13 can be too small ([[07-Audits/Findings/FIND-015]]).
+Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is recorded as findings ([[07-Audits/README]]), not as design. The findings that are still open do not change the content of a barcode: tests, memory and speed, and unused code.
 
 ## Output formats
 
