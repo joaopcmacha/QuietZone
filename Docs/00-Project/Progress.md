@@ -39,5 +39,6 @@ tags:
 - [[05-Requirements/Change-Requests/CR-006-Readings|CR-006]] (reading scanned data of several symbologies): approved by the user and implemented on 2026-12-24, in three phases. Not tested with a real scanner: PT-08 in [[10-Development/Physical-Tests]].
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Audit findings FIND-001 to FIND-011, FIND-015 and FIND-016: fixed on 2026-12-24, approved by the user ([[07-Audits/README]]). Tests (Release): 0 failed and 0 skipped in each of the three builds; 605 passed with .NET Framework, 606 with .NET Standard and 606 with .NET 8.
+- Long guard bars of EAN and UPC (GS1 General Specifications 5.2.3.2) and smaller first and last digits of UPC-A (5.2.5): requested by the user and implemented on 2026-12-24 ([[04-Applications/QuietZone]]). Tests after it: 0 failed; 615 passed with .NET Framework, 616 with .NET Standard and 616 with .NET 8.
 - Reassess the other findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

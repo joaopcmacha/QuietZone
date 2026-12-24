@@ -208,6 +208,7 @@ namespace QuietZone
         private int _barcodeHeight = 1;
         /// <summary>
         /// Sets the desired height in pixels for the barcode element of the image.
+        /// In EAN and UPC the guard bars are longer than this, by 5 times the X-dimension.
         /// After an image is generated, it returns the height that was used; the next image starts again from the desired one.
         /// </summary>
         public int BarcodeHeight

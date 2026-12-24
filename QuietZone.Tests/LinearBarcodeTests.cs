@@ -243,7 +243,8 @@ public class LinearBarcodeTests
             var barcode = WithLabel("5901234123457", symbology);
             barcode.Encoder.XDimension = 10;
             barcode.Encoder.SetHumanReadableFont("Arial", points);
-            int height = barcode.Image.Height - barcode.Encoder.BarcodeHeight;
+            int longBars = symbology == Symbology.Ean13 ? 50 : 0;
+            int height = barcode.Image.Height - barcode.Encoder.BarcodeHeight - longBars;
             Assert.Equal(points, barcode.Encoder.HumanReadableFontSize);
             Assert.False(barcode.Encoder.HumanReadableFontSizeChanged);
             return height;
@@ -313,8 +314,102 @@ public class LinearBarcodeTests
             // Start pattern of 3 modules, 7 modules for each digit, and 5 modules in the middle.
             int cell = left + (3 + digit * 7 + (digit >= digitsPerSide ? 5 : 0)) * x;
             // The font has 50 pixels. A digit is not always in the middle of its own width, but it is close.
-            Assert.InRange(InkCentre(image, cell - x, cell + 8 * x, barcode.Encoder.BarcodeHeight, image.Height, dark: true) - (cell + 3.5 * x), -5, 5);
+            Assert.InRange(InkCentre(image, cell - x, cell + 8 * x, barcode.Encoder.BarcodeHeight + 5 * x, image.Height, dark: true) - (cell + 3.5 * x), -5, 5);
         }
+    }
+
+    // GS1 General Specifications 5.2.3.2: the guard bars go down 5 modules more than the others. In UPC-A, the first and last digits too.
+    // The modules are counted from the first bar.
+    [Theory]
+    [InlineData(Symbology.Ean13, "5901234123457", new[] { 0, 2, 46, 48, 92, 94 }, false)]
+    [InlineData(Symbology.Ean8, "96385074", new[] { 0, 2, 32, 34, 64, 66 }, false)]
+    [InlineData(Symbology.UpcA, "036000291452", new[] { 0, 2, 46, 48, 92, 94 }, true)]
+    public void Guard_bars_are_5_modules_longer(Symbology symbology, string value, int[] guards, bool withOuterDigits)
+    {
+        foreach (var position in new[] { HumanReadablePosition.Embedded, HumanReadablePosition.Below, HumanReadablePosition.Above, HumanReadablePosition.Hidden })
+        {
+            const int x = 6;
+            var barcode = new LinearBarcode(value, symbology);
+            barcode.Encoder.XDimension = x;
+            barcode.Encoder.BarcodeHeight = 200;
+            barcode.Encoder.SetHumanReadablePosition(position);
+            var image = barcode.Image;
+            int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
+            int modules = barcode.Encoder.BarcodeWidth / x;
+            bool Dark(int module, int y) => image.GetPixel(left + module * x + x / 2, y).Red < 128;
+            int top = Enumerable.Range(0, image.Height).First(y => Dark(0, y) && Dark(modules - 1, y));
+
+            var bars = Enumerable.Range(0, modules).Where(m => Dark(m, top)).ToList();
+            var longBars = bars.Where(m => guards.Contains(m) || (withOuterDigits && (m is >= 3 and <= 9 or >= 85 and <= 91))).ToList();
+            Assert.Equal(guards, longBars.Intersect(guards));
+            Assert.All(bars, m => Assert.True(Dark(m, top + 199)));
+            Assert.Equal(longBars, Enumerable.Range(0, modules).Where(m => Dark(m, top + 200)));
+            Assert.All(longBars, m => Assert.True(Dark(m, top + 200 + 5 * x - 1)));
+            if (position is HumanReadablePosition.Hidden or HumanReadablePosition.Above) Assert.Equal(top + 200 + 5 * x, image.Height);
+            else Assert.All(guards, m => Assert.False(Dark(m, top + 200 + 5 * x)));
+        }
+    }
+
+    [Theory]
+    [InlineData(Symbology.Ean13, "5901234123457", ZXing.BarcodeFormat.EAN_13)]
+    [InlineData(Symbology.Ean8, "96385074", ZXing.BarcodeFormat.EAN_8)]
+    [InlineData(Symbology.UpcA, "036000291452", ZXing.BarcodeFormat.UPC_A)]
+    public void Digits_do_not_touch_the_guard_bars(Symbology symbology, string value, ZXing.BarcodeFormat format)
+    {
+        foreach (int x in new[] { 3, 6, 12 })
+        {
+            var barcode = new LinearBarcode(value, symbology);
+            barcode.Encoder.XDimension = x;
+            barcode.Encoder.SetHumanReadableFont("Arial", 100); // as large as it fits
+            var image = barcode.Image;
+            int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
+            int middle = (barcode.Encoder.BarcodeWidth / x) / 2;
+
+            // The spaces on each side of the three guard patterns stay white.
+            foreach (int module in new[] { -1, 1, middle, barcode.Encoder.BarcodeWidth / x - 2, barcode.Encoder.BarcodeWidth / x })
+            {
+                Assert.All(Enumerable.Range(barcode.Encoder.BarcodeHeight, 5 * x), y => Assert.True(image.GetPixel(left + module * x + x / 2, y).Red > 128));
+            }
+            Assert.Equal(value, TestHelpers.Decode(barcode, format).Text);
+        }
+    }
+
+    // GS1 General Specifications 5.2.5: the first and last digits have at most 4 modules, are 5 modules away from the bars and end at
+    // the same line as the others. All the digits are 0 here, so their pixels can be compared.
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(12)]
+    public void First_and_last_digits_of_upc_a_are_smaller(int x)
+    {
+        var barcode = new LinearBarcode("000000000000", Symbology.UpcA);
+        barcode.Encoder.XDimension = x;
+        var image = barcode.Image;
+        int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
+        int right = left + barcode.Encoder.BarcodeWidth;
+        int top = barcode.Encoder.BarcodeHeight;
+
+        (int Left, int Right, int Top, int Bottom) Ink(int start, int end)
+        {
+            var dark = (from px in Enumerable.Range(start, end - start) from py in Enumerable.Range(top, image.Height - top)
+                        where image.GetPixel(px, py).Red < 128 select (px, py)).ToList();
+            Assert.NotEmpty(dark);
+            return (dark.Min(d => d.px), dark.Max(d => d.px) + 1, dark.Min(d => d.py), dark.Max(d => d.py) + 1);
+        }
+        var first = Ink(0, left);
+        var last = Ink(right, image.Width);
+        var second = Ink(left + 10 * x, left + 17 * x); // after the start pattern (3) and the first digit (7)
+
+        foreach (var outer in new[] { first, last })
+        {
+            Assert.InRange(outer.Right - outer.Left, 1, 4 * x);
+            Assert.InRange(outer.Bottom, second.Bottom - 1, second.Bottom + 1);
+            Assert.InRange((outer.Bottom - outer.Top) / (double)(second.Bottom - second.Top), 0.5, 0.65); // 4 / 7 = 0.57
+        }
+        Assert.InRange(left - first.Right, 5 * x, 6 * x);
+        Assert.InRange(last.Left - right, 5 * x, 6 * x);
+        Assert.True(second.Top - top >= 0.5 * x);
     }
 
     [Fact]

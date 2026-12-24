@@ -42,6 +42,13 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 - Extra zeros in front are removed (a GTIN-14 that holds an EAN-13), and a short value gets zeros in front. A number that does not fit throws `ArgumentException`.
 - A full number that is one digit short looks like one without the check digit: `Ean13` with the 12 digits of a UPC-A adds another check digit. Give the 13 digits, with the zero in front.
 
+## EAN and UPC images
+
+- The guard bars (left, centre and right) are longer than the others by 5 times the X-dimension, as the GS1 General Specifications 26.0 ask (section 5.2.3.2). In UPC-A, the bars of the first and last digits are longer too. This is the same for every label position.
+- `BarcodeHeight` is the height of the other bars, as in the standard. The image is higher than that, by the long bars and the text.
+- With the label position `Embedded` (the default for EAN and UPC), the digits are between the long bars. With `Below`, they are under them.
+- The first and last digits of UPC-A have 4/7 of the size of the others, so at most 4 modules, and are 5 modules away from the bars (section 5.2.5). The other digits of UPC-A can use the 7 modules of their bars, up to the font size that was set. In EAN-13 and EAN-8 the digits are smaller than that, because their size is calculated with a "W".
+
 ## GS1-128 limits
 
 - **At most 48 characters in one barcode** (GS1 General Specifications 5.4.4.3). The digits of the AIs and each GS separator count; the parentheses, the start, the first FNC1, the check character and the stop do not. Example: `(01)09506000134352(10)ABC123` counts 24.
