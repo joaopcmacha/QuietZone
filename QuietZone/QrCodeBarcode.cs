@@ -88,6 +88,16 @@ namespace QuietZone
         /// <summary>Adds the 4-module quiet zone the standard requires. Turn off only if the surroundings are blank already.</summary>
         public bool Quietzone { get; set; } = true;
 
+        /// <summary>
+        /// Colour of the dark modules. Many scanners use red light and see red, orange and yellow as white: use dark colours, such as black, dark blue or dark green.
+        /// </summary>
+        public SKColor BarColor { get; set; } = SKColors.Black;
+
+        /// <summary>
+        /// Colour of the background, quiet zone included. SKColors.Transparent gives a transparent PNG; JPEG has no transparency.
+        /// </summary>
+        public SKColor BackgroundColor { get; set; } = SKColors.White;
+
         /// <summary>Clockwise rotation of the image.</summary>
         public Rotation Rotation
         {
@@ -129,6 +139,8 @@ namespace QuietZone
 
         public void SaveImageToFile(string destinationPath, ImageFormat format)
         {
+            ImageHelpers.CheckTransparency(format, BarColor, BackgroundColor);
+
             using (SKBitmap bitmap = Render())
             using (SKImage skImage = SKImage.FromBitmap(bitmap))
             using (SKData data = skImage.Encode(ImageHelpers.ToSkiaImageFormat(format), 100))
@@ -154,9 +166,9 @@ namespace QuietZone
 
                 var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);
                 using (var canvas = new SKCanvas(bitmap))
-                using (var paint = new SKPaint { Color = SKColors.Black, IsAntialias = false })
+                using (var paint = new SKPaint { Color = BarColor, IsAntialias = false })
                 {
-                    canvas.Clear(SKColors.White);
+                    canvas.Clear(BackgroundColor);
                     for (int y = 0; y < modules; y++)
                         for (int x = 0; x < modules; x++)
                             if (qr[y, x])

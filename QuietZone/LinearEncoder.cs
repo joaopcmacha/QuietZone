@@ -346,6 +346,34 @@ namespace QuietZone
             }
         }
 
+        private SKColor _barColor = SKColors.Black;
+        /// <summary>
+        /// Colour of the bars and the text. Many scanners use red light and see red, orange and yellow as white: use dark colours, such as black, dark blue or dark green.
+        /// </summary>
+        public SKColor BarColor
+        {
+            get => _barColor;
+            set
+            {
+                _barColor = value;
+                PropertyChanged = true;
+            }
+        }
+
+        private SKColor _backgroundColor = SKColors.White;
+        /// <summary>
+        /// Colour of the background, quiet zones included. SKColors.Transparent gives a transparent PNG; JPEG has no transparency.
+        /// </summary>
+        public SKColor BackgroundColor
+        {
+            get => _backgroundColor;
+            set
+            {
+                _backgroundColor = value;
+                PropertyChanged = true;
+            }
+        }
+
         private Rotation _rotation = Rotation.None;
         /// <summary>
         /// Clockwise rotation of the image.

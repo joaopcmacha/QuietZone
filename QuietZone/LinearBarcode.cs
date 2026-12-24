@@ -235,7 +235,10 @@ namespace QuietZone
         /// <exception cref="InvalidOperationException"></exception>
         public byte[] SaveImage(string codec)
         {
-            Encoder.CodecName = codec ?? throw new ArgumentNullException(nameof(codec));
+            if (codec == null) throw new ArgumentNullException(nameof(codec));
+            // Before the codec is stored, so that Image still works after the error.
+            ImageHelpers.CheckTransparency(ImageHelpers.FindCodecInfo(codec), Encoder.BarColor, Encoder.BackgroundColor);
+            Encoder.CodecName = codec;
 
             if (string.IsNullOrWhiteSpace(ValueToEncode))
             {

@@ -28,7 +28,7 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 `LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
 
 - Read-mostly: `EncodedValue`, `Description`, `PropertyChanged`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
-- Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `ImageCodec`, `CodecName`.
+- Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
 - `XDimension` and `BarcodeHeight` return the value used after an image is generated. The next image starts again from the value that was set.
 - Methods: `SetHumanReadablePosition(HumanReadablePosition)`, `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`. Sizes are in points; the text is drawn smaller when it does not fit.
 
@@ -62,3 +62,10 @@ Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is reco
 ## Output formats
 
 PNG and JPEG, both with the DPI in the file. An unknown format name throws `ArgumentException`.
+
+## Colours
+
+- `BarColor` (bars and text) and `BackgroundColor` (quiet zones included) are `SKColor` values, in `LinearBarcode.Encoder` and in `QrCodeBarcode`. The defaults are black and white.
+- `SKColors.Transparent` as the background gives a transparent PNG. Saving a JPEG with a transparent colour throws `InvalidOperationException`, because the format has no transparency.
+- The colours are not used in ZPL: the printer draws the barcode.
+- The library does not check if a scanner can read the colours. Many scanners use red light and see red, orange and yellow as white. Light bars on a dark background are not read by many scanners.

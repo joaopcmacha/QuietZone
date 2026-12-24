@@ -76,6 +76,13 @@ namespace QuietZone
             return string.Equals(codecName, "JPG", StringComparison.OrdinalIgnoreCase) ? ImageFormat.Jpeg : LinearHelpers.ParseName<ImageFormat>(codecName);
         }
 
+        /// <exception cref="InvalidOperationException">JPEG with a transparent colour, which would be saved as black.</exception>
+        internal static void CheckTransparency(ImageFormat format, SKColor barColor, SKColor backgroundColor)
+        {
+            if (format == ImageFormat.Jpeg && (barColor.Alpha < 255 || backgroundColor.Alpha < 255))
+                throw new InvalidOperationException("JPEG has no transparency. Use PNG, or a BarColor and a BackgroundColor without transparency.");
+        }
+
         /// <summary>
         /// Converts QuietZone.ImageFormat to SkiaSharp.SKEncodedImageFormat.
         /// </summary>

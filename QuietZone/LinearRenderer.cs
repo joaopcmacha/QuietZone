@@ -74,6 +74,7 @@ namespace QuietZone
         private static void Draw(ref MemoryStream memoryStream, LinearEncoder linearEncoder)
         {
             linearEncoder.HumanReadableFontSizeChanged = false;
+            ImageHelpers.CheckTransparency(linearEncoder.ImageCodec, linearEncoder.BarColor, linearEncoder.BackgroundColor);
 
             // Extra height, in pixels, of the bars that go further down than the others.
             int longBars = 0;
@@ -104,7 +105,7 @@ namespace QuietZone
 
             linearEncoder.BarcodeWidth = barcodeImage.Size.Width;
 
-            ImageElement humanReadableImage = linearEncoder.HumanReadableSymbolAligned ? GetHumanReadableImageSymbolAligned(linearEncoder, quietzone, longBars > 0) : GetHumanReadableImageCentered(linearEncoder, quietzone);
+            ImageElement humanReadableImage = linearEncoder.HumanReadableSymbolAligned ? GetHumanReadableImageSymbolAligned(linearEncoder, quietzone) : GetHumanReadableImageCentered(linearEncoder, quietzone);
 
             // Adjust each element position, dependent on label text visibility and position.
             switch (linearEncoder.HumanReadablePosition)
@@ -136,15 +137,20 @@ namespace QuietZone
             SKBitmap combinedImage = new SKBitmap(imageWidth, imageHeight, SKColorType.Bgra8888, SKAlphaType.Premul);
             using (SKCanvas combinedGraphics = new SKCanvas(combinedImage))
             {
-
-
-                // Add each element to the combined image.
-                using (var paint = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill })
-                {
-                    combinedGraphics.DrawRect(0, 0, combinedImage.Width, combinedImage.Height, paint);
-                }
+                // Add each element to the combined image. The elements have no background of their own.
+                combinedGraphics.Clear(linearEncoder.BackgroundColor);
                 combinedGraphics.DrawBitmap(barcodeImage.Image, barcodeImage.Position.XPosition, barcodeImage.Position.YPosition);
                 combinedGraphics.DrawBitmap(encodingTextImage.Image, encodingTextImage.Position.XPosition, encodingTextImage.Position.YPosition);
+                if (linearEncoder.HumanReadablePosition == HumanReadablePosition.Embedded && longBars == 0)
+                {
+                    // The label is over the bars: clear them behind it. The first row and column of the centred label are always empty.
+                    int margin = linearEncoder.HumanReadableSymbolAligned ? 0 : 1;
+                    using (var paint = new SKPaint { Color = linearEncoder.BackgroundColor, BlendMode = SKBlendMode.Src })
+                    {
+                        combinedGraphics.DrawRect(humanReadableImage.Position.XPosition + margin, humanReadableImage.Position.YPosition + margin,
+                            humanReadableImage.Size.Width - margin, humanReadableImage.Size.Height - margin, paint);
+                    }
+                }
                 combinedGraphics.DrawBitmap(humanReadableImage.Image, humanReadableImage.Position.XPosition, humanReadableImage.Position.YPosition);
 
                 // Save the image to the memory stream.
@@ -193,7 +199,7 @@ namespace QuietZone
             using (SKCanvas canvas = new SKCanvas(rotated))
             {
                 // Rotating about both centres maps pixel corners onto pixel corners, so bars stay sharp.
-                canvas.Clear(SKColors.White);
+                canvas.Clear(SKColors.Transparent);
                 canvas.Translate(rotated.Width / 2f, rotated.Height / 2f);
                 canvas.RotateDegrees(degrees);
                 canvas.Translate(-source.Width / 2f, -source.Height / 2f);
@@ -256,15 +262,11 @@ namespace QuietZone
             // Create a new graphics to draw on the barcode image
             using (SKCanvas labelValueGraphics = new SKCanvas(humanReadableElement.Image))
             {
-
-                using (var paint = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill })
-                {
-                    labelValueGraphics.DrawRect(1, 1, humanReadableElement.Image.Width, humanReadableElement.Image.Height, paint);
-                }
+                labelValueGraphics.Clear(SKColors.Transparent);
 
                 using (SKFont font = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize))
                 {
-                    using (SKPaint paint = new SKPaint { Color = SKColors.Black, IsAntialias = true })
+                    using (SKPaint paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
                         labelValueGraphics.DrawText(text, 1, 1 + font.Size, font, paint);
                     }
@@ -282,9 +284,8 @@ namespace QuietZone
         /// </summary>
         /// <param name="linearEncoder"></param>
         /// <param name="quietzone"></param>
-        /// <param name="transparent">No white background, so that the long bars are still visible between the digits.</param>
         /// <returns>The generated label value image inside an ImageElement object.</returns>
-        internal static ImageElement GetHumanReadableImageSymbolAligned(LinearEncoder linearEncoder, int quietzone, bool transparent)
+        internal static ImageElement GetHumanReadableImageSymbolAligned(LinearEncoder linearEncoder, int quietzone)
         {
             // Create an empty ImageElement
             ImageElement humanReadableElement = new ImageElement();
@@ -327,7 +328,7 @@ namespace QuietZone
             using (SKCanvas humanReadableGraphics = new SKCanvas(humanReadableElement.Image))
             {
 
-                humanReadableGraphics.Clear(transparent ? SKColors.Transparent : SKColors.White);
+                humanReadableGraphics.Clear(SKColors.Transparent);
 
                 int xPosition = 0;
                 int yPosition = 0;
@@ -335,7 +336,7 @@ namespace QuietZone
                 using (var font = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize))
                 using (var smallFont = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize * 4 / 7)) // 4 modules, when the others have 7
                 {
-                    using (var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true })
+                    using (var paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
 
                         // Add any human readable prefix
@@ -410,11 +411,7 @@ namespace QuietZone
                 int xPosition = 0;
                 int yPosition = 0;
 
-                // Preenche o fundo de branco
-                using (var paint = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill })
-                {
-                    barcodeGraphics.DrawRect(xPosition, yPosition, barcodeElement.Image.Width, barcodeElement.Image.Height, paint);
-                }
+                barcodeGraphics.Clear(SKColors.Transparent);
 
                 // Percorre cada símbolo codificado e desenha barras e espaços
                 for (int symbol = 0; symbol <= linearEncoder.LinearEncoding.Symbols.Count - 1; symbol++)
@@ -429,7 +426,7 @@ namespace QuietZone
                         {
                             case ModuleType.Bar: // Bar
                                 int barWidth = symbolPattern[module].Width * linearEncoder.XDimension;
-                                using (var barPaint = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Fill })
+                                using (var barPaint = new SKPaint { Color = linearEncoder.BarColor, Style = SKPaintStyle.Fill })
                                 {
                                     barcodeGraphics.DrawRect(xPosition, yPosition, barWidth, barHeight, barPaint);
                                 }
@@ -493,18 +490,14 @@ namespace QuietZone
             using (var encodingTextGraphics = new SKCanvas(encodingTextElement.Image))
             {
 
-                // Preencher fundo de branco
-                using (var bgPaint = new SKPaint { Color = SKColors.White, Style = SKPaintStyle.Fill })
-                {
-                    encodingTextGraphics.DrawRect(0, 0, encodingImageWidth, (int)Math.Ceiling(encodingTextSize.Height), bgPaint);
-                }
+                encodingTextGraphics.Clear(SKColors.Transparent);
 
                 int xPosition = 0;
                 int yPosition = 0;
 
                 using (var font = new SKFont(linearEncoder.EncodingFontFamily, encodingFontSize))
                 {
-                    using (var paint = new SKPaint { IsAntialias = true })
+                    using (var paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
 
                         for (int symbol = 0; symbol <= linearEncoder.LinearEncoding.Symbols.Count - 1; symbol++)
@@ -525,17 +518,18 @@ namespace QuietZone
                             // Determina cor de fundo e texto
                             if (linearEncoder.LinearEncoding.Symbols[symbol].CharacterType == 1)
                             {
-                                // Fundo preto, texto branco
-                                using (var barPaint = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Fill })
+                                // The block has the colour of the bars, and the text is cut out of it, so the background shows through
+                                using (var barPaint = new SKPaint { Color = linearEncoder.BarColor, Style = SKPaintStyle.Fill })
                                 {
                                     encodingTextGraphics.DrawRect(xPosition, yPosition, symbolWidth * linearEncoder.XDimension, encodingTextElement.Image.Height, barPaint);
                                 }
-                                paint.Color = SKColors.White;
+                                paint.Color = linearEncoder.BackgroundColor.WithAlpha(255); // opaque, to cut out completely; Skia draws light and dark text differently
+                                paint.BlendMode = SKBlendMode.DstOut;
                             }
                             else
                             {
-                                // Fundo branco, texto preto, desenha retângulo de borda
-                                using (var borderPaint = new SKPaint { Color = SKColors.Black, Style = SKPaintStyle.Stroke, StrokeWidth = 1 })
+                                // Text and border with the colour of the bars
+                                using (var borderPaint = new SKPaint { Color = linearEncoder.BarColor, Style = SKPaintStyle.Stroke, StrokeWidth = 1 })
                                 {
                                     encodingTextGraphics.DrawRect(
                                         xPosition,
@@ -545,7 +539,8 @@ namespace QuietZone
                                         borderPaint
                                     );
                                 }
-                                paint.Color = SKColors.Black;
+                                paint.Color = linearEncoder.BarColor;
+                                paint.BlendMode = SKBlendMode.SrcOver;
                             }
 
                             // Centraliza o texto no bloco

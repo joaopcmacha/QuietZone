@@ -100,6 +100,44 @@ barcode.Encoder.ShowEncoding = true;                           // shows the enco
 barcode.Encoder.TargetWidth = 400;                             // fits the bar width to this image width
 ```
 
+### Colours
+
+`BarColor` is the colour of the bars and the text, and `BackgroundColor` the colour of the rest, blank margin included. The defaults are black and white.
+
+```C#
+using SkiaSharp;
+
+// Linear barcode: dark blue on light yellow
+var blue = new LinearBarcode("5901234123457", Symbology.Ean13);
+blue.Encoder.BarColor = SKColors.DarkBlue;
+blue.Encoder.BackgroundColor = SKColors.LightYellow;
+blue.SaveImageToFile("blue.png", ImageFormat.Png);
+
+// Transparent background, to put over a label or a web page (PNG only: JPEG is an error)
+var overlay = new LinearBarcode("SomeValue", Symbology.Code128BAC);
+overlay.Encoder.BackgroundColor = SKColors.Transparent;
+overlay.SaveImageToFile("overlay.png", ImageFormat.Png);
+
+// QR Code, with colours from RGB values or from text
+var green = new QrCodeBarcode("https://example.com")
+{
+    BarColor = new SKColor(0, 100, 0),
+    BackgroundColor = SKColor.Parse("#FFFACD")
+};
+green.SaveImageToFile("green.png", ImageFormat.Png);
+```
+
+The same in VB.NET:
+
+```VB
+Dim blue As New LinearBarcode("5901234123457", Symbology.Ean13)
+blue.Encoder.BarColor = SKColors.DarkBlue
+blue.Encoder.BackgroundColor = SKColors.Transparent
+blue.SaveImageToFile("blue.png", ImageFormat.Png)
+```
+
+Use dark bars on a light background. Many scanners use red light and see red, orange and yellow as white. With a transparent background, what is behind the barcode counts, also in the blank margin. The library does not check the colours, so test them with your scanner.
+
 ### Images
 
 The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage("png")`. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size.
