@@ -2,7 +2,7 @@
 title: Documentation progress
 type: work-log
 status: current
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - project
   - progress
@@ -34,6 +34,7 @@ tags:
 ## Next
 
 - CR-002 is implemented and merged into `master` (2026-12-24). Compressed Digital Link (phase 9) was rejected by the user.
+- [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split|CR-003]] (GS1 engine in its own package): approved by the user on 2026-12-24, not implemented yet. Reading barcodes and typed values follow in CR-004, not written yet.
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.
