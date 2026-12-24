@@ -2,7 +2,7 @@
 title: Physical tests
 type: test-plan
 status: pending
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - development
   - tests
@@ -83,6 +83,13 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 ^XA^BY3^FO50,50^BEN,150,Y,N^FD590123412345^FS^XZ
 ```
 
+### PT-08. The text of a real scanner in `BarcodeReading`
+
+- Use the labels of PT-02 (GS1-128), PT-06 (GS1 QR Code) and PT-07 (EAN-13), and a UPC-A. Set the scanner to send the AIM identifier and the GS character.
+- Give the complete text to `BarcodeReading.Parse`, without changing it.
+- Expected result: the types `Gs1128`, `Gs1QrCode` and `Ean13`, and the values of the labels. The UPC-A gives `Ean13` with 13 digits, or `UpcA` when the program gives that type.
+- Write down if the scanner sends another character in place of GS, or a UPC-A without the zero at the start.
+
 ## Results
 
 | Test | Result | Date | Printer and firmware |
@@ -94,5 +101,6 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 | PT-05 | Pending | | |
 | PT-06 | Pending | | |
 | PT-07 | Pending | | |
+| PT-08 | Pending | | |
 
 The ZPL questions that are still to be decided (P-2 and P-4) are in [[07-Audits/Follow-Up/Proposed-Findings]] and are not repeated here.

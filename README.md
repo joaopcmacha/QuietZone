@@ -73,6 +73,21 @@ Console.WriteLine(data);   // (01)09506000134352(10)NEW(17)270131
 
 Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
 
+### Reading
+
+`BarcodeReading` receives the text that a scanner sends, and says which barcode it was. It does not communicate with the scanner.
+
+```C#
+BarcodeReading reading = BarcodeReading.Parse("]C1010950600013435210ABC123\r\n");
+Console.WriteLine(reading.Type);                       // Gs1128
+Console.WriteLine(reading.GetValue(Gs1Ai.BatchLot));   // ABC123
+
+BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
+Console.WriteLine(ean.Text);                           // 4006381333931
+```
+
+Set the scanner to send the AIM identifier (`]C1`). Without it, give the `BarcodeType`.
+
 ### Options of linear barcodes
 
 ```C#

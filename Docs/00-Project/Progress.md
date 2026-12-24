@@ -25,7 +25,7 @@ tags:
 ## Pending (user decisions or inputs)
 
 - `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]): decided on 2026-11-16 to leave it unchanged; nothing pending.
-- Run the seven physical tests, which need a Zebra printer and a scanner ([[10-Development/Physical-Tests]]).
+- Run the eight physical tests, which need a Zebra printer and a scanner ([[10-Development/Physical-Tests]]).
 - Decide on the proposed ZPL findings P-2 and P-4 ([[07-Audits/Follow-Up/Proposed-Findings]]); P-1 and P-3 are fixed.
 - Decide whether `Manuals/` should be kept out of version control ([[12-References/External-Documentation]]).
 - Sessions from the user's previous computer to complete [[00-Project/Project-History]].
@@ -37,7 +37,7 @@ tags:
 - [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split|CR-003]] (GS1 engine in its own package): approved by the user and implemented on 2026-12-24.
 - [[05-Requirements/Change-Requests/CR-004-Rename-To-QuietZone|CR-004]] (rename to QuietZone and package data): approved by the user and implemented on 2026-12-24.
 - [[05-Requirements/Change-Requests/CR-005-Typed-Values-And-Changing-Data|CR-005]] (typed values and changing data): approved by the user and implemented on 2026-12-24, in four phases.
-- [[05-Requirements/Change-Requests/CR-006-Readings|CR-006]] (reading scanned data of several symbologies): approved by the user on 2026-12-24. Phase 1, the new name `QuietZone.BarcodeCore` and the tests in the three frameworks, was implemented on 2026-12-24. Phase 2, readings with the identifier or the type, is the next step. Phase 3, deducing the type, comes after it.
+- [[05-Requirements/Change-Requests/CR-006-Readings|CR-006]] (reading scanned data of several symbologies): approved by the user on 2026-12-24. Phase 1, the new name `QuietZone.BarcodeCore` and the tests in the three frameworks, was implemented on 2026-12-24. Phase 2, readings with the identifier or the type, was implemented on the same day. Phase 3, deducing the type, is the next step.
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

@@ -107,6 +107,17 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 | A GTIN of 8, 12 or 13 digits is filled with zeros to 14 in 01 and 02. In 03 only 12 or 13 digits, because it does not accept a GTIN-8 | General Specifications 26.0, 3.3.2 to 3.3.4 |
 | AIs of four digits that start with 3 have the number of decimal places in the last digit. An item has only one of each group, so 3102 replaces 3103 | General Specifications 26.0, 3.2, note 3; dictionary, `ex` |
 
+## Readings (`BarcodeReading`)
+
+| Rule | Source |
+|---|---|
+| The identifier says the symbology | General Specifications 26.0, Table 5-2 and 7.2.7; the ones that GS1 does not use are in [[12-References/AIM-Identifiers]] |
+| EAN, UPC and ITF-14 have the right number of digits and check digit | General Specifications 26.0, 7.2.7 and 7.9 |
+| The number of an EAN, a UPC or an ITF-14 is AI 01, with 14 digits | General Specifications 26.0, 7.2.8 |
+| A UPC-E stands for 12 digits | General Specifications 26.0, Table 5-7 |
+| Numbers for internal use, refunds and coupons are not GTINs and have no AI | General Specifications 26.0, 1.2.2.2.1, Tables 1-4 and 1-5, and 2.1.11.3 |
+| Parentheses are not in the barcode | General Specifications 26.0, 4.14 |
+
 ## GS1-128 (always applied)
 
 | Rule | Source |

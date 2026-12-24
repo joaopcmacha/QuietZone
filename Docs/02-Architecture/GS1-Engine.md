@@ -38,12 +38,14 @@ flowchart LR
 - [Gs1Ai.cs](../../QuietZone.BarcodeCore/Gs1Ai.cs) (public): an enum with a name for each AI. AIs that only differ in the number of decimal places are one member, so 232 names cover the 541 AIs. A test compares it with the dictionary.
 - [Gs1TypedValue.cs](../../QuietZone.BarcodeCore/Gs1TypedValue.cs) (internal): converts the values to and from `decimal`, `int`, `DateTime`, [Gs1Amount](../../QuietZone.BarcodeCore/Gs1Amount.cs) and [Gs1DateRange](../../QuietZone.BarcodeCore/Gs1DateRange.cs). The type of each AI comes from the dictionary when it can: a new AI with a date rule is read as a date without new code.
 - [Gs1DigitalLink.cs](../../QuietZone.BarcodeCore/Gs1DigitalLink.cs) (public): reads and writes URIs, applies the URI rules, and gives the data as an element string.
+- [BarcodeReading.cs](../../QuietZone.BarcodeCore/BarcodeReading.cs) and [BarcodeType.cs](../../QuietZone.BarcodeCore/BarcodeType.cs) (public): the text of a scanner, for GS1 and for other symbologies. The table of AIM identifiers is in `BarcodeReading.cs`. The GS1 data uses the classes above.
 
 ## When the data is checked
 
 - `LinearBarcode` (GS1-128) and `QrCodeBarcode` with `Gs1`: when the image or the ZPL is generated, not in the constructor.
 - `Gs1ElementString`: `Validate()`. The `Get` and `Set` methods with a .NET type check their own value. `ToFnc1String()` also throws when a value is not valid.
 - `Gs1DigitalLink`: each value in the constructor and in `Set`; the rules between AIs in `ToString()` and `Parse`.
+- `BarcodeReading`: in `Parse`, with the rules of the type. The rules between AIs are not checked.
 - Every failure is an `ArgumentException` whose message lists the errors.
 
 ## Updating the GS1 rules

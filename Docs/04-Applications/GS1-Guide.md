@@ -110,6 +110,28 @@ Console.WriteLine(box);   // (01)09506000134352(3102)001250(17)270131(3912)97899
 - `SetDateTime` writes hours and minutes, and also seconds in 8008. More precision is an error.
 - `SetDate` always writes the real day. To write day 00, use `Set` with text.
 
+## Read what a scanner sends
+
+`BarcodeReading` receives the text of a scanner. It is not only for GS1.
+
+```C#
+BarcodeReading reading = BarcodeReading.Parse("]C1010950600013435231030015001726020010ABC\r\n");
+Console.WriteLine(reading.Type);                          // Gs1128
+Console.WriteLine(reading.GetValue(Gs1Ai.BatchLot));      // ABC
+Console.WriteLine(reading.Has(Gs1Ai.SerialNumber));       // False
+
+BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
+Console.WriteLine(ean.Text);                              // 4006381333931
+Console.WriteLine(ean.ToElementString());                 // (01)04006381333931
+```
+
+- **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program must give the `BarcodeType`; without both, it is an error. The identifiers are in [[12-References/AIM-Identifiers]].
+- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
+- `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
+- `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.
+- `ToElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
+- The check digits, dates and characters are checked. The rules between AIs are not, because the AIs of one item can be in different barcodes: join them with `Add` and call `Validate`.
+
 ## GS1 Digital Link
 
 ```C#

@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked to read the text that a scanner sends, for several symbologies and not only GS1, and to deduce the symbology when it is not known."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Phase 1 implemented (2026-12-24)"
+implementation_state: "Phases 1 and 2 implemented (2026-12-24)"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -159,6 +159,7 @@ From the General Specifications 26.0, Table 5-2 (p. 323), except where noted. Th
 
 - After an identifier with ECI, such as `]Q2` or `]d4`, `Text` can have ECI codes in the middle. The library does not interpret them.
 - Any other identifier is an error, unless the caller gives the type.
+- An identifier is `]`, a letter and a modifier from 0 to 9 or A to F. Other text that starts with `]`, such as `]Hello`, is data.
 
 ### Deducing
 
@@ -261,7 +262,7 @@ Recommended order with CR-005: phase 1 of this change, then CR-005, then the oth
 
 - **A wrong deduction.** The flag is the protection; a program that ignores it can take an order number for an EAN-13.
 - **The scanner changes the data,** such as another character in place of GS (p. 539), or a UPC-A without the leading zero. No physical scanner was tested; add these readings to [[10-Development/Physical-Tests]].
-- **Restricted UPC-E numbers** that the scanner already expanded are not recognised, and are read as GTINs (2.1.11.3, p. 115).
+- **Restricted UPC-E numbers** that the scanner already expanded are not recognised, and are read as GTINs (2.1.11.3, p. 115), unless the program gives the type `UpcE`.
 
 ## Not in this change
 
