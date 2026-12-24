@@ -86,7 +86,7 @@ BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
 Console.WriteLine(ean.Text);                           // 4006381333931
 ```
 
-Set the scanner to send the AIM identifier (`]C1`). Without it, give the `BarcodeType`.
+Set the scanner to send the AIM identifier (`]C1`), or give the `BarcodeType`. Without both, the type is deduced from the data and `IsDeduced` is `true`: it is the most likely type, not a certain one. When it cannot be deduced, it is an error.
 
 ### Options of linear barcodes
 

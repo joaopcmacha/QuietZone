@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked to read the text that a scanner sends, for several symbologies and not only GS1, and to deduce the symbology when it is not known."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Phases 1 and 2 implemented (2026-12-24)"
+implementation_state: "Implemented (2026-12-24)"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -174,6 +174,8 @@ The rules run in this order, and the first that fits gives the type:
 | 8 digits with a correct check digit | `Ean8`; if only the check digit of UPC-E is correct, `UpcE` |
 | Valid AIs, with a GS character or with at least one value that has a check digit or a date | `Gs1128` |
 | Anything else | Error: the symbology could not be identified |
+
+Details: a UPC-E starts with 0. The AIs are checked with the relaxed rules, as in any reading, so rules between AIs are not checked. Text with parentheses is not deduced, because a barcode does not contain them.
 
 Why the last rule asks for a check digit or a date: AIs such as 10, 21 and 90 to 99 accept almost any text, so `10ABC` or `90123` can be any code.
 

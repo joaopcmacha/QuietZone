@@ -37,7 +37,7 @@ tags:
 - [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split|CR-003]] (GS1 engine in its own package): approved by the user and implemented on 2026-12-24.
 - [[05-Requirements/Change-Requests/CR-004-Rename-To-QuietZone|CR-004]] (rename to QuietZone and package data): approved by the user and implemented on 2026-12-24.
 - [[05-Requirements/Change-Requests/CR-005-Typed-Values-And-Changing-Data|CR-005]] (typed values and changing data): approved by the user and implemented on 2026-12-24, in four phases.
-- [[05-Requirements/Change-Requests/CR-006-Readings|CR-006]] (reading scanned data of several symbologies): approved by the user on 2026-12-24. Phase 1, the new name `QuietZone.BarcodeCore` and the tests in the three frameworks, was implemented on 2026-12-24. Phase 2, readings with the identifier or the type, was implemented on the same day. Phase 3, deducing the type, is the next step.
+- [[05-Requirements/Change-Requests/CR-006-Readings|CR-006]] (reading scanned data of several symbologies): approved by the user and implemented on 2026-12-24, in three phases. Not tested with a real scanner: PT-08 in [[10-Development/Physical-Tests]].
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

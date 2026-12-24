@@ -2,7 +2,7 @@
 
 namespace QuietZone.Tests;
 
-/// <summary>Reads the text of a scanner when the identifier or the program says the kind of barcode.</summary>
+/// <summary>Reads the text of a scanner, with the kind of barcode from the identifier, from the program or deduced.</summary>
 public class BarcodeReadingTests
 {
     private const char Gs = Gs1ElementString.Gs;
@@ -48,6 +48,7 @@ public class BarcodeReadingTests
             BarcodeReading reading = BarcodeReading.Parse(identifier + data + end);
             Assert.Equal(expected, reading.Type);
             Assert.Equal(data, reading.Text);
+            Assert.False(reading.IsDeduced);
             Assert.Equal(expected, BarcodeReading.Parse(identifier + data + end, expected).Type);
         }
     }
@@ -101,15 +102,58 @@ public class BarcodeReadingTests
 
     [Theory]
     [InlineData("ABC123")]
-    [InlineData("4006381333931")]
+    [InlineData("10ABC")]
+    [InlineData("90123")]
+    [InlineData("4006381333932")]           // wrong check digit
+    [InlineData("3103001500")]              // a weight has nothing that proves it is GS1
+    [InlineData("17261332")]                // month 13
+    [InlineData("0109506000134353")]
+    [InlineData("(01)09506000134352")]      // parentheses are not in the barcode
+    [InlineData("\u0664006381333931")]
+    [InlineData("0ABCDEFG")]                // 8 characters that start with 0, like a UPC-E
+    [InlineData("0123456X")]
+    [InlineData("0\u0661\u0662\u0663\u0664\u0665\u0666\u0667")]
+    [InlineData("ftp://example.com")]
     [InlineData("]")]
     [InlineData("]Hello")]
     [InlineData("")]
-    public void Without_identifier_or_type_it_is_an_error(string text)
+    public void Data_that_proves_nothing_is_an_error(string text)
     {
         Assert.False(BarcodeReading.TryParse(text, out BarcodeReading reading, out string error));
         Assert.Null(reading);
         Assert.Contains("could not be identified", error);
+    }
+
+    // The table of deducing in CR-006, in the order of the rules.
+    [Theory]
+    [InlineData("https://example.com/01/09506000134352", BarcodeType.QrCode)]
+    [InlineData("http://example.com/page", BarcodeType.QrCode)]
+    [InlineData("HTTPS://EXAMPLE.COM/PAGE", BarcodeType.QrCode)]
+    [InlineData("4006381333931", BarcodeType.Ean13)]
+    [InlineData("0036000291452", BarcodeType.Ean13)]
+    [InlineData("036000291452", BarcodeType.UpcA)]
+    [InlineData("19506000134359", BarcodeType.Itf14)]
+    [InlineData("96385074", BarcodeType.Ean8)]
+    [InlineData("01234558", BarcodeType.Ean8)]            // also correct as UPC-E
+    [InlineData("04567840", BarcodeType.UpcE)]
+    [InlineData("0109506000134352", BarcodeType.Gs1128)]
+    [InlineData("010950600013435210ABC", BarcodeType.Gs1128)]
+    [InlineData("1726123110ABC", BarcodeType.Gs1128)]
+    [InlineData("10ABC\u001d21S1", BarcodeType.Gs1128)]
+    public void Type_is_deduced_from_the_data(string text, BarcodeType expected)
+    {
+        BarcodeReading reading = BarcodeReading.Parse(text + "\r");
+        Assert.Equal(expected, reading.Type);
+        Assert.True(reading.IsDeduced);
+        Assert.Equal(text, reading.Text);
+        Assert.False(BarcodeReading.Parse(text, expected).IsDeduced);
+    }
+
+    [Fact]
+    public void Unknown_identifier_is_not_deduced()
+    {
+        Assert.Contains("]L0 is not known", ErrorOf(() => BarcodeReading.Parse("]L00109506000134352")));
+        Assert.False(BarcodeReading.Parse("]L00109506000134352", BarcodeType.Gs1128).IsDeduced);
     }
 
     [Fact]
@@ -301,6 +345,7 @@ public class BarcodeReadingTests
             string text = starts[random.Next(starts.Length)] + new string(Enumerable.Range(0, random.Next(20)).Select(_ => alphabet[random.Next(alphabet.Length)]).ToArray());
             BarcodeType? type = random.Next(17) is int n && n < 16 ? (BarcodeType)n : null;
             if (!BarcodeReading.TryParse(text, out BarcodeReading reading, out string error, type)) Assert.NotEmpty(error);
+            else if (reading.IsDeduced && (type != null || text.StartsWith("]C1", StringComparison.Ordinal))) Assert.Fail(text);
             else Assert.EndsWith(reading.Text, text.TrimEnd('\r', '\n', '\t'));
         }
     }

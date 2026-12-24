@@ -123,9 +123,14 @@ Console.WriteLine(reading.Has(Gs1Ai.SerialNumber));       // False
 BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
 Console.WriteLine(ean.Text);                              // 4006381333931
 Console.WriteLine(ean.ToElementString());                 // (01)04006381333931
+
+BarcodeReading guess = BarcodeReading.Parse("4006381333931");
+Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
 ```
 
-- **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program must give the `BarcodeType`; without both, it is an error. The identifiers are in [[12-References/AIM-Identifiers]].
+- **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program can give the `BarcodeType`. The identifiers are in [[12-References/AIM-Identifiers]].
+- **Without both, the type is deduced and `IsDeduced` is `true`.** It is the most likely type, not a certain one. When the data proves nothing, such as `ABC123`, it is an error. Do not use a deduced type for something important without another check.
+- What is deduced: a web address is `QrCode`; 13, 12, 14 or 8 digits with a correct check digit are `Ean13`, `UpcA`, `Itf14`, `Ean8` or `UpcE`; valid AIs with a GS character, a check digit or a date are `Gs1128`. GS1 DataMatrix and GS1 QR Code send the same text as GS1-128, so they also give `Gs1128`.
 - When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
 - `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
 - `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.

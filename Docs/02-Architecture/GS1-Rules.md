@@ -116,6 +116,7 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 | The number of an EAN, a UPC or an ITF-14 is AI 01, with 14 digits | General Specifications 26.0, 7.2.8 |
 | A UPC-E stands for 12 digits | General Specifications 26.0, Table 5-7 |
 | Numbers for internal use, refunds and coupons are not GTINs and have no AI | General Specifications 26.0, 1.2.2.2.1, Tables 1-4 and 1-5, and 2.1.11.3 |
+| Without identifier or type, the type is deduced from the address, the check digit, a date or the GS character | None: rules of the library, in [[05-Requirements/Change-Requests/CR-006-Readings]] |
 | Parentheses are not in the barcode | General Specifications 26.0, 4.14 |
 
 ## GS1-128 (always applied)

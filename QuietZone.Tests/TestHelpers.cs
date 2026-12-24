@@ -39,9 +39,7 @@ internal static class TestHelpers
 
     public static BinaryBitmap ToBinaryBitmap(SKBitmap image)
     {
-        using var bgra = image.Copy(SKColorType.Bgra8888);
-        var source = new RGBLuminanceSource(bgra.Bytes, bgra.Width, bgra.Height, RGBLuminanceSource.BitmapFormat.BGRA32);
-        return new BinaryBitmap(new HybridBinarizer(source));
+        return new BinaryBitmap(new HybridBinarizer(ToSource(image)));
     }
 
     /// <summary>Descodifica um QR Code com o ZXing. Para os testes de QR (ver QrCodeTests), quando a biblioteca os gerar.</summary>
@@ -60,10 +58,16 @@ internal static class TestHelpers
 
     private static BinaryBitmap ToGlobalBitmap(SKBitmap image)
     {
-        using var bgra = image.Copy(SKColorType.Bgra8888);
-        var source = new RGBLuminanceSource(bgra.Bytes, bgra.Width, bgra.Height, RGBLuminanceSource.BitmapFormat.BGRA32);
-        return new BinaryBitmap(new GlobalHistogramBinarizer(source));
+        return new BinaryBitmap(new GlobalHistogramBinarizer(ToSource(image)));
     }
+
+    // Reads the pixels in place: in SkiaSharp 3.119.0, SKBitmap.Copy crashes on .NET Framework when the garbage collector runs during the copy.
+    private static RGBLuminanceSource ToSource(SKBitmap image) => new(image.Bytes, image.Width, image.Height, image.ColorType switch
+    {
+        SKColorType.Bgra8888 => RGBLuminanceSource.BitmapFormat.BGRA32,
+        SKColorType.Rgba8888 => RGBLuminanceSource.BitmapFormat.RGBA32,
+        _ => throw new NotSupportedException(image.ColorType.ToString()),
+    });
 
     /// <summary>Digito de controlo mod-10 GS1 (EAN/UPC/ITF), calculado aqui de forma independente da biblioteca.</summary>
     public static int Mod10CheckDigit(string digits)

@@ -6,7 +6,7 @@ namespace QuietZone
 {
     /// <summary>
     /// A barcode that was read, from the text that the scanner sends. The type comes from the AIM identifier at the start of the text
-    /// (such as "]C1") or from the program. When the barcode has GS1 data, <see cref="Has(string)"/>, <see cref="GetValue(string)"/> and the
+    /// (such as "]C1") or from the program. Without both, it is deduced from the data (<see cref="IsDeduced"/>). When the barcode has GS1 data, <see cref="Has(string)"/>, <see cref="GetValue(string)"/> and the
     /// other methods give the values of its AIs.
     /// </summary>
     public sealed class BarcodeReading
@@ -41,12 +41,16 @@ namespace QuietZone
             { "]J1", new[] { BarcodeType.Gs1DotCode } }
         };
 
+        // Rules of the GS1 dictionary that text without GS1 data rarely passes.
+        private static readonly string[] StrongLinters = { "csum", "csumalpha", "yymmd0", "yymmdd", "yyyymmdd" };
+
         private readonly Gs1ElementString _elements;
         private readonly string _noElements;   // why there are no AIs, or null
 
-        private BarcodeReading(BarcodeType type, string text, string identifier)
+        private BarcodeReading(BarcodeType type, string text, string identifier, bool isDeduced)
         {
             Type = type;
+            IsDeduced = isDeduced;
             Text = text;
             if (text.Length == 0) throw new ArgumentException("The reading has no data.", nameof(text));
             _elements = Check(identifier, out _noElements);
@@ -55,16 +59,22 @@ namespace QuietZone
         /// <summary>The kind of barcode.</summary>
         public BarcodeType Type { get; }
 
+        /// <summary>
+        /// Whether the type was deduced from the data, because neither the text nor the program said it. It is the most likely type, not a
+        /// certain one: GS1-128, GS1 DataMatrix and GS1 QR Code give the same text, and an order number can look like an EAN-13.
+        /// </summary>
+        public bool IsDeduced { get; }
+
         /// <summary>The data as the scanner sent it, without the identifier at the start and the end of line. It is not converted.</summary>
         public string Text { get; }
 
         /// <summary>Reads the text of a scanner. CR, LF and Tab at the end are ignored.</summary>
         /// <param name="text">The text, with or without the AIM identifier at the start.</param>
         /// <param name="type">
-        /// The kind of barcode. It is necessary when the text has no identifier. With an identifier, it must agree with it: "]E0" is an
+        /// The kind of barcode. Without it and without an identifier, it is deduced. With an identifier, it must agree with it: "]E0" is an
         /// EAN-13, a UPC-A or a UPC-E, and the result is <see cref="BarcodeType.Ean13"/> when no type is given.
         /// </param>
-        /// <exception cref="ArgumentException">The kind of barcode is not known, or the data is not valid for it.</exception>
+        /// <exception cref="ArgumentException">The kind of barcode could not be identified, or the data is not valid for it.</exception>
         public static BarcodeReading Parse(string text, BarcodeType? type = null)
         {
             if (text == null) throw new ArgumentNullException(nameof(text));
@@ -82,8 +92,10 @@ namespace QuietZone
                 }
                 else if (type == null) throw new ArgumentException("The identifier " + identifier + " is not known. Give the type of the barcode.", nameof(text));
             }
+            bool isDeduced = type == null;
+            type = type ?? Deduce(data);
             if (type == null) throw new ArgumentException("The symbology could not be identified. Give the type of the barcode, or set the scanner to send the AIM identifier.", nameof(text));
-            return new BarcodeReading(type.Value, data, identifier);
+            return new BarcodeReading(type.Value, data, identifier, isDeduced);
         }
 
         /// <summary>Like <see cref="Parse"/> without the exception; <paramref name="error"/> says what is wrong.</summary>
@@ -166,6 +178,27 @@ namespace QuietZone
             foreach (KeyValuePair<string, string> element in _elements.Elements) copy.Add(element.Key, element.Value);
             return copy;
         }
+
+        /// <summary>The most likely type of data that nothing identifies, or null. The first rule that fits gives the type.</summary>
+        private static BarcodeType? Deduce(string data)
+        {
+            if (data.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || data.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return BarcodeType.QrCode;
+            if (data.Length == 13 && HasCheckDigit(data)) return BarcodeType.Ean13;
+            if (data.Length == 12 && HasCheckDigit(data)) return BarcodeType.UpcA;
+            if (data.Length == 14 && HasCheckDigit(data)) return BarcodeType.Itf14;
+            if (data.Length == 8 && HasCheckDigit(data)) return BarcodeType.Ean8;
+            if (data.Length == 8 && data[0] == '0' && HasCheckDigit(ExpandUpcE(data))) return BarcodeType.UpcE;
+
+            // AIs such as 10, 21 and 91 accept almost any text, so valid AIs alone prove nothing.
+            bool isGs1 = !data.StartsWith("(", StringComparison.Ordinal)
+                && Gs1ElementString.TryParse(data, out Gs1ElementString elements, out _)
+                && elements.Validate(Gs1Validation.Relaxed).IsValid
+                && (data.IndexOf(Gs1ElementString.Gs) >= 0
+                    || elements.Elements.Any(e => Gs1SyntaxDictionary.Find(e.Key).Components.Any(c => c.Linters.Any(StrongLinters.Contains))));
+            return isGs1 ? BarcodeType.Gs1128 : (BarcodeType?)null;
+        }
+
+        private static bool HasCheckDigit(string data) => Gs1Linters.Find("csum")(data) == null;
 
         // A letter and a modifier in hexadecimal, so that data that only starts with "]" is not cut.
         private static bool IsIdentifier(string data) =>
