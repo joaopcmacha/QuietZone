@@ -84,7 +84,14 @@ Console.WriteLine(read.KeyAi + " " + read.KeyValue);   // 01 09506000134352
 - Do not turn on `QrCodeBarcode.Gs1` for a Digital Link: it is a normal QR Code with a web address.
 - The keys are 00, 01, 253, 255, 401, 402, 414, 415, 417, 8003, 8004, 8006, 8010, 8013, 8017 and 8018.
 - `SetExtension` adds a parameter that is not an AI.
-- Compressed URIs are not supported.
+- Compressed URIs are not supported, and the error says so.
+- `ToElementString` gives the data of a link. The domain and the parameters that are not AIs are left out. To change a link that was read:
+
+```C#
+Gs1ElementString change = read.ToElementString().Set(Gs1Ai.BatchLot, "NEW");
+Console.WriteLine(change);                             // (01)09506000134352(17)261231(10)NEW
+Console.WriteLine(change.ToDigitalLink(read.Domain));  // https://example.com/01/09506000134352/10/NEW?17=261231
+```
 
 ## Rules: all or relaxed
 

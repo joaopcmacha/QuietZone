@@ -103,7 +103,7 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 
 ## Not covered
 
-- Compressed Digital Link URIs (standard, section 8). Left out on purpose: the General Specifications require the uncompressed form in QR Code.
+- Compressed Digital Link URIs (standard, section 8). A partly compressed URI is recognised by its form (8.7), and the error says that it is compressed. Left out on purpose: the General Specifications require the uncompressed form in QR Code.
 - Whether GS1 issued a company prefix. Only its shape is checked.
 - The printed length of a GS1-128 (at most 165.10 mm) and the other print rules, such as sizes and quality.
 - Rules that the dictionary does not have, such as when a GTIN must change.

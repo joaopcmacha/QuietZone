@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked to get values in their .NET type and set them from it, and to change data already read and write the code again."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Phase 1 implemented (2026-12-24)"
+implementation_state: "Phases 1 and 2 implemented (2026-12-24)"
 report_date: 2026-12-24
 tags:
   - change-request

@@ -169,6 +169,19 @@ namespace QuietZone
         }
 
         /// <summary>
+        /// The same data as an element string: the key, the qualifiers in the order of the path, and the attributes of the query.
+        /// The domain and the parameters that are not AIs are left out. The rules between AIs are not checked.
+        /// To change a link that was read, change the element string and call <see cref="Gs1ElementString.ToDigitalLink"/>.
+        /// </summary>
+        public Gs1ElementString ToElementString()
+        {
+            string[] path = PathOrder();
+            Gs1ElementString elements = new Gs1ElementString().Add(KeyAi, KeyValue);
+            foreach (string ai in path.Where(_others.ContainsKey).Concat(_others.Keys.Except(path))) elements.Add(ai, _others[ai]);
+            return elements;
+        }
+
+        /// <summary>
         /// Reads and validates an existing URI. Short names are accepted (and written back as numeric AIs by ToString).
         /// The path must end with the key followed by its qualifiers in the standard order; a fixed path before the key is kept as part of
         /// the domain. A qualifier in the query is accepted and moves to the path.
@@ -200,7 +213,10 @@ namespace QuietZone
                 if (isKey || !uriRules) k = i;
                 if (isKey && uriRules) break;
             }
-            if (k == 0) throw new ArgumentException("The URI path does not end with a GS1 key, its value and pairs of qualifier and value.", nameof(uri));
+            if (k == 0)
+                throw new ArgumentException(IsPartlyCompressed(seg, end)
+                    ? "The URI is a compressed GS1 Digital Link, which is not supported. Use the uncompressed URI."
+                    : "The URI is not a GS1 Digital Link, or it is a compressed one, which is not supported. The path must end with a GS1 key, its value and pairs of qualifier and value.", nameof(uri));
 
             string domain = path.Substring(0, schemeEnd + 3) + string.Join("/", seg, 0, k);
             var link = new Gs1DigitalLink(PathAi(seg[k]), Decode(seg[k + 1], false), domain) { Validation = validation };
@@ -255,6 +271,11 @@ namespace QuietZone
 
         private static string Resolve(string aiOrName, Dictionary<string, string> names)
             => names.TryGetValue(aiOrName ?? "", out string ai) ? ai : aiOrName ?? "";
+
+        // GS1 Digital Link Standard, 8.7: a key, its value, and one last segment in base64url. A last segment that is an AI has lost its value.
+        private static bool IsPartlyCompressed(string[] seg, int end) =>
+            end >= 4 && KeyNames.ContainsValue(PathAi(seg[end - 3]) ?? "") && PathAi(seg[end - 1]) == null
+            && seg[end - 1].Length > 0 && seg[end - 1].All(c => c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '-' || c == '_');
 
         /// <returns>The AI of a path segment, or null when it is not an AI.</returns>
         private static string PathAi(string segment)

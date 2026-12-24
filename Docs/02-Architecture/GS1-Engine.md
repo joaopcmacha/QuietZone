@@ -36,7 +36,7 @@ flowchart LR
 - [Gs1Validation.cs](../../QuietZone.BarcodeCore/Gs1Validation.cs) (public): the rule flags, the result and the error codes.
 - [Gs1ElementString.cs](../../QuietZone.BarcodeCore/Gs1ElementString.cs) (public): reads and writes text with parentheses and raw data, and finds, replaces and removes values. `Gs` (the separator character) and `ToValidData` (checks a text and returns the raw data to encode) are public, because `QuietZone` uses them.
 - [Gs1Ai.cs](../../QuietZone.BarcodeCore/Gs1Ai.cs) (public): an enum with a name for each AI. AIs that only differ in the number of decimal places are one member, so 232 names cover the 541 AIs. A test compares it with the dictionary.
-- [Gs1DigitalLink.cs](../../QuietZone.BarcodeCore/Gs1DigitalLink.cs) (public): reads and writes URIs, and applies the URI rules.
+- [Gs1DigitalLink.cs](../../QuietZone.BarcodeCore/Gs1DigitalLink.cs) (public): reads and writes URIs, applies the URI rules, and gives the data as an element string.
 
 ## When the data is checked
 
