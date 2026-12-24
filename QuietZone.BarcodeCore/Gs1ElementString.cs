@@ -47,7 +47,9 @@ namespace QuietZone
         /// </exception>
         public string GetValue(string ai)
         {
-            RequireExactAi(ai);
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit to be read as text. Use "
+                + (Gs1SyntaxDictionary.Find(ai.Substring(0, 3) + "0")?.Components.Length == 2 ? "GetAmount" : "GetDecimal") + " to read the number.", nameof(ai));
             string[] values = _elements.Where(e => e.Key == ai).Select(e => e.Value).Distinct().ToArray();
             if (values.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
             return values.Length == 0 ? null : values[0];
@@ -58,6 +60,86 @@ namespace QuietZone
         public string GetValue(Gs1Ai ai) => GetValue(ToText(ai));
 
         /// <summary>
+        /// The number of an AI with decimal places (such as 3103, 3922 or 3940) or of a temperature (4330 to 4333), or null when the AI is
+        /// not present. "310n" reads any of 3100 to 3105. The decimal places are kept: (3103)001500 is 1.500.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public decimal? GetDecimal(string ai) =>
+            Find(ai, Gs1ValueKind.Decimal, out string exact, out string value) ? Gs1TypedValue.ToDecimal(exact, value) : (decimal?)null;
+
+        /// <summary>The number of the AI, or null when the AI is not present. The decimal places are kept: (3103)001500 is 1.500.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetDecimal(string)"/>.</exception>
+        public decimal? GetDecimal(Gs1Ai ai) => GetDecimal(ToText(ai));
+
+        /// <summary>The amount and the currency of 391n or 393n, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public Gs1Amount? GetAmount(string ai) =>
+            Find(ai, Gs1ValueKind.Amount, out string exact, out string value) ? Gs1TypedValue.ToAmount(exact, value) : (Gs1Amount?)null;
+
+        /// <summary>The amount and the currency of the AI, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetAmount(string)"/>.</exception>
+        public Gs1Amount? GetAmount(Gs1Ai ai) => GetAmount(ToText(ai));
+
+        /// <summary>The count of AI 30 or 37, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public int? GetInt32(string ai) =>
+            Find(ai, Gs1ValueKind.Int32, out _, out string value) ? int.Parse(value, NumberStyles.None, CultureInfo.InvariantCulture) : (int?)null;
+
+        /// <summary>The count of the AI, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetInt32(string)"/>.</exception>
+        public int? GetInt32(Gs1Ai ai) => GetInt32(ToText(ai));
+
+        /// <summary>
+        /// The date of the AI, or null when the AI is not present. An AI with date and time gives only the date. Day 00 is the last day of the
+        /// month. A year of two digits is between 49 years before the current one and 50 years after it.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public DateTime? GetDate(string ai) =>
+            Find(ai, Gs1ValueKind.Date, out string exact, out string value) ? Gs1TypedValue.ToDate(exact, value, DateTime.Now.Year) : (DateTime?)null;
+
+        /// <summary>The date of the AI, without the time, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetDate(string)"/>.</exception>
+        public DateTime? GetDate(Gs1Ai ai) => GetDate(ToText(ai));
+
+        /// <summary>
+        /// The date and time of the AI, in local time as the standard says. Null when the AI is not present, and also when its value has no
+        /// time; <see cref="GetDate(string)"/> gives the date in that case.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public DateTime? GetDateTime(string ai) =>
+            Find(ai, Gs1ValueKind.DateTime, out string exact, out string value) ? Gs1TypedValue.ToDateTime(exact, value, DateTime.Now.Year) : null;
+
+        /// <summary>The date and time of the AI, or null when the AI is not present or its value has no time.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetDateTime(string)"/>.</exception>
+        public DateTime? GetDateTime(Gs1Ai ai) => GetDateTime(ToText(ai));
+
+        /// <summary>The harvest date or range of dates (AI 7007), or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">The AI is not of this type, its value is not valid, or it is there more than once with different values.</exception>
+        public Gs1DateRange? GetDateRange(string ai) =>
+            Find(ai, Gs1ValueKind.DateRange, out string exact, out string value) ? Gs1TypedValue.ToDateRange(exact, value, DateTime.Now.Year) : (Gs1DateRange?)null;
+
+        /// <summary>The date or range of dates of the AI, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">See <see cref="GetDateRange(string)"/>.</exception>
+        public Gs1DateRange? GetDateRange(Gs1Ai ai) => GetDateRange(ToText(ai));
+
+        /// <summary>Finds the only value of an AI that has the type asked for, and checks it.</summary>
+        private bool Find(string ai, Gs1ValueKind asked, out string exact, out string value)
+        {
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            Gs1AiDefinition def = Gs1SyntaxDictionary.Find(IsFamily(ai) ? ai.Substring(0, 3) + "0" : ai) ?? throw new ArgumentException("AI " + ai + " does not exist.", nameof(ai));
+            Gs1ValueKind kind = Gs1TypedValue.KindOf(def);
+            if (kind != asked && !(kind == Gs1ValueKind.DateTime && asked == Gs1ValueKind.Date))
+                throw new ArgumentException("AI " + ai + " cannot be read with Get" + asked + ". Use Get" + kind + ".", nameof(ai));
+
+            KeyValuePair<string, string>[] found = _elements.Where(e => Matches(e.Key, ai)).Distinct().ToArray();
+            if (found.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
+            Gs1Validator.Validate(found, Gs1Validation.Relaxed).ThrowIfInvalid();
+            exact = found.Select(e => e.Key).FirstOrDefault();
+            value = found.Select(e => e.Value).FirstOrDefault();
+            return found.Length == 1;
+        }
+
+        /// <summary>
         /// Replaces the value of the AI in the same position, or adds the AI at the end. Only one is left when the AI is repeated, or when
         /// there is another one of its family: 3102 replaces 3103. A GTIN of 8, 12 or 13 digits is filled with zeros to 14.
         /// Nothing else is checked until <see cref="Validate"/> or the encoding.
@@ -65,7 +147,8 @@ namespace QuietZone
         /// <exception cref="ArgumentException">The AI is written as "310n". Give the exact one, such as "3102".</exception>
         public Gs1ElementString Set(string ai, string value)
         {
-            RequireExactAi(ai);
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit, such as " + ai.Substring(0, 3) + "2.", nameof(ai));
             if (value == null) throw new ArgumentNullException(nameof(value));
 
             string family = IsFamilyMember(ai) ? ai.Substring(0, 3) + "n" : ai;
@@ -91,17 +174,13 @@ namespace QuietZone
         public Gs1ElementString Remove(Gs1Ai ai) => Remove(ToText(ai));
 
         // Every AI of four digits that starts with 3 has the number of decimal places in the last digit, and no other AI does.
-        private static bool IsFamilyMember(string ai) => ai.Length == 4 && ai[0] == '3';
+        internal static bool IsFamilyMember(string ai) => ai.Length == 4 && ai[0] == '3';
+
+        /// <summary>Whether the AI is written as "310n".</summary>
+        private static bool IsFamily(string ai) => IsFamilyMember(ai) && ai[3] == 'n';
 
         private static bool Matches(string present, string ai) =>
-            present == ai || IsFamilyMember(present) && IsFamilyMember(ai) && ai[3] == 'n' && string.CompareOrdinal(present, 0, ai, 0, 3) == 0;
-
-        private static void RequireExactAi(string ai)
-        {
-            if (ai == null) throw new ArgumentNullException(nameof(ai));
-            if (IsFamilyMember(ai) && ai[3] == 'n')
-                throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit, such as " + ai.Substring(0, 3) + "2.", nameof(ai));
-        }
+            present == ai || IsFamily(ai) && IsFamilyMember(present) && string.CompareOrdinal(present, 0, ai, 0, 3) == 0;
 
         /// <summary>The AI as text: "01" for 1, and "310n" for 310.</summary>
         internal static string ToText(Gs1Ai ai)

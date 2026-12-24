@@ -68,6 +68,33 @@ if (Gs1ElementString.TryParse("(01)09506000134352(3103)001500(10)ABC123", out Gs
 - The last digit of some AIs is the number of decimal places: 3103 is a net weight in kilograms with three. `Gs1Ai.NetWeightKg` and `"310n"` mean any of them in `Has` and `Remove`. `GetValue` and `Set` need the exact one, such as `"3103"`. `Set("3102", ...)` replaces a 3103, because an item has only one net weight.
 - `Set` does not check the rules. They are checked by `Validate()` and when the data is encoded.
 
+## Values as numbers and dates
+
+```C#
+var box = Gs1ElementString.Parse("(01)09506000134352(3103)001500(17)260200(3912)9781230");
+Console.WriteLine(box.GetDecimal(Gs1Ai.NetWeightKg) == 1.5m);    // True
+Console.WriteLine(box.GetDate(Gs1Ai.ExpirationDate) == new DateTime(2026, 2, 28));   // True: day 00 is the last day of the month
+Gs1Amount? amount = box.GetAmount(Gs1Ai.AmountPayableWithCurrency);
+Console.WriteLine(amount?.Value == 12.30m);                      // True
+Console.WriteLine(amount?.Currency);                             // 978
+Console.WriteLine(box.GetDate(Gs1Ai.ProductionDate) == null);    // True
+```
+
+| Method | Gives | AIs |
+|---|---|---|
+| `GetDecimal` | `decimal` | Measures (31nn to 36nn), 390n, 392n, 394n, 395n, temperatures (4330 to 4333) |
+| `GetAmount` | `Gs1Amount`: value and currency | 391n, 393n |
+| `GetInt32` | `int` | 30, 37 |
+| `GetDate` | `DateTime` without the time | 11, 12, 13, 15, 16, 17, 4326, 7006, 7250, and the AIs of `GetDateTime` |
+| `GetDateTime` | `DateTime` | 4324, 4325, 7003, 7011, 7251, 8008 |
+| `GetDateRange` | `Gs1DateRange`: start and end | 7007 |
+
+- All give `null` when the AI is not present. `GetDateTime` also gives `null` when the value has no time; `GetDate` gives the date.
+- An invalid value, or an AI that does not have the type, throws an `ArgumentException`. For the wrong type, the message says which method to use.
+- The number of decimal places is kept: `(3103)001500` is `1.500`.
+- A year of two digits is between 49 years before the current year and 50 years after it.
+- The times are local times. The standard does not give a time zone.
+
 ## GS1 Digital Link
 
 ```C#

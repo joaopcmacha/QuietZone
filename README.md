@@ -66,6 +66,7 @@ Data that was read can be asked for a value and changed. An AI is given as text 
 
 ```C#
 Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));   // ABC123, the same as data.GetValue("10")
+DateTime? expiry = data.GetDate(Gs1Ai.ExpirationDate);   // 2026-12-31
 data.Set(Gs1Ai.BatchLot, "NEW").Remove(Gs1Ai.ExpirationDate);
 Console.WriteLine(data);   // (01)09506000134352(10)NEW
 ```
