@@ -5,6 +5,21 @@ namespace QuietZone
     internal static class LinearHelpers
     {
         /// <summary>
+        /// Returns the enum value with the given name, in any case.
+        /// Not Enum.TryParse, which also accepts numbers and lists ("2", "Above,Below").
+        /// </summary>
+        /// <exception cref="ArgumentException">No value has this name.</exception>
+        internal static T ParseName<T>(string name) where T : struct
+        {
+            string[] names = Enum.GetNames(typeof(T));
+            foreach (string candidate in names)
+            {
+                if (string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase)) return (T)Enum.Parse(typeof(T), candidate);
+            }
+            throw new ArgumentException("\"" + name + "\" is not a " + typeof(T).Name + ". Use one of: " + string.Join(", ", names) + ".");
+        }
+
+        /// <summary>
         /// Returns a string containing only ASCII characters.
         /// Non ASCII are converted to space character
         /// </summary>
@@ -39,9 +54,8 @@ namespace QuietZone
         /// Non numeric characters are removed from the string
         /// </summary>
         /// <param name="text">Text to remove non numeric from.</param>
-        /// <param name="length">Required string length</param>
         /// <returns>Numeric only version of input text.</returns>
-        internal static string GetOnlyNumeric(string text, int length = 0)
+        internal static string GetOnlyNumeric(string text)
         {
             string returnString = "";
 
@@ -58,8 +72,6 @@ namespace QuietZone
                     returnString += text.Substring(position, 1);
                 }
             }
-
-            if (length > 0) returnString = returnString.Length > length? returnString.Substring(0, length) : returnString.PadLeft(length, '0');
 
             return returnString;
         }
@@ -96,7 +108,7 @@ namespace QuietZone
         {
             string returnString = GetOnlyNumeric(text);
 
-            if (returnString.Length % 2 != 1)
+            if (returnString.Length > 0 && returnString.Length % 2 != 1)
             {
                 returnString = "0" + returnString;
             }

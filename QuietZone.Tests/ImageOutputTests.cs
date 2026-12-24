@@ -101,9 +101,23 @@ public class ImageOutputTests : IDisposable
         Assert.Equal(1, jpeg[13]);                                    // unidade: pontos por polegada
         Assert.Equal(dpi, jpeg[14] << 8 | jpeg[15]);
         Assert.Equal(dpi, jpeg[16] << 8 | jpeg[17]);
+        // Only one JFIF block: with a second one, Windows uses the last, which has no resolution.
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(System.Text.Encoding.ASCII.GetString(jpeg), "JFIF\0").Cast<object>());
 
         using var decoded = SKBitmap.Decode(jpeg);
         Assert.NotNull(decoded);
+    }
+
+    [Fact]
+    public void Jpeg_without_jfif_block_gets_one_and_the_input_is_not_changed()
+    {
+        byte[] jpeg = Save(300, ImageFormat.Jpeg);
+        byte[] bare = jpeg.Take(2).Concat(jpeg.Skip(20)).ToArray(); // SOI (2 bytes), then APP0 (18 bytes)
+        byte[] copy = (byte[])jpeg.Clone();
+
+        Assert.Equal(jpeg, ImageDpiInjector.InjectDpi(bare, 300, ImageFormat.Jpeg));
+        Assert.NotEqual(jpeg, ImageDpiInjector.InjectDpi(jpeg, 200, ImageFormat.Jpeg));
+        Assert.Equal(copy, jpeg);
     }
 
     [Theory]

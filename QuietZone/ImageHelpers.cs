@@ -14,7 +14,7 @@ namespace QuietZone
         /// <param name="font">Font to be resized.</param>
         /// <param name="limitSizeToFont">Limit maximum font size to the original font provided.</param>
         /// <returns>Font, size adjusted to fir width.</returns>
-        internal static float GetSizedFontForWidth(int stringLength, int width, int dpi, SKTypeface font, float maxFontSize = 100)
+        internal static float GetSizedFontForWidth(int stringLength, int width, int dpi, SKTypeface font, float maxFontSize)
         {
             return GetSizedFontForWidth(new string('\u0057', stringLength), width, dpi, font, maxFontSize);
 
@@ -29,7 +29,7 @@ namespace QuietZone
         /// <param name="font">Font to be measured</param>
         /// <param name="maxFontSize">Limit maximum font size returned to the font size provided</param>
         /// <returns>Font set to the maximum size that will fit</returns>
-        internal static float GetSizedFontForWidth(string textToFit, int width, int dpi, SKTypeface typeface, float maxFontSize = 100)
+        internal static float GetSizedFontForWidth(string textToFit, int width, int dpi, SKTypeface typeface, float maxFontSize)
         {
             float fontSize = 1;
             float lastGoodSize = fontSize;
@@ -69,28 +69,18 @@ namespace QuietZone
         /// Returns the image codec for the given codec name.
         /// </summary>
         /// <param name="codecName">Codec name.</param>
-        /// <remarks>Will return PNG, if specified codec cannot be found.</remarks>
         /// <returns>Image codec.</returns>
+        /// <exception cref="ArgumentException">Unknown name.</exception>
         internal static ImageFormat FindCodecInfo(string codecName)
         {
-            ImageFormat imageFormat = ImageFormat.Png; // Default to PNG if codec not found
-            switch(codecName.ToUpper())
-            {
-                case "PNG":
-                    imageFormat = ImageFormat.Png;
-                    break;
-                case "JPG":
-                case "JPEG":
-                    imageFormat = ImageFormat.Jpeg;
-                    break;
-                case "BMP":
-                    imageFormat = ImageFormat.Bmp;
-                    break;
-                default:
-                    // Unsupported codec, default to PNG
-                    break;
-            }
-            return imageFormat;
+            return string.Equals(codecName, "JPG", StringComparison.OrdinalIgnoreCase) ? ImageFormat.Jpeg : LinearHelpers.ParseName<ImageFormat>(codecName);
+        }
+
+        /// <exception cref="InvalidOperationException">JPEG with a transparent colour, which would be saved as black.</exception>
+        internal static void CheckTransparency(ImageFormat format, SKColor barColor, SKColor backgroundColor)
+        {
+            if (format == ImageFormat.Jpeg && (barColor.Alpha < 255 || backgroundColor.Alpha < 255))
+                throw new InvalidOperationException("JPEG has no transparency. Use PNG, or a BarColor and a BackgroundColor without transparency.");
         }
 
         /// <summary>
@@ -104,9 +94,6 @@ namespace QuietZone
             SKEncodedImageFormat skFormat;
             switch (format)
             {
-                case ImageFormat.Bmp:
-                    skFormat = SKEncodedImageFormat.Bmp;
-                    break;
                 case ImageFormat.Jpeg:
                     skFormat = SKEncodedImageFormat.Jpeg;
                     break;

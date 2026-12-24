@@ -129,9 +129,10 @@ namespace QuietZone
         /// Creates a barcode image from the declared value and desired symbology.
         /// </summary>
         /// <param name="barcodeValue">Barcode value string.</param>
-        /// <param name="symbology">Barcode symbology string.</param>
+        /// <param name="symbology">Barcode symbology string, in any case: one of <see cref="GetSymbologies"/>.</param>
         /// <exception cref="ArgumentNullException"></exception>
-        public LinearBarcode(string barcodeValue, string symbology) : this(barcodeValue, GetSymbology(symbology))
+        /// <exception cref="ArgumentException">Unknown symbology name.</exception>
+        public LinearBarcode(string barcodeValue, string symbology) : this(barcodeValue, LinearHelpers.ParseName<Symbology>(symbology))
         {
         }
 
@@ -225,59 +226,19 @@ namespace QuietZone
         }
 
         /// <summary>
-        /// Returns the symbology from the given name.
-        /// </summary>
-        /// <param name="symbology">Symbology name.</param>
-        /// <returns>Symbology.</returns>
-        private static Symbology GetSymbology(string symbology)
-        {
-            symbology = symbology ?? "";
-
-            switch (symbology.ToUpper())
-            {
-                case "CODE128ABC":
-                    return Symbology.Code128ABC;
-                case "CODE128BAC":
-                    return Symbology.Code128BAC;
-                case "CODE128AB":
-                    return Symbology.Code128AB;
-                case "CODE128BA":
-                    return Symbology.Code128BA;
-                case "GS1128":
-                    return Symbology.GS1128;
-                case "CODE39":
-                    return Symbology.Code39;
-                case "CODE39C":
-                    return Symbology.Code39C;
-                case "CODE39FULL":
-                    return Symbology.Code39Full;
-                case "CODE39FULLC":
-                    return Symbology.Code39FullC;
-                case "I2OF5":
-                    return Symbology.I2of5;
-                case "I2OF5C":
-                    return Symbology.I2of5C;
-                case "EAN13":
-                    return Symbology.Ean13;
-                case "UPCA":
-                    return Symbology.UpcA;
-                case "EAN8":
-                    return Symbology.Ean8;
-                default:
-                    return Symbology.Code128BAC;
-            }
-        }
-
-        /// <summary>
         /// Provides a byte array version of the barcode image in the declared format for saving to file.
         /// </summary>
-        /// <param name="codec">Codec for the image format to be saved.</param>
+        /// <param name="codec">Codec for the image format to be saved: "PNG", "JPEG" or "JPG", in any case.</param>
         /// <returns>Byte array of the barcode image.</returns>
         /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentException">Unknown format, or a value that the symbology cannot encode.</exception>
         /// <exception cref="InvalidOperationException"></exception>
         public byte[] SaveImage(string codec)
         {
-            Encoder.CodecName = codec ?? throw new ArgumentNullException(nameof(codec));
+            if (codec == null) throw new ArgumentNullException(nameof(codec));
+            // Before the codec is stored, so that Image still works after the error.
+            ImageHelpers.CheckTransparency(ImageHelpers.FindCodecInfo(codec), Encoder.BarColor, Encoder.BackgroundColor);
+            Encoder.CodecName = codec;
 
             if (string.IsNullOrWhiteSpace(ValueToEncode))
             {

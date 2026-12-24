@@ -68,51 +68,11 @@ namespace QuietZone
                     LinearEncoding.Add("*", 1, _patternDictionary["STOP"]);
                 }
             }
-
-            SetMinXDimension();
-            SetMinBarcodeHeight();
-
-        }
-
-        /// <summary>
-        /// Increases the barcode Xdimension to minimum required by symbology, if currently set lower
-        /// </summary>
-        internal override void SetMinXDimension()
-        {
-            int xdimensionOriginal = XDimension;
-            int minXdimension = (int)Math.Ceiling(Dpi * 0.0075);
-            XDimension = Math.Max(XDimension, minXdimension);
-
-            // Set flag to show xdimension was adjusted
-            if (xdimensionOriginal != XDimension)
-            {
-                XDimensionChanged = true;
-            }
-        }
-
-        /// <summary>
-        /// Increases the barcode height to minimum required by symbology, if currently set lower
-        /// </summary>
-        internal override void SetMinBarcodeHeight()
-        {
-            int barcodeHeightOriginal = BarcodeHeight;
-            int minBarcodeHeight = (int)Math.Ceiling(Math.Max(LinearEncoding.MinimumWidth * XDimension * 0.15, Dpi * 0.25));
-            BarcodeHeight = Math.Max(BarcodeHeight, minBarcodeHeight);
-
-            // Set flag to show barcode height was adjusted
-            if (barcodeHeightOriginal != BarcodeHeight)
-            {
-                BarcodeHeightChanged = true;
-            }
         }
 
         private void LoadSymbologyPattern()
         {
-            if (_patternDictionary != null)
-            {
-                return;
-            }
-
+            // Built every time, because WideBarRatio can change.
             _patternDictionary = new Dictionary<string, LinearPattern>
             {
                 {"00", new LinearPattern("NNNNWWWWNN", ModuleType.Bar, WideBarRatio)},

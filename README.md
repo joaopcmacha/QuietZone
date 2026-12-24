@@ -93,12 +93,50 @@ Set the scanner to send the AIM identifier (`]C1`), or give the `BarcodeType`. W
 ```C#
 barcode.Encoder.HumanReadableValue = "S O M E V A L U E";      // text to show, when it is not the value
 barcode.Encoder.SetHumanReadablePosition("Above");             // Above, Below, Embedded or Hidden
-barcode.Encoder.SetHumanReadableFont("Arial", 8);
+barcode.Encoder.SetHumanReadableFont("Arial", 8);              // points; smaller when it does not fit
 barcode.Encoder.Quietzone = true;                              // blank margin that scanners need
 barcode.Encoder.Rotation = Rotation.Rotate90;                  // clockwise
 barcode.Encoder.ShowEncoding = true;                           // shows the encoded characters
 barcode.Encoder.TargetWidth = 400;                             // fits the bar width to this image width
 ```
+
+### Colours
+
+`BarColor` is the colour of the bars and the text, and `BackgroundColor` the colour of the rest, blank margin included. The defaults are black and white.
+
+```C#
+using SkiaSharp;
+
+// Linear barcode: dark blue on light yellow
+var blue = new LinearBarcode("5901234123457", Symbology.Ean13);
+blue.Encoder.BarColor = SKColors.DarkBlue;
+blue.Encoder.BackgroundColor = SKColors.LightYellow;
+blue.SaveImageToFile("blue.png", ImageFormat.Png);
+
+// Transparent background, to put over a label or a web page (PNG only: JPEG is an error)
+var overlay = new LinearBarcode("SomeValue", Symbology.Code128BAC);
+overlay.Encoder.BackgroundColor = SKColors.Transparent;
+overlay.SaveImageToFile("overlay.png", ImageFormat.Png);
+
+// QR Code, with colours from RGB values or from text
+var green = new QrCodeBarcode("https://example.com")
+{
+    BarColor = new SKColor(0, 100, 0),
+    BackgroundColor = SKColor.Parse("#FFFACD")
+};
+green.SaveImageToFile("green.png", ImageFormat.Png);
+```
+
+The same in VB.NET:
+
+```VB
+Dim blue As New LinearBarcode("5901234123457", Symbology.Ean13)
+blue.Encoder.BarColor = SKColors.DarkBlue
+blue.Encoder.BackgroundColor = SKColors.Transparent
+blue.SaveImageToFile("blue.png", ImageFormat.Png)
+```
+
+Use dark bars on a light background. Many scanners use red light and see red, orange and yellow as white. With a transparent background, what is behind the barcode counts, also in the blank margin. The library does not check the colours, so test them with your scanner.
 
 ### Images
 
@@ -118,7 +156,7 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 - GS1-128: at most 48 characters. The standard also limits the printed length to 165.10 mm, which the library does not check.
 - Compressed GS1 Digital Link URIs are not supported.
 - GS1 DataMatrix and GS1 DataBar are not supported.
-- BMP is in the list of image formats, but saving to it fails. Use PNG or JPEG.
+- Images are saved as PNG or JPEG only.
 
 ## Repository
 

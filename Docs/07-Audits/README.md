@@ -2,7 +2,7 @@
 title: Audits and findings
 type: index
 status: current
-updated: 2026-11-16
+updated: 2026-12-24
 tags:
   - audit
 ---
@@ -13,7 +13,7 @@ Audit records are history and are never overwritten; findings are tracked one pe
 
 ## Audit records
 
-- [[07-Audits/Audit-Records/AUD-2026-001]]: whole-repository quality audit, imported verbatim (report dated 2026-11-05). FIND-001 to FIND-008, FIND-010 and FIND-011 are "Confirmed (reproduced on a copy; not fixed)" since 2026-11-16; FIND-009 and FIND-013 to FIND-019 are "Open (per report, not reassessed)". Nothing is fixed or approved for fixing.
+- [[07-Audits/Audit-Records/AUD-2026-001]]: whole-repository quality audit, imported verbatim (report dated 2026-11-05). FIND-001 to FIND-011 and FIND-015 were fixed on 2026-12-24, approved by the user, and are "Verified" by tests; FIND-016 was fixed with them. FIND-013, FIND-014 and FIND-017 to FIND-019 are "Open (per report, not reassessed)".
 
 ## Findings, by the report's groups
 

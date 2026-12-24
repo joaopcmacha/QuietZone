@@ -43,6 +43,16 @@ namespace QuietZone
 
         private static byte[] InjectJpegDpi(byte[] jpegBytes, int dpi)
         {
+            // Skia writes its own JFIF block, without a resolution. With a second block, Windows would use the one from Skia.
+            if (jpegBytes.Length > 17 && System.Text.Encoding.ASCII.GetString(jpegBytes, 6, 5) == "JFIF\0")
+            {
+                byte[] result = (byte[])jpegBytes.Clone();
+                result[13] = 1; // units: 1 = DPI
+                ToBigEndian((short)dpi).CopyTo(result, 14); // X density
+                ToBigEndian((short)dpi).CopyTo(result, 16); // Y density
+                return result;
+            }
+
             using (MemoryStream input = new MemoryStream(jpegBytes))
             {
                 using (MemoryStream output = new MemoryStream())

@@ -54,6 +54,8 @@ namespace QuietZone
         /// <param name="format">The QuietZone.ImageFormat to use for saving.</param>
         public void SaveImageToFile(string destinationPath, ImageFormat format) // Changed parameter type
         {
+            ImageHelpers.CheckTransparency(format, EncoderInstance.BarColor, EncoderInstance.BackgroundColor);
+
             if (string.IsNullOrWhiteSpace(this.BarcodeValue))
             {
                 throw new InvalidOperationException("No BarcodeValue set");

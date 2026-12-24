@@ -57,8 +57,7 @@ public class ValidationTests
     [InlineData("ean13", Symbology.Ean13)]
     [InlineData("GS1128", Symbology.GS1128)]
     [InlineData("Code39C", Symbology.Code39C)]
-    [InlineData("nao-existe", Symbology.Code128BAC)] // desconhecido cai no Code 128 por omissao
-    public void Symbology_name_is_case_insensitive_with_code128_default(string name, Symbology expected)
+    public void Symbology_name_is_case_insensitive(string name, Symbology expected)
     {
         Assert.Equal(expected, new LinearBarcode("123456789012", name).Symbology);
     }

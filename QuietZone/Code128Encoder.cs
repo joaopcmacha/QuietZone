@@ -175,8 +175,6 @@ namespace QuietZone
 
             AddCheckDigit();
             AddStopSymbol();
-            SetMinXDimension();
-            SetMinBarcodeHeight();
         }
 
         /// <summary>
@@ -373,38 +371,6 @@ namespace QuietZone
             else
             {
                 _checkDigit += (barcodePosition * symbol);
-            }
-        }
-
-        /// <summary>
-        /// Increases the barcode Xdimension to minimum required by symbology, if currently set lower
-        /// </summary>
-        internal override void SetMinXDimension()
-        {
-            int xDimensionOriginal = XDimension;
-            int minXDimension = (int)Math.Ceiling(Dpi * 0.0075);
-            XDimension = Math.Max(XDimension, minXDimension);
-
-            // Set flag to show xdimension was adjusted
-            if(xDimensionOriginal != XDimension)
-            {
-                XDimensionChanged = true;
-            }
-        }
-
-        /// <summary>
-        /// Increases the barcode height to minimum required by symbology, if currently set lower
-        /// </summary>
-        internal override void SetMinBarcodeHeight()
-        {
-            int barcodeHeightOriginal = BarcodeHeight;
-            int minBarcodeHeight = (int)Math.Ceiling(Math.Max(LinearEncoding.MinimumWidth * XDimension * 0.15, Dpi * 0.25));
-            BarcodeHeight = Math.Max(BarcodeHeight, minBarcodeHeight);
-
-            // Set flag to show barcode height was adjusted
-            if (barcodeHeightOriginal != BarcodeHeight)
-            {
-                BarcodeHeightChanged = true;
             }
         }
 
