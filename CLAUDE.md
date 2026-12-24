@@ -1,4 +1,4 @@
-# Barcoded
+# QuietZone
 
 ## Line endings
 - Every text file in this repo uses **CRLF**. Never leave LF-only or mixed line endings. The Write/Edit tools can produce LF, so normalize every file you create or edit.

@@ -1,6 +1,6 @@
 THIRD-PARTY NOTICES
 
-This file goes in the packages Barcoded and Barcoded.Gs1, both distributed under the GNU General Public License,
+This file goes in the packages QuietZone and QuietZone.Gs1, both distributed under the GNU General Public License,
 version 3 (see LICENSE). The material below keeps its own licence, and each entry names its package.
 
 
@@ -9,11 +9,11 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
    https://github.com/gs1/gs1-syntax-dictionary, commit d8d212a56f1c11d50fdd1a43ed6bb5176f64554e
    Apache License, Version 2.0 (full text below)
 
-   Package: Barcoded.Gs1.
+   Package: QuietZone.Gs1.
 
-   - Barcoded.Gs1/gs1-syntax-dictionary.txt: unchanged; embedded in Barcoded.Gs1.dll.
-   - Barcoded.Gs1/Gs1Linters.cs: MODIFIED. The linters of src/lint_*.c rewritten in C#.
-   - Barcoded.Tests/Resources/gs1-linter-vectors.tsv: MODIFIED. Unit tests of the linters, converted to data.
+   - QuietZone.Gs1/gs1-syntax-dictionary.txt: unchanged; embedded in QuietZone.Gs1.dll.
+   - QuietZone.Gs1/Gs1Linters.cs: MODIFIED. The linters of src/lint_*.c rewritten in C#.
+   - QuietZone.Tests/Resources/gs1-linter-vectors.tsv: MODIFIED. Unit tests of the linters, converted to data.
      Used only by the tests, in no package.
 
 2. GS1 Barcode Syntax Engine
@@ -21,7 +21,7 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
    https://github.com/gs1/gs1-syntax-engine, retrieved on 2026-12-22
    Apache License, Version 2.0 (full text below)
 
-   - Barcoded.Tests/Resources/gs1-engine-vectors.tsv: MODIFIED. Unit tests of src/c-lib, converted to data.
+   - QuietZone.Tests/Resources/gs1-engine-vectors.tsv: MODIFIED. Unit tests of src/c-lib, converted to data.
      Used only by the tests, in no package.
 
 3. GS1 Application Identifiers vocabulary, version 1.2
@@ -29,13 +29,13 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
    https://ref.gs1.org/ai/, retrieved on 2026-12-22
    Apache License, Version 2.0 (full text below)
 
-   - Barcoded.Tests/Resources/gs1-ai-turtle.tsv: MODIFIED. Some fields of each AI, converted to a table.
+   - QuietZone.Tests/Resources/gs1-ai-turtle.tsv: MODIFIED. Some fields of each AI, converted to a table.
      Used only by the tests, in no package.
 
 4. QR Code generator library
    Copyright (c) Project Nayuki
    https://www.nayuki.io/page/qr-code-generator-library
-   Package: Barcoded.
+   Package: QuietZone.
    MIT License:
 
    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
@@ -51,9 +51,9 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
    or copyright holders be liable for any claim, damages or other liability, whether in an action of contract, tort or
    otherwise, arising from, out of or in connection with the Software or the use or other dealings in the Software.
 
-   - Barcoded/QrEncoder.cs: follows the structure of this library.
+   - QuietZone/QrEncoder.cs: follows the structure of this library.
 
-SkiaSharp (MIT licence) is a NuGet dependency of the package Barcoded. It is not included here and comes with its own licence.
+SkiaSharp (MIT licence) is a NuGet dependency of the package QuietZone. It is not included here and comes with its own licence.
 GS1 is a trademark of GS1 AISBL. This library is not made or endorsed by GS1.
 
 

@@ -67,7 +67,7 @@ This change only moves code. The same input gives the same output, errors includ
 | Versions | Both packages always have the same version number |
 | Targets | The same three in both: .NET Framework 4.6.2, .NET Standard 2.0 and .NET 8 |
 | Tests | One test project. The build of `Barcoded.Gs1` stops with an error if the project gets a dependency, and a test checks the same |
-| Check digit of EAN and UPC | Stays in `Barcoded`; reviewed in CR-004 |
+| Check digit of EAN and UPC | Stays in `Barcoded`; reviewed in CR-005 |
 | Licence | GPL-3.0 for both. A different licence for `Barcoded.Gs1` would be a separate decision |
 | Publishing | No package is published in this change. The names on nuget.org were not checked |
 
@@ -80,7 +80,7 @@ This change only moves code. The same input gives the same output, errors includ
 5. `Gs` and `ToValidData` become public, with documentation for users.
 6. The comments of `Gs1DigitalLink` and `Gs1ElementString` that link to `QrCodeBarcode` (`<see cref>`) become plain text, because that type is no longer visible from there.
 7. `THIRD-PARTY-NOTICES.txt`: new paths, and the DLL that has the dictionary. The same file goes in both packages; it says which material belongs to each one.
-8. Documentation: links and paths to the moved files, [[02-Architecture/System-Overview]], [[02-Architecture/GS1-Engine]], [[04-Applications/Barcoded]], [[04-Applications/GS1-Guide]], [[10-Development/Dependencies]] and the root `README.md`, with which package to choose.
+8. Documentation: links and paths to the moved files, [[02-Architecture/System-Overview]], [[02-Architecture/GS1-Engine]], [[04-Applications/QuietZone]], [[04-Applications/GS1-Guide]], [[10-Development/Dependencies]] and the root `README.md`, with which package to choose.
 
 The CI needs no change: it builds the solution and runs the test project.
 
@@ -124,7 +124,7 @@ Not run:
 
 Before a package is published: description, author, licence (GPL-3.0) and one shared version number in both project files.
 
-## Not in this change: input for CR-004
+## Not in this change: input for CR-005
 
 The points below were requested or discussed on 2026-12-24. They add behaviour, so they go to their own change request, after this one. They are recorded here so that they are not lost; the design is still open.
 

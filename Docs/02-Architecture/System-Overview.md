@@ -13,11 +13,11 @@ Two library projects:
 
 ```mermaid
 flowchart BT
-    B["Barcoded: images, vectors, ZPL"] -->|references| G["Barcoded.Gs1: read, check and write GS1 data"]
+    B["QuietZone: images, vectors, ZPL"] -->|references| G["QuietZone.Gs1: read, check and write GS1 data"]
     B --> S[SkiaSharp]
 ```
 
-`Barcoded` references `Barcoded.Gs1`, never the opposite. Both use the namespace `Barcoded`. No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
+`QuietZone` references `QuietZone.Gs1`, never the opposite. Both use the namespace `QuietZone`. No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
 
 ## Generation flow (read in the source)
 
@@ -31,12 +31,12 @@ flowchart LR
     B --> G[ZplEncode string]
 ```
 
-1. The caller creates a `LinearBarcode` with a value and a symbology (`Symbology` enum, or a string name). The constructor picks the encoder: `Code128Encoder` for `Code128ABC`, `Code128BAC`, `Code128AB`, `Code128BA` and `GS1128`; `Code39Encoder` for the four Code 39 symbologies; `Interleaved2Of5Encoder` for `I2of5` and `I2of5C`; `Ean138Encoder` for `Ean13`, `UpcA` and `Ean8`. An unknown enum value or an unknown string name gives a `Code128BAC` encoder ([LinearBarcode.cs](../../Barcoded/LinearBarcode.cs)); [[07-Audits/Findings/FIND-006]] reports this as a problem.
-2. `LinearEncoder.GetImage` clears the previous `LinearEncoding`, calls `Generate` (the symbology validator's `Parse` produces `EncodedValue`, then `Encode` fills `LinearEncoding` and `ZplEncode`) and passes the encoder to `LinearRenderer.DrawImageMemoryStream` ([LinearEncoder.cs](../../Barcoded/LinearEncoder.cs)).
+1. The caller creates a `LinearBarcode` with a value and a symbology (`Symbology` enum, or a string name). The constructor picks the encoder: `Code128Encoder` for `Code128ABC`, `Code128BAC`, `Code128AB`, `Code128BA` and `GS1128`; `Code39Encoder` for the four Code 39 symbologies; `Interleaved2Of5Encoder` for `I2of5` and `I2of5C`; `Ean138Encoder` for `Ean13`, `UpcA` and `Ean8`. An unknown enum value or an unknown string name gives a `Code128BAC` encoder ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs)); [[07-Audits/Findings/FIND-006]] reports this as a problem.
+2. `LinearEncoder.GetImage` clears the previous `LinearEncoding`, calls `Generate` (the symbology validator's `Parse` produces `EncodedValue`, then `Encode` fills `LinearEncoding` and `ZplEncode`) and passes the encoder to `LinearRenderer.DrawImageMemoryStream` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)).
 3. `LinearBarcode` decodes the produced bytes into an `SKBitmap` (`Image`) and builds `LinearVectors` from the encoder.
 4. `ImageWriter` (base class of `LinearBarcode`) provides `SaveToFile` and `SaveImageToFile`; `ImageDpiInjector` writes the DPI into the image bytes.
 
-How these classes are used in detail is in [[04-Applications/Barcoded]]. Internal behaviour of the renderer and of the encoding algorithms was not read in full ([[00-Project/Scope]]).
+How these classes are used in detail is in [[04-Applications/QuietZone]]. Internal behaviour of the renderer and of the encoding algorithms was not read in full ([[00-Project/Scope]]).
 
 GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/GS1-Engine]]. `QrCodeBarcode` does not use this flow: it encodes with `QrEncoder` and draws its own image.
 
@@ -47,4 +47,4 @@ GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/G
 
 ## Constraints visible in the project files
 
-Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `Barcoded` depends on `Barcoded.Gs1` and `SkiaSharp` 3.119.0; `Barcoded.Gs1` has no dependencies ([[10-Development/Dependencies]]).
+Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `QuietZone` depends on `QuietZone.Gs1` and `SkiaSharp` 3.119.0; `QuietZone.Gs1` has no dependencies ([[10-Development/Dependencies]]).

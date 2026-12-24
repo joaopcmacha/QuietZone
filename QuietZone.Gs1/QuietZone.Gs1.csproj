@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netframework4.6.2;netstandard2.0;net8.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <RootNamespace>QuietZone</RootNamespace>
+    <Description>Reads, checks and writes GS1 data: Application Identifiers, element strings and GS1 Digital Link. No dependencies.</Description>
+    <PackageTags>gs1 application-identifier element-string digital-link gtin sscc barcode</PackageTags>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IncludeSymbols>false</IncludeSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\Icons\package-icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="gs1-syntax-dictionary.txt" LogicalName="QuietZone.gs1-syntax-dictionary.txt" />
+    <InternalsVisibleTo Include="QuietZone.Tests" />
+  </ItemGroup>
+  <!-- NuGet passes every reference on to the users of the package, even one that the code does not use.
+       PrivateAssets="all" (analyzers, build tools) is not passed on, so it is allowed. -->
+  <Target Name="CheckNoDependencies" BeforeTargets="PrepareForBuild">
+    <ItemGroup>
+      <_Gs1Dependency Include="@(PackageReference);@(ProjectReference)" />
+      <_Gs1Dependency Remove="@(_Gs1Dependency)" Condition=" '%(_Gs1Dependency.IsImplicitlyDefined)' == 'true' or '%(_Gs1Dependency.PrivateAssets)' == 'all' " />
+    </ItemGroup>
+    <Error Condition=" '@(_Gs1Dependency)' != '' " Text="QuietZone.Gs1 must have no dependencies, but it references: @(_Gs1Dependency, ', '). Put code that needs them in QuietZone." />
+  </Target>
+</Project>

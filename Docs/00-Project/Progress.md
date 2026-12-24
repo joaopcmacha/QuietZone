@@ -35,7 +35,8 @@ tags:
 
 - CR-002 is implemented and merged into `master` (2026-12-24). Compressed Digital Link (phase 9) was rejected by the user.
 - [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split|CR-003]] (GS1 engine in its own package): approved by the user and implemented on 2026-12-24.
-- Next is CR-004 (reading barcodes and typed values), not written yet.
+- [[05-Requirements/Change-Requests/CR-004-Rename-To-QuietZone|CR-004]] (rename to QuietZone and package data): approved by the user and implemented on 2026-12-24.
+- After it, CR-005 (reading barcodes, typed values and changing values), not written yet.
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

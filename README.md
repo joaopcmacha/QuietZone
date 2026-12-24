@@ -1,11 +1,11 @@
-![Barcoded Icon](SVGs/Barcode_Style1.svg)
-# Barcoded
+![QuietZone icon](https://raw.githubusercontent.com/joaopcmacha/QuietZone/master/Icons/quietzone-color-dark.png)
+# QuietZone
 
 A C#/.NET library that generates barcodes: linear barcodes, QR Codes and the GS1 barcodes used on products and logistics labels. It gives you an image (PNG or JPEG), the bars as vectors, or the data for a Zebra printer (ZPL).
 
 GS1 data is checked with the official GS1 dictionary of Application Identifiers (AIs) before it is encoded, so a wrong check digit, date or combination of AIs gives an error instead of a bad label.
 
-Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Framework) by Brett Reynolds, moved to .NET 8 and SkiaSharp.
+Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Framework) (Barcoded) by Brett Reynolds. Modified since June 2025 by Joao Machaqueiro: moved to .NET 8 and SkiaSharp, with QR Codes and GS1 validation added. Until December 2026 this version was also called Barcoded.
 
 ## Barcodes
 
@@ -26,16 +26,16 @@ The library has two projects. Add a reference to the one you need:
 
 | A program that needs to | References | Receives |
 |---|---|---|
-| Read, check or write GS1 data | `Barcoded.Gs1/Barcoded.Gs1.csproj` | `Barcoded.Gs1.dll` |
-| Generate images or ZPL | `Barcoded/Barcoded.csproj` | `Barcoded.dll`, `Barcoded.Gs1.dll`, SkiaSharp |
-| Do both | `Barcoded/Barcoded.csproj` | The same as the row above |
+| Read, check or write GS1 data | `QuietZone.Gs1/QuietZone.Gs1.csproj` | `QuietZone.Gs1.dll` |
+| Generate images or ZPL | `QuietZone/QuietZone.csproj` | `QuietZone.dll`, `QuietZone.Gs1.dll`, SkiaSharp |
+| Do both | `QuietZone/QuietZone.csproj` | The same as the row above |
 
-Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `Barcoded`. SkiaSharp is a package of `Barcoded` only; `Barcoded.Gs1` has no dependencies. If you reference the DLL files directly, `Barcoded.dll` also needs `Barcoded.Gs1.dll`.
+Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.Gs1` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.Gs1.dll`.
 
 ## Usage
 
 ```C#
-using Barcoded;
+using QuietZone;
 
 var barcode = new LinearBarcode("SomeValue", Symbology.Code128BAC);
 barcode.Encoder.Dpi = 300;
@@ -62,7 +62,7 @@ Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://examp
 
 > **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
-Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](Docs/04-Applications/GS1-Guide.md).
+Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
 
 ### Options of linear barcodes
 
@@ -87,7 +87,7 @@ string fieldData = gs1.ZplEncode;
 Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 ```
 
-`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). It has not been tested on a printer yet; the [tests to do](Docs/10-Development/Physical-Tests.md) are listed.
+`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). It has not been tested on a printer yet; the [tests to do](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/10-Development/Physical-Tests.md) are listed.
 
 ## Known limits
 
@@ -98,12 +98,13 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 
 ## Repository
 
-- `Barcoded`: barcode images, vectors and ZPL.
-- `Barcoded.Gs1`: reading, checking and writing GS1 data.
-- `Barcoded.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
-- `Barcoded.Tests`: the tests. Run them with `dotnet test Barcoded.Tests`.
-- [`Docs`](Docs/README.md): documentation of the project.
+- `QuietZone`: barcode images, vectors and ZPL.
+- `QuietZone.Gs1`: reading, checking and writing GS1 data.
+- `QuietZone.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
+- `QuietZone.Tests`: the tests. Run them with `dotnet test QuietZone.Tests`.
+- `Icons`: the icon, in one colour (black or white) and in two colour versions. The `small` files are for 64 pixels or less. Edit the SVG files; each PNG is exported from the SVG with the same name.
+- [`Docs`](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/README.md): documentation of the project.
 
 ## Licence
 
-[GPL-3.0](LICENSE). It includes the GS1 Barcode Syntax Dictionary and code based on it, under the Apache License 2.0, and a QR encoder that follows the MIT-licensed one by Project Nayuki: see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). This library is not made or endorsed by GS1.
+[GPL-3.0](https://github.com/joaopcmacha/QuietZone/blob/master/LICENSE). It includes the GS1 Barcode Syntax Dictionary and code based on it, under the Apache License 2.0, and a QR encoder that follows the MIT-licensed one by Project Nayuki: see [THIRD-PARTY-NOTICES.txt](https://github.com/joaopcmacha/QuietZone/blob/master/THIRD-PARTY-NOTICES.txt). This library is not made or endorsed by GS1.

@@ -11,9 +11,9 @@ tags:
 
 ## What it is
 
-Barcoded is a C#/.NET library that draws one-dimensional (linear) barcodes as images. Besides the image it can return the bar and space widths ([[04-Applications/Barcoded|vectors]]) and a string with the encoded data for Zebra ZPL label printers ([[02-Architecture/ZPL-Output]]). Details of the code are in [[04-Applications/Barcoded]] and [[02-Architecture/System-Overview]].
+QuietZone is a C#/.NET library that draws one-dimensional (linear) barcodes as images. Besides the image it can return the bar and space widths ([[04-Applications/QuietZone|vectors]]) and a string with the encoded data for Zebra ZPL label printers ([[02-Architecture/ZPL-Output]]). Details of the code are in [[04-Applications/QuietZone]] and [[02-Architecture/System-Overview]].
 
-Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](../../Barcoded/Enums.cs) (the enum member name, then the `Description` attribute text exactly as written in the source):
+Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](../../QuietZone/Enums.cs) (the enum member name, then the `Description` attribute text exactly as written in the source):
 
 - `Code128ABC`: "Code 128 Start A"
 - `Code128BAC`: "Code 128 Start B"
@@ -38,13 +38,13 @@ Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](
 
 ## Licence
 
-GPL-3.0: the licence text is in [LICENSE](../../LICENSE) and `Barcoded/Barcoded.nuspec` declares `GPL-3.0-only`. `AUD-2026-001` ([[07-Audits/Audit-Records/AUD-2026-001]]) adds a remark that closed-source software that distributes the library has GPL obligations; that remark is the report's, not a legal opinion confirmed by the project.
+GPL-3.0: the licence text is in [LICENSE](../../LICENSE) and `Directory.Build.props` declares `GPL-3.0-only`. `AUD-2026-001` ([[07-Audits/Audit-Records/AUD-2026-001]]) adds a remark that closed-source software that distributes the library has GPL obligations; that remark is the report's, not a legal opinion confirmed by the project.
 
 ## Technology (from the project files)
 
-- `Barcoded/Barcoded.csproj`: SDK-style class library, C#; `TargetFrameworks` = `netframework4.6.2;netstandard2.0;net8.0`; a project reference to `Barcoded.Gs1` and one package reference, `SkiaSharp` 3.119.0. See [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]] for the first target.
-- `Barcoded.Gs1/Barcoded.Gs1.csproj`: class library with the GS1 engine ([[02-Architecture/GS1-Engine]]); same targets, no package or project references.
-- `Barcoded.sln` (root) lists `Barcoded`, `Barcoded.Gs1`, `Barcoded.Tests` and `Barcoded.TestApp`.
+- `QuietZone/QuietZone.csproj`: SDK-style class library, C#; `TargetFrameworks` = `netframework4.6.2;netstandard2.0;net8.0`; a project reference to `QuietZone.Gs1` and one package reference, `SkiaSharp` 3.119.0. See [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]] for the first target.
+- `QuietZone.Gs1/QuietZone.Gs1.csproj`: class library with the GS1 engine ([[02-Architecture/GS1-Engine]]); same targets, no package or project references.
+- `QuietZone.sln` (root) lists `QuietZone`, `QuietZone.Gs1`, `QuietZone.Tests` and `QuietZone.TestApp`.
 - Details and dependencies: [[10-Development/Dependencies]].
 
 ## Stated purpose of the ZPL output (user, 2026-11-16)
@@ -54,4 +54,4 @@ The user stated that the ZPL output is meant to make it possible to generate the
 ## Not known
 
 - Which printer models and firmware will receive the ZPL; the manufacturer manual that is stored in the project covers the language, not a specific model ([[12-References/External-Documentation]]).
-- Whether the library is published as a package: `Barcoded.nuspec` still contains the original author's data (owner, URLs, 2019 copyright); the audit reports that the SDK project does not read it ([[07-Audits/Findings/FIND-017]]), which was not rechecked.
+- When the packages are published: the user decided (2026-12-24) to do it only after the tests with a physical printer ([[10-Development/Physical-Tests]]).
