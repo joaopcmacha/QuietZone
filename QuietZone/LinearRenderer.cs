@@ -8,7 +8,7 @@ namespace QuietZone
 {
     internal static class LinearRenderer
     {
-        private const int MaximumPixelWidth = 12000; // 20" at maximum DPI of 600
+        internal const int MaximumPixelWidth = 12000; // 20" at maximum DPI of 600
 
         /// <summary>
         /// Holds the x & y position of the ImageElement.
@@ -73,13 +73,7 @@ namespace QuietZone
 
         private static void Draw(ref MemoryStream memoryStream, LinearEncoder linearEncoder)
         {
-            int xDimensionOriginal = linearEncoder.XDimension;
-
-            // Adjust x-dimension to match target width (if set)
-            linearEncoder.XDimension = Math.Max(linearEncoder.XDimension, GetXDimensionForTargetWidth(linearEncoder.TargetWidth, linearEncoder.LinearEncoding.MinimumWidth));
-
-            // Ensure the x-dimension selected doesn't result in a width that exceeds maximum allowable.
-            linearEncoder.XDimension = Math.Min(linearEncoder.XDimension, GetXDimensionForTargetWidth(MaximumPixelWidth, linearEncoder.LinearEncoding.MinimumWidth));
+            linearEncoder.HumanReadableFontSizeChanged = false;
 
             // Set any necessary behavior dependent on symbology.
             switch (linearEncoder.Symbology)
@@ -163,12 +157,6 @@ namespace QuietZone
                     memoryStream.Position = 0;
                 }
 
-                // Set flag if xdimension was changed.
-                if (linearEncoder.XDimension != xDimensionOriginal)
-                {
-                    linearEncoder.XDimensionChanged = true;
-                }
-
                 // Dispose of the objects we won't need any more.
                 barcodeImage.Image.Dispose();
                 humanReadableImage.Image.Dispose();
@@ -211,6 +199,19 @@ namespace QuietZone
             return rotated;
         }
 
+        private static float ToPixels(float points, int dpi) => points * dpi / 72f;
+
+        /// <summary>
+        /// Font size in pixels for the label: the size that the caller set, or the largest one that fits the width.
+        /// </summary>
+        private static float GetHumanReadableFontSize(LinearEncoder linearEncoder, string text, int width)
+        {
+            float requested = ToPixels(linearEncoder.HumanReadableFontSize, linearEncoder.Dpi);
+            float fitted = ImageHelpers.GetSizedFontForWidth(text, width, linearEncoder.Dpi, linearEncoder.HumanReadableFont, requested);
+            linearEncoder.HumanReadableFontSizeChanged = fitted < (int)requested; // fitted sizes are whole pixels
+            return fitted;
+        }
+
         /// <summary>
         /// Creates the label value image element.
         /// </summary>
@@ -232,26 +233,17 @@ namespace QuietZone
             string text = linearEncoder.HumanReadableValue;
             if (string.IsNullOrWhiteSpace(text))
             {
-                text = linearEncoder.Gs1HumanReadable ?? (linearEncoder.HumanReadableValue = linearEncoder.EncodedValue);
+                text = linearEncoder.Gs1HumanReadable ?? linearEncoder.EncodedValue;
             }
 
             // Calculate the barcode image width from the minimum width multiplied by the x-dimension
             int barcodeWidth = linearEncoder.LinearEncoding.MinimumWidth * linearEncoder.XDimension;
 
-            // Get the original human readable font size, so we can compare with the size after adjusting to fir barcode width
-            int humanReadableFontSizeOriginal = (int)linearEncoder.HumanReadableFontSize;
-
             // Adjust the human readable font size so that the value does not exceed the width of the barcode image
-            linearEncoder.HumanReadableFontSize = ImageHelpers.GetSizedFontForWidth(text, barcodeWidth, linearEncoder.Dpi, linearEncoder.HumanReadableFont);
-
-            // Set the human readable font size changed flag, if size different from original
-            if (humanReadableFontSizeOriginal != (int)linearEncoder.HumanReadableFontSize)
-            {
-                linearEncoder.HumanReadableFontSizeChanged = true;
-            }
+            float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, text, barcodeWidth);
 
             // Measure the value label text size, based on the font provided
-            SKSize labelTextSize = ImageHelpers.GetStringElementSize(text, linearEncoder.HumanReadableFont, linearEncoder.HumanReadableFontSize, linearEncoder.Dpi);
+            SKSize labelTextSize = ImageHelpers.GetStringElementSize(text, linearEncoder.HumanReadableFont, humanReadableFontSize, linearEncoder.Dpi);
 
             // Create a new bitmap image for the label value text based on the calculated dimensions
             humanReadableElement.UpdateImage(
@@ -267,7 +259,7 @@ namespace QuietZone
                     labelValueGraphics.DrawRect(1, 1, humanReadableElement.Image.Width, humanReadableElement.Image.Height, paint);
                 }
 
-                using (SKFont font = new SKFont(linearEncoder.HumanReadableFont, linearEncoder.HumanReadableFontSize))
+                using (SKFont font = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize))
                 {
                     using (SKPaint paint = new SKPaint { Color = SKColors.Black, IsAntialias = true })
                     {
@@ -299,13 +291,8 @@ namespace QuietZone
                 return humanReadableElement;
             }
 
-            // Setup the label font with initial value "A" to assist calculating label element height later
-            float humanReadableFontSize = ImageHelpers.GetSizedFontForWidth(
-                1,
-                linearEncoder.LinearEncoding.GetWidestSymbol() * linearEncoder.XDimension,
-                linearEncoder.Dpi,
-                linearEncoder.HumanReadableFont
-            );
+            // The label font must fit the widest symbol
+            float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, "W", linearEncoder.LinearEncoding.GetWidestSymbol() * linearEncoder.XDimension);
 
             // Set the text size so that we can get the encoding element height later
             SKSize humanReadableSize = ImageHelpers.GetStringElementSize(
@@ -469,7 +456,8 @@ namespace QuietZone
                 1,
                 linearEncoder.LinearEncoding.GetWidestSymbol() * linearEncoder.XDimension,
                 linearEncoder.Dpi,
-                linearEncoder.EncodingFontFamily
+                linearEncoder.EncodingFontFamily,
+                ToPixels(linearEncoder.EncodingFontSize, linearEncoder.Dpi)
             );
 
             // Medir altura do texto
@@ -515,7 +503,8 @@ namespace QuietZone
                                 encodeCharacter.Length,
                                 symbolWidth * linearEncoder.XDimension,
                                 linearEncoder.Dpi,
-                                linearEncoder.EncodingFontFamily
+                                linearEncoder.EncodingFontFamily,
+                                ToPixels(linearEncoder.EncodingFontSize, linearEncoder.Dpi)
                             );
                             font.Size = symbolFontSize;
 
@@ -571,15 +560,7 @@ namespace QuietZone
         /// <returns>Maximum achievable x-dimension.</returns>
         internal static int GetXDimensionForTargetWidth(int targetWidth, int minimumWidth)
         {
-            int xDimension = 1;
-            if (targetWidth > 0)
-            {
-                while (!(minimumWidth * (xDimension + 1) > targetWidth))
-                {
-                    xDimension += 1;
-                }
-            }
-            return xDimension;
+            return Math.Max(1, targetWidth / minimumWidth);
         }
 
         /// <summary>

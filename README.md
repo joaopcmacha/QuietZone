@@ -93,7 +93,7 @@ Set the scanner to send the AIM identifier (`]C1`), or give the `BarcodeType`. W
 ```C#
 barcode.Encoder.HumanReadableValue = "S O M E V A L U E";      // text to show, when it is not the value
 barcode.Encoder.SetHumanReadablePosition("Above");             // Above, Below, Embedded or Hidden
-barcode.Encoder.SetHumanReadableFont("Arial", 8);
+barcode.Encoder.SetHumanReadableFont("Arial", 8);              // points; smaller when it does not fit
 barcode.Encoder.Quietzone = true;                              // blank margin that scanners need
 barcode.Encoder.Rotation = Rotation.Rotate90;                  // clockwise
 barcode.Encoder.ShowEncoding = true;                           // shows the encoded characters
@@ -118,7 +118,7 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 - GS1-128: at most 48 characters. The standard also limits the printed length to 165.10 mm, which the library does not check.
 - Compressed GS1 Digital Link URIs are not supported.
 - GS1 DataMatrix and GS1 DataBar are not supported.
-- BMP is in the list of image formats, but saving to it fails. Use PNG or JPEG.
+- Images are saved as PNG or JPEG only.
 
 ## Repository
 

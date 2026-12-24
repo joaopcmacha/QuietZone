@@ -73,10 +73,6 @@ namespace QuietZone
     public enum ImageFormat
     {
         /// <summary>
-        /// Specifies the Windows bitmap image format.
-        /// </summary>
-        Bmp,
-        /// <summary>
         /// Specifies the Joint Photographic Experts Group (JPEG) image format.
         /// </summary>
         Jpeg,

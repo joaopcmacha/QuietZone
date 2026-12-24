@@ -37,9 +37,7 @@ public class VectorTests
         Assert.Equal(barcode.Encoder.BarcodeWidth, vectors.Width);
     }
 
-    // Falha hoje: MinimumPointWidth volta a acumular simbolos em cada chamada (112, 224, 336...) porque Generate
-    // nao limpa o LinearEncoding. Ao corrigir (LinearEncoding.Clear() antes de Encode), remover o Skip.
-    [Fact(Skip = "Bug: MinimumPointWidth duplica o valor a cada chamada")]
+    [Fact]
     public void MinimumPointWidth_is_stable_across_calls()
     {
         var barcode = new LinearBarcode("PJJ123C", Symbology.Code128ABC);
