@@ -20,6 +20,15 @@ internal static class TestHelpers
         return barcode;
     }
 
+    /// <summary>
+    /// Reads something from an image and disposes it. Without this, on .NET Framework the garbage collector can free a temporary
+    /// image ("barcode.Image.Pixels") while SkiaSharp is still reading it.
+    /// </summary>
+    public static T Read<T>(this SKBitmap image, Func<SKBitmap, T> read)
+    {
+        using (image) return read(image);
+    }
+
     /// <summary>Descodifica a imagem gerada com o ZXing (leitor independente da biblioteca).</summary>
     public static Result Decode(LinearBarcode barcode, BarcodeFormat format, bool assumeGs1 = false)
     {
@@ -35,7 +44,7 @@ internal static class TestHelpers
         return result;
     }
 
-    public static BinaryBitmap ToBinaryBitmap(LinearBarcode barcode) => ToBinaryBitmap(barcode.Image);
+    public static BinaryBitmap ToBinaryBitmap(LinearBarcode barcode) => barcode.Image.Read(ToBinaryBitmap);
 
     public static BinaryBitmap ToBinaryBitmap(SKBitmap image)
     {

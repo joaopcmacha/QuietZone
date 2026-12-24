@@ -46,6 +46,8 @@ namespace QuietZone
         {
             LoadSymbologyPattern();
             LoadGroupPattern();
+            Quietzone = true;
+            HumanReadableSymbolAligned = true;
 
             int startPoint;
             int midPoint;
@@ -122,14 +124,14 @@ namespace QuietZone
                     LinearEncoding.Add("*", 1, _patternDictionary["MID"]);
                 }
 
-                int characterType = LinearHelpers.GetCharacterType(Symbology, encodePosition, barcodeValue.Length);
+                int characterType = GetCharacterType(encodePosition);
                 string digitEncode = barcodeValue.Substring(encodePosition, 1) + group.Substring(encodePosition - encodeOffset, 1);
                 LinearEncoding.Add(digitEncode.Substring(0,1), characterType, _patternDictionary[digitEncode]);
 
                 // Add check digit and stop symbol if last encoding character.
                 if (encodePosition == endPoint - 1)
                 {
-                    characterType = LinearHelpers.GetCharacterType(Symbology, encodePosition + 1, barcodeValue.Length);
+                    characterType = GetCharacterType(encodePosition + 1);
                     string checkDigitCode = checkDigit + group.Substring(encodePosition - encodeOffset, 1);
                     LinearEncoding.Add(checkDigitCode.Substring(0, 1), characterType, _patternDictionary[checkDigitCode]);
                     EncodedValue = barcodeValue + checkDigit;
@@ -137,6 +139,9 @@ namespace QuietZone
                 }
             }
         }
+
+        // 2: a digit that is not under its bars (the first and last of UPC-A); 0: the others.
+        private int GetCharacterType(int position) => Symbology == Symbology.UpcA && (position == 0 || position == 11) ? 2 : 0;
 
         private void LoadSymbologyPattern()
         {

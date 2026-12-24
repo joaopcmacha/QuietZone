@@ -1,8 +1,5 @@
 ﻿using SkiaSharp;
 using System;
-using System.IO;
-using System.Linq;
-using System.Net;
 
 namespace QuietZone
 {
@@ -65,45 +62,41 @@ namespace QuietZone
 
             internal void UpdateImage(SKBitmap image)
             {
+                Image.Dispose();
                 Image = image;
                 Size.Width = image.Width;
                 Size.Height = image.Height;
             }
         }
 
-        private static void Draw(ref MemoryStream memoryStream, LinearEncoder linearEncoder)
+        private static bool IsEan(LinearEncoder linearEncoder) =>
+            linearEncoder.Symbology == Symbology.Ean13 || linearEncoder.Symbology == Symbology.UpcA || linearEncoder.Symbology == Symbology.Ean8;
+
+        /// <summary>Width in pixels of the quiet zone on each side, for the current X-dimension; 0 when it is off.</summary>
+        internal static int GetQuietzone(LinearEncoder linearEncoder)
+        {
+            if (!linearEncoder.Quietzone) return 0;
+
+            // GS1 asks for 11 modules on the left of EAN-13, and 10 or less for the others.
+            int modules = linearEncoder.Symbology == Symbology.Ean13 ? 11 : 10;
+            return Math.Max(2 * modules * linearEncoder.XDimension, linearEncoder.Dpi / 4) / 2;
+        }
+
+        /// <summary>
+        /// Draws the barcode that the encoder generated.
+        /// </summary>
+        /// <returns>A new image, which the caller disposes.</returns>
+        internal static SKBitmap Draw(LinearEncoder linearEncoder)
         {
             linearEncoder.HumanReadableFontSizeChanged = false;
-            ImageHelpers.CheckTransparency(linearEncoder.ImageCodec, linearEncoder.BarColor, linearEncoder.BackgroundColor);
 
-            // Extra height, in pixels, of the bars that go further down than the others.
-            int longBars = 0;
-
-            // Set any necessary behavior dependent on symbology.
-            switch (linearEncoder.Symbology)
-            {
-                case Symbology.Ean13:
-                case Symbology.UpcA:
-                case Symbology.Ean8:
-                    linearEncoder.Quietzone = true;
-                    linearEncoder.HumanReadableSymbolAligned = true;
-                    longBars = 5 * linearEncoder.XDimension; // GS1 General Specifications 5.2.3.2
-                    break;
-            }
-
-            int quietzone = 0;
-            if (linearEncoder.Quietzone)
-            {
-                // GS1 asks for 11 modules on the left of EAN-13, and 10 or less for the others.
-                int modules = linearEncoder.Symbology == Symbology.Ean13 ? 11 : 10;
-                quietzone = Math.Max(2 * modules * linearEncoder.XDimension, linearEncoder.Dpi / 4) / 2;
-            }
+            // Extra height, in pixels, of the bars that go further down than the others (GS1 General Specifications 5.2.3.2).
+            int longBars = IsEan(linearEncoder) ? 5 * linearEncoder.XDimension : 0;
+            int quietzone = GetQuietzone(linearEncoder);
 
             // Create each of the image elements.
             ImageElement encodingTextImage = GetEncodingImage(linearEncoder, quietzone);
             ImageElement barcodeImage = GetBarcodeImage(linearEncoder, quietzone, longBars);
-
-            linearEncoder.BarcodeWidth = barcodeImage.Size.Width;
 
             ImageElement humanReadableImage = linearEncoder.HumanReadableSymbolAligned ? GetHumanReadableImageSymbolAligned(linearEncoder, quietzone) : GetHumanReadableImageCentered(linearEncoder, quietzone);
 
@@ -143,44 +136,24 @@ namespace QuietZone
                 combinedGraphics.DrawBitmap(encodingTextImage.Image, encodingTextImage.Position.XPosition, encodingTextImage.Position.YPosition);
                 if (linearEncoder.HumanReadablePosition == HumanReadablePosition.Embedded && longBars == 0)
                 {
-                    // The label is over the bars: clear them behind it. The first row and column of the centred label are always empty.
-                    int margin = linearEncoder.HumanReadableSymbolAligned ? 0 : 1;
+                    // The label is over the bars: clear them behind it.
                     using (var paint = new SKPaint { Color = linearEncoder.BackgroundColor, BlendMode = SKBlendMode.Src })
                     {
-                        combinedGraphics.DrawRect(humanReadableImage.Position.XPosition + margin, humanReadableImage.Position.YPosition + margin,
-                            humanReadableImage.Size.Width - margin, humanReadableImage.Size.Height - margin, paint);
+                        combinedGraphics.DrawRect(humanReadableImage.Position.XPosition, humanReadableImage.Position.YPosition,
+                            humanReadableImage.Size.Width, humanReadableImage.Size.Height, paint);
                     }
                 }
                 combinedGraphics.DrawBitmap(humanReadableImage.Image, humanReadableImage.Position.XPosition, humanReadableImage.Position.YPosition);
-
-                // Save the image to the memory stream.
-                // Convert QuietZone.ImageFormat to SKEncodedImageFormat for SkiaSharp
-                SKEncodedImageFormat skFormat = ImageHelpers.ToSkiaImageFormat(linearEncoder.ImageCodec);
-                using (var rotatedImage = Rotate(combinedImage, (int)linearEncoder.Rotation))
-                using (var image = SKImage.FromBitmap(rotatedImage ?? combinedImage))
-                using (var data = image.Encode(skFormat, 100))
-                {
-                    var rawBytes = data.ToArray();
-                    var withDpi = ImageDpiInjector.InjectDpi(rawBytes, linearEncoder.Dpi, linearEncoder.ImageCodec);
-                    memoryStream.Write(withDpi, 0, withDpi.Length);
-                    memoryStream.Position = 0;
-                }
-
-                // Dispose of the objects we won't need any more.
-                barcodeImage.Image.Dispose();
-                humanReadableImage.Image.Dispose();
-                encodingTextImage.Image.Dispose();
-                combinedGraphics.Dispose();
-                combinedImage.Dispose();
             }
-            linearEncoder.ResetPropertyChanged();
-        }
 
-        internal static MemoryStream DrawImageMemoryStream(LinearEncoder linearEncoder)
-        {
-            MemoryStream memoryStream = new MemoryStream();
-            Draw(ref memoryStream, linearEncoder);
-            return memoryStream;
+            barcodeImage.Image.Dispose();
+            humanReadableImage.Image.Dispose();
+            encodingTextImage.Image.Dispose();
+
+            SKBitmap rotatedImage = Rotate(combinedImage, (int)linearEncoder.Rotation);
+            if (rotatedImage == null) return combinedImage;
+            combinedImage.Dispose();
+            return rotatedImage;
         }
 
         /// <summary>
@@ -216,7 +189,7 @@ namespace QuietZone
         private static float GetHumanReadableFontSize(LinearEncoder linearEncoder, string text, int width)
         {
             float requested = ToPixels(linearEncoder.HumanReadableFontSize, linearEncoder.Dpi);
-            float fitted = ImageHelpers.GetSizedFontForWidth(text, width, linearEncoder.Dpi, linearEncoder.HumanReadableFont, requested);
+            float fitted = ImageHelpers.GetSizedFontForWidth(text, width, linearEncoder.HumanReadableFont, requested);
             linearEncoder.HumanReadableFontSizeChanged = fitted < (int)requested; // fitted sizes are whole pixels
             return fitted;
         }
@@ -252,11 +225,15 @@ namespace QuietZone
             float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, text, barcodeWidth);
 
             // Measure the value label text size, based on the font provided
-            SKSize labelTextSize = ImageHelpers.GetStringElementSize(text, linearEncoder.HumanReadableFont, humanReadableFontSize, linearEncoder.Dpi);
+            SKSizeI labelTextSize = ImageHelpers.GetTextSize(text, linearEncoder.HumanReadableFont, humanReadableFontSize);
+
+            // The bars already fit, but the text does not get smaller than 1 pixel.
+            if (linearEncoder.TargetWidth > 0 && labelTextSize.Width > linearEncoder.TargetWidth)
+                throw new InvalidOperationException("The human readable text does not fit a TargetWidth of " + linearEncoder.TargetWidth + ".");
 
             // Create a new bitmap image for the label value text based on the calculated dimensions
             humanReadableElement.UpdateImage(
-                new SKBitmap((int)Math.Ceiling(labelTextSize.Width), (int)Math.Ceiling(labelTextSize.Height), SKColorType.Bgra8888, SKAlphaType.Premul)
+                new SKBitmap(labelTextSize.Width, labelTextSize.Height, SKColorType.Bgra8888, SKAlphaType.Premul)
             );
 
             // Create a new graphics to draw on the barcode image
@@ -268,13 +245,13 @@ namespace QuietZone
                 {
                     using (SKPaint paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
-                        labelValueGraphics.DrawText(text, 1, 1 + font.Size, font, paint);
+                        labelValueGraphics.DrawText(text, 1, ImageHelpers.GetBaseline(font), font, paint);
                     }
                 }
 
                 labelValueGraphics.Flush();
             }
-            humanReadableElement.Position.XPosition = quietzone + (barcodeWidth - (int)labelTextSize.Width) / 2;
+            humanReadableElement.Position.XPosition = quietzone + (barcodeWidth - labelTextSize.Width) / 2;
 
             return humanReadableElement;
         }
@@ -302,15 +279,10 @@ namespace QuietZone
             float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, isUpcA ? "0" : "W", linearEncoder.LinearEncoding.GetWidestSymbol() * linearEncoder.XDimension);
 
             // Set the text size so that we can get the encoding element height later
-            SKSize humanReadableSize = ImageHelpers.GetStringElementSize(
-                "W",
-                linearEncoder.HumanReadableFont,
-                humanReadableFontSize,
-                linearEncoder.Dpi
-            );
+            SKSizeI humanReadableSize = ImageHelpers.GetTextSize("W", linearEncoder.HumanReadableFont, humanReadableFontSize);
 
-            int prefixWidth = linearEncoder.LinearEncoding.HumanReadablePrefix?.Length * (int)humanReadableSize.Width ?? 0;
-            int suffixWidth = linearEncoder.LinearEncoding.HumanReadableSuffix?.Length * (int)humanReadableSize.Width ?? 0;
+            int prefixWidth = linearEncoder.LinearEncoding.HumanReadablePrefix?.Length * humanReadableSize.Width ?? 0;
+            int suffixWidth = linearEncoder.LinearEncoding.HumanReadableSuffix?.Length * humanReadableSize.Width ?? 0;
             if (isUpcA)
             {
                 prefixWidth = quietzone;
@@ -322,7 +294,7 @@ namespace QuietZone
 
             //Create a new bitmap image for the encoding text based on the calculated dimensions
             humanReadableElement.UpdateImage(
-                new SKBitmap(humanReadableImageWidth, (int)Math.Ceiling(humanReadableSize.Height), SKColorType.Bgra8888, SKAlphaType.Premul)
+                new SKBitmap(humanReadableImageWidth, humanReadableSize.Height, SKColorType.Bgra8888, SKAlphaType.Premul)
             );
 
             using (SKCanvas humanReadableGraphics = new SKCanvas(humanReadableElement.Image))
@@ -331,24 +303,23 @@ namespace QuietZone
                 humanReadableGraphics.Clear(SKColors.Transparent);
 
                 int xPosition = 0;
-                int yPosition = 0;
 
                 using (var font = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize))
                 using (var smallFont = new SKFont(linearEncoder.HumanReadableFont, humanReadableFontSize * 4 / 7)) // 4 modules, when the others have 7
                 {
                     using (var paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
+                        int baseline = ImageHelpers.GetBaseline(font);
 
                         // Add any human readable prefix
                         if (!string.IsNullOrEmpty(linearEncoder.LinearEncoding.HumanReadablePrefix))
                         {
                             string prefix = linearEncoder.LinearEncoding.HumanReadablePrefix;
                             float prefixX = xPosition + prefixWidth / 2f;
-                            float prefixY = yPosition + font.Size;
                             if (isUpcA)
-                                humanReadableGraphics.DrawText(prefix, prefixWidth - 5 * linearEncoder.XDimension, prefixY, SKTextAlign.Right, smallFont, paint);
+                                humanReadableGraphics.DrawText(prefix, prefixWidth - 5 * linearEncoder.XDimension, baseline, SKTextAlign.Right, smallFont, paint);
                             else
-                                humanReadableGraphics.DrawText(prefix, prefixX, prefixY, SKTextAlign.Center, font, paint);
+                                humanReadableGraphics.DrawText(prefix, prefixX, baseline, SKTextAlign.Center, font, paint);
                             xPosition += prefixWidth;
                         }
 
@@ -361,8 +332,7 @@ namespace QuietZone
                             if (linearEncoder.LinearEncoding.Symbols[symbol].CharacterType == 0)
                             {
                                 float charX = xPosition + symbolWidth * linearEncoder.XDimension / 2f;
-                                float charY = yPosition + font.Size;
-                                humanReadableGraphics.DrawText(humanReadableCharacter, charX, charY, SKTextAlign.Center, font, paint);
+                                humanReadableGraphics.DrawText(humanReadableCharacter, charX, baseline, SKTextAlign.Center, font, paint);
                             }
 
                             xPosition += symbolWidth * linearEncoder.XDimension;
@@ -373,11 +343,10 @@ namespace QuietZone
                         {
                             string suffix = linearEncoder.LinearEncoding.HumanReadableSuffix;
                             float suffixX = xPosition + suffixWidth / 2f;
-                            float suffixY = yPosition + font.Size;
                             if (isUpcA)
-                                humanReadableGraphics.DrawText(suffix, xPosition + 5 * linearEncoder.XDimension, suffixY, SKTextAlign.Left, smallFont, paint);
+                                humanReadableGraphics.DrawText(suffix, xPosition + 5 * linearEncoder.XDimension, baseline, SKTextAlign.Left, smallFont, paint);
                             else
-                                humanReadableGraphics.DrawText(suffix, suffixX, suffixY, SKTextAlign.Center, font, paint);
+                                humanReadableGraphics.DrawText(suffix, suffixX, baseline, SKTextAlign.Center, font, paint);
                         }
                     }
                 }
@@ -405,6 +374,7 @@ namespace QuietZone
                 new SKBitmap(barcodeImageWidth, linearEncoder.BarcodeHeight + longBars, SKColorType.Bgra8888, SKAlphaType.Premul)
             );
 
+            using (var barPaint = new SKPaint { Color = linearEncoder.BarColor, Style = SKPaintStyle.Fill })
             using (var barcodeGraphics = new SKCanvas(barcodeElement.Image))
             {
 
@@ -426,10 +396,7 @@ namespace QuietZone
                         {
                             case ModuleType.Bar: // Bar
                                 int barWidth = symbolPattern[module].Width * linearEncoder.XDimension;
-                                using (var barPaint = new SKPaint { Color = linearEncoder.BarColor, Style = SKPaintStyle.Fill })
-                                {
-                                    barcodeGraphics.DrawRect(xPosition, yPosition, barWidth, barHeight, barPaint);
-                                }
+                                barcodeGraphics.DrawRect(xPosition, yPosition, barWidth, barHeight, barPaint);
                                 xPosition += barWidth;
                                 break;
                             case ModuleType.Space: // Space
@@ -464,27 +431,21 @@ namespace QuietZone
 
             // Setup the font for encoding com valor inicial "A" para calcular altura
             float encodingFontSize = ImageHelpers.GetSizedFontForWidth(
-                1,
+                "W",
                 linearEncoder.LinearEncoding.GetWidestSymbol() * linearEncoder.XDimension,
-                linearEncoder.Dpi,
                 linearEncoder.EncodingFontFamily,
                 ToPixels(linearEncoder.EncodingFontSize, linearEncoder.Dpi)
             );
 
             // Medir altura do texto
-            SKSize encodingTextSize = ImageHelpers.GetStringElementSize(
-                "A",
-                linearEncoder.EncodingFontFamily,
-                encodingFontSize,
-                linearEncoder.Dpi
-            );
+            SKSizeI encodingTextSize = ImageHelpers.GetTextSize("A", linearEncoder.EncodingFontFamily, encodingFontSize);
 
             // Largura da imagem de encoding
             int encodingImageWidth = linearEncoder.LinearEncoding.MinimumWidth * linearEncoder.XDimension;
 
             // Cria o bitmap SkiaSharp para o encoding
             encodingTextElement.UpdateImage(
-                new SKBitmap(encodingImageWidth, (int)Math.Ceiling(encodingTextSize.Height), SKColorType.Bgra8888, SKAlphaType.Premul)
+                new SKBitmap(encodingImageWidth, encodingTextSize.Height, SKColorType.Bgra8888, SKAlphaType.Premul)
             );
 
             using (var encodingTextGraphics = new SKCanvas(encodingTextElement.Image))
@@ -507,9 +468,8 @@ namespace QuietZone
 
                             // Ajusta fonte para o símbolo atual, se necessário
                             float symbolFontSize = ImageHelpers.GetSizedFontForWidth(
-                                encodeCharacter.Length,
+                                new string('W', encodeCharacter.Length),
                                 symbolWidth * linearEncoder.XDimension,
-                                linearEncoder.Dpi,
                                 linearEncoder.EncodingFontFamily,
                                 ToPixels(linearEncoder.EncodingFontSize, linearEncoder.Dpi)
                             );
@@ -545,7 +505,7 @@ namespace QuietZone
 
                             // Centraliza o texto no bloco
                             float charX = xPosition + symbolWidth * linearEncoder.XDimension / 2f;
-                            float charY = yPosition + font.Size;
+                            float charY = yPosition + ImageHelpers.GetBaseline(font);
 
                             encodingTextGraphics.DrawText(encodeCharacter, charX, charY, SKTextAlign.Center, font, paint);
 
@@ -559,31 +519,5 @@ namespace QuietZone
 
             return encodingTextElement;
         }
-
-        /// <summary>
-        /// Calculates the maximum x-dimension of a barcode for a given width.
-        /// </summary>
-        /// <param name="targetWidth">The target pixel width.</param>
-        /// <param name="minimumWidth">The minimum barcode pixel width.</param>
-        /// <returns>Maximum achievable x-dimension.</returns>
-        internal static int GetXDimensionForTargetWidth(int targetWidth, int minimumWidth)
-        {
-            return Math.Max(1, targetWidth / minimumWidth);
-        }
-
-        /// <summary>
-        /// Creates the final barcode image and writes it directly to the specified file path.
-        /// This method handles DPI injection and file writing so that the final user does not need to use SkiaSharp directly.
-        /// </summary>
-        /// <param name="linearEncoder">The encoder containing the barcode details.</param>
-        /// <param name="destinationPath">The destination file path where the image will be saved.</param>
-        public static void WriteImageToFile(LinearEncoder linearEncoder, string destinationPath)
-        {
-            using (MemoryStream ms = DrawImageMemoryStream(linearEncoder))
-            {
-                System.IO.File.WriteAllBytes(destinationPath, ms.ToArray());
-            }
-        }
-
     }
 }

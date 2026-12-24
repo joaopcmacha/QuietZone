@@ -108,4 +108,34 @@ public class Gs1DigitalLinkTests
         Assert.Equal("MA," + link, QrCodeBarcode.FromDigitalLink(link).ZplEncode);
         Assert.Throws<ArgumentException>(() => QrCodeBarcode.FromDigitalLink("https://id.gs1.org/01/09506000134353"));
     }
+
+    [Theory]
+    [InlineData("\U0001F600")]             // face
+    [InlineData("%F0%9F%98%80")]           // the same, percent-encoded
+    [InlineData("a\u2705b")]               // check mark, one char in UTF-16
+    [InlineData("\u2764\uFE0F")]           // heart, with the selector that makes it an emoji
+    [InlineData("1\uFE0F\u20E3")]          // keycap
+    [InlineData("\U0001F1F5\U0001F1F9")]   // flag
+    public void Emoji_is_an_error(string text)
+    {
+        string uri = "https://id.gs1.org/01/09506000134352?";
+
+        Assert.Contains("Emojis", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + "note=" + text)).Message);
+        Assert.Contains("Emojis", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + text + "=1")).Message);
+        string plain = Uri.UnescapeDataString(text);
+        Assert.Contains("Emojis", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.ForGtin("09506000134352").SetExtension("note", plain)).Message);
+        Assert.Contains("Emojis", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.ForGtin("09506000134352", "https://example.com/" + text)).Message);
+    }
+
+    [Theory]
+    [InlineData("caf\u00E9")]
+    [InlineData("\u6F22\u5B57")]
+    [InlineData("\U00020BB7")]             // a Chinese character that takes two chars in UTF-16, like the emojis
+    [InlineData("\u20AC \u2122")]
+    public void Other_characters_in_an_extension_are_kept(string text)
+    {
+        string uri = Gs1DigitalLink.Parse("https://id.gs1.org/01/09506000134352?note=" + text).ToString();
+
+        Assert.Equal("https://id.gs1.org/01/09506000134352?note=" + Uri.EscapeDataString(text), uri);
+    }
 }

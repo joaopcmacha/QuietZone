@@ -6,62 +6,38 @@ namespace QuietZone
     internal static class ImageHelpers
     {
         /// <summary>
-        /// Resizes the given font to fit within the specified width.
+        /// Gets the largest whole font size, in pixels and at least 1, for which the text fits the width.
         /// </summary>
-        /// <param name="stringLength">String to be measured.</param>
-        /// <param name="width">Available width.</param>
-        /// <param name="dpi">Image DPI.</param>
-        /// <param name="font">Font to be resized.</param>
-        /// <param name="limitSizeToFont">Limit maximum font size to the original font provided.</param>
-        /// <returns>Font, size adjusted to fir width.</returns>
-        internal static float GetSizedFontForWidth(int stringLength, int width, int dpi, SKTypeface font, float maxFontSize)
+        internal static float GetSizedFontForWidth(string text, int width, SKTypeface typeface, float maxFontSize)
         {
-            return GetSizedFontForWidth(new string('\u0057', stringLength), width, dpi, font, maxFontSize);
-
-        }
-
-        /// <summary>
-        /// Gets the font adjusted to the maximum size that will allow the given text to fit the given width.
-        /// </summary>
-        /// <param name="textToFit">Text that needs to fit</param>
-        /// <param name="width">Available width</param>
-        /// <param name="dpi">Image DPI</param>
-        /// <param name="font">Font to be measured</param>
-        /// <param name="maxFontSize">Limit maximum font size returned to the font size provided</param>
-        /// <returns>Font set to the maximum size that will fit</returns>
-        internal static float GetSizedFontForWidth(string textToFit, int width, int dpi, SKTypeface typeface, float maxFontSize)
-        {
-            float fontSize = 1;
-            float lastGoodSize = fontSize;
-            for (; fontSize <= maxFontSize; fontSize++)
+            float fontSize = Math.Max(1, (float)Math.Floor(maxFontSize));
+            using (SKFont font = new SKFont(typeface, fontSize))
             {
-                using (SKFont font = new SKFont(typeface, fontSize))
+                float textWidth = font.MeasureText(text);
+                if (textWidth < width) return fontSize;
+
+                // The width is almost proportional to the size, so few steps are left after this.
+                fontSize = Math.Max(1, (float)Math.Ceiling(fontSize * width / textWidth));
+                for (; fontSize > 1; fontSize--)
                 {
-                    float textWidth = font.MeasureText(textToFit);
-                    if (textWidth < width)
-                        lastGoodSize = fontSize;
-                    else
-                        break;
+                    font.Size = fontSize;
+                    if (font.MeasureText(text) < width) break;
                 }
+                return fontSize;
             }
-            return lastGoodSize;
         }
 
+        /// <summary>Height above the baseline, in whole pixels, for any character of the font.</summary>
+        internal static int GetBaseline(SKFont font) => (int)Math.Ceiling(-font.Metrics.Ascent);
+
         /// <summary>
-        /// Returns the image width required for the given text drawn using the specified font.
+        /// Returns the size of an image that holds the text, drawn at <see cref="GetBaseline"/>.
         /// </summary>
-        /// <param name="text">String to be measured</param>
-        /// <param name="font">Font to be used</param>
-        /// <param name="dpi">Image DPI</param>
-        /// <returns>Measured image size</returns>
-        internal static SKSize GetStringElementSize(string text, SKTypeface typeface, float fontSize, int dpi)
+        internal static SKSizeI GetTextSize(string text, SKTypeface typeface, float fontSize)
         {
             using (SKFont font = new SKFont(typeface, fontSize))
             {
-                float width = font.MeasureText(text);
-                var metrics = font.Metrics;
-                float height = font.Metrics.Descent - font.Metrics.Ascent;
-                return new SKSize(width, height);
+                return new SKSizeI((int)Math.Ceiling(font.MeasureText(text)), GetBaseline(font) + (int)Math.Ceiling(font.Metrics.Descent));
             }
         }
 
@@ -76,11 +52,18 @@ namespace QuietZone
             return string.Equals(codecName, "JPG", StringComparison.OrdinalIgnoreCase) ? ImageFormat.Jpeg : LinearHelpers.ParseName<ImageFormat>(codecName);
         }
 
+        /// <summary>The file bytes of the image, with the DPI.</summary>
         /// <exception cref="InvalidOperationException">JPEG with a transparent colour, which would be saved as black.</exception>
-        internal static void CheckTransparency(ImageFormat format, SKColor barColor, SKColor backgroundColor)
+        internal static byte[] Encode(SKBitmap bitmap, ImageFormat format, int dpi, SKColor barColor, SKColor backgroundColor)
         {
             if (format == ImageFormat.Jpeg && (barColor.Alpha < 255 || backgroundColor.Alpha < 255))
                 throw new InvalidOperationException("JPEG has no transparency. Use PNG, or a BarColor and a BackgroundColor without transparency.");
+
+            using (SKImage image = SKImage.FromBitmap(bitmap))
+            using (SKData data = image.Encode(ToSkiaImageFormat(format), 100))
+            {
+                return ImageDpiInjector.InjectDpi(data.ToArray(), dpi, format);
+            }
         }
 
         /// <summary>

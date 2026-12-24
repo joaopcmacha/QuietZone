@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace QuietZone
 {
@@ -72,6 +73,7 @@ namespace QuietZone
                     : d.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? d.Substring(7) : null;
                 if (string.IsNullOrEmpty(rest) || rest[0] == '/' || rest.IndexOfAny(new[] { '?', '#', ' ' }) >= 0)
                     throw new ArgumentException("Domain must be an http or https address without query or fragment, for example https://id.gs1.org.", nameof(value));
+                RejectEmojis(Uri.UnescapeDataString(d), nameof(value));
                 _domain = d;
             }
         }
@@ -133,13 +135,15 @@ namespace QuietZone
         /// <summary>
         /// Adds a free query parameter. The name cannot be numeric, nor lot, exp, expdt, linkType or context (5.9.1);
         /// without <see cref="Gs1Validation.UriStructure"/> only numeric names are refused.
-        /// Extensions are not part of the canonical form.
+        /// Emojis are an error. Extensions are not part of the canonical form.
         /// </summary>
         public Gs1DigitalLink SetExtension(string name, string value)
         {
             if (string.IsNullOrEmpty(name) || name.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length == 0
                 || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
                 throw new ArgumentException("'" + name + "' cannot be used as an extension parameter name.", nameof(name));
+            RejectEmojis(name, nameof(name));
+            RejectEmojis(value ?? "", nameof(value));
             _extensions.Add(new KeyValuePair<string, string>(name, value ?? ""));
             return this;
         }
@@ -294,6 +298,18 @@ namespace QuietZone
 
         private static void Fail(Gs1Error error) => new Gs1ValidationResult(new[] { error }).ThrowIfInvalid();
 
+        // The characters that Unicode shows as emojis: the blocks U+1F000 to U+1FAFF, the older ones with Emoji_Presentation, and any other one
+        // followed by the selector U+FE0F.
+        private static readonly Regex Emoji = new Regex(@"\uD83C|\uD83D|\uD83E[\uDC00-\uDEFF]|\uFE0F|[\u231A\u231B\u23E9-\u23EC\u23F0\u23F3\u25FD\u25FE"
+            + @"\u2614\u2615\u2648-\u2653\u267F\u2693\u26A1\u26AA\u26AB\u26BD\u26BE\u26C4\u26C5\u26CE\u26D4\u26EA\u26F2\u26F3\u26F5\u26FA\u26FD"
+            + @"\u2705\u270A\u270B\u2728\u274C\u274E\u2753-\u2755\u2757\u2795-\u2797\u27B0\u27BF\u2B1B\u2B1C\u2B50\u2B55]");
+
+        private static void RejectEmojis(string text, string parameter)
+        {
+            if (Emoji.IsMatch(text))
+                throw new ArgumentException("Emojis are not valid in a GS1 Digital Link: '" + text + "'.", parameter);
+        }
+
         // Everything but the RFC 3986 unreserved characters is percent-encoded (the standard lists / # % & + , ! ( ) * ' : ; < = > ?).
         private static string Encode(string s)
         {
@@ -321,7 +337,12 @@ namespace QuietZone
                     i += 2;
                 }
                 else if (query && c == '+') bytes.Add((byte)' ');
-                else bytes.AddRange(Encoding.UTF8.GetBytes(c.ToString()));
+                else
+                {
+                    int length = char.IsSurrogatePair(s, i) ? 2 : 1; // one character can take two chars
+                    bytes.AddRange(Encoding.UTF8.GetBytes(s.Substring(i, length)));
+                    i += length - 1;
+                }
             }
             return Encoding.UTF8.GetString(bytes.ToArray());
         }

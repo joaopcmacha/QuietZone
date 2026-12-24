@@ -32,6 +32,8 @@ The library has two projects. Add a reference to the one you need:
 
 Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.BarcodeCore` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.BarcodeCore.dll`.
 
+On Linux, a program that generates images also needs the package `SkiaSharp.NativeAssets.Linux`, in the same version as SkiaSharp (3.119.0): SkiaSharp brings its native files only for Windows, macOS and mobile systems. The library was not tested on Linux.
+
 ## Usage
 
 ```C#
@@ -97,8 +99,22 @@ barcode.Encoder.SetHumanReadableFont("Arial", 8);              // points; smalle
 barcode.Encoder.Quietzone = true;                              // blank margin that scanners need
 barcode.Encoder.Rotation = Rotation.Rotate90;                  // clockwise
 barcode.Encoder.ShowEncoding = true;                           // shows the encoded characters
-barcode.Encoder.TargetWidth = 400;                             // fits the bar width to this image width
+barcode.Encoder.TargetWidth = 400;                             // the widest image that is not wider than this, in pixels
 ```
+
+`TargetWidth` includes the blank margin and has priority over the minimum bar width for the DPI. With a small value the bars can be too thin for the scanner: check it. When the barcode or its text cannot fit, it is an error.
+
+### Errors in the value
+
+A character that the barcode cannot encode is an `ArgumentException` that says which one and where. It is never replaced or removed. These are the only changes to a value:
+
+- Code 39 without full ASCII changes lower case to upper case.
+- The barcodes with only digits ignore spaces and hyphens.
+- Interleaved 2 of 5 needs an even number of digits, so a zero can be added in front.
+- EAN and UPC add zeros in front of a short value, and remove extra ones.
+- The symbologies with a check digit add it. In EAN and UPC, one that is already in the value is checked.
+
+GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error.
 
 ### Colours
 
@@ -140,7 +156,14 @@ Use dark bars on a light background. Many scanners use red light and see red, or
 
 ### Images
 
-The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage("png")`. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size.
+The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage("png")`. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size. Each call draws a new image, so keep it in a variable and dispose it:
+
+```C#
+using (SKBitmap image = barcode.Image)
+{
+    Console.WriteLine(image.Width + " x " + image.Height);
+}
+```
 
 ### Zebra printers (ZPL)
 
@@ -149,7 +172,7 @@ string fieldData = gs1.ZplEncode;
 Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 ```
 
-`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). It has not been tested on a printer yet; the [tests to do](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/10-Development/Physical-Tests.md) are listed.
+`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). For a QR Code, a value with `^` or `~` is an error, because the printer would read it as a command: print the image instead. It has not been tested on a printer yet; the [tests to do](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/10-Development/Physical-Tests.md) are listed.
 
 ## Known limits
 

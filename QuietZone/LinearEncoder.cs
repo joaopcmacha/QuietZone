@@ -1,6 +1,5 @@
 ﻿using SkiaSharp;
 using System;
-using System.IO;
 
 namespace QuietZone
 {
@@ -22,7 +21,7 @@ namespace QuietZone
 
         internal void Generate(string barcodeValue)
         {
-            string value = BarcodeValidator.Parse(barcodeValue, Symbology);
+            string value = BarcodeValidator.Parse(barcodeValue ?? "", Symbology);
             if (string.IsNullOrEmpty(value))
                 throw new ArgumentException("\"" + barcodeValue + "\" has no characters that " + Symbology + " can encode.");
 
@@ -34,7 +33,8 @@ namespace QuietZone
         /// <summary>
         /// Calculates the X-dimension and the height to use, from what the caller asked for and the minimum for the DPI and the data.
         /// </summary>
-        private void SetSizes()
+        /// <exception cref="InvalidOperationException">The image does not fit the target width.</exception>
+        internal void SetSizes()
         {
             int minimumWidth = LinearEncoding.MinimumWidth;
 
@@ -42,33 +42,23 @@ namespace QuietZone
             int minimumHeight = (int)Math.Ceiling(Math.Max(minimumWidth * _xDimension * 0.15, Dpi * 0.25));
             _barcodeHeight = LimitHeight(Math.Max(_requestedBarcodeHeight, minimumHeight));
 
-            // Get as close as possible to the target width (if set), without going over the maximum width.
-            _xDimension = Math.Max(_xDimension, LinearRenderer.GetXDimensionForTargetWidth(TargetWidth, minimumWidth));
-            _xDimension = Math.Min(_xDimension, LinearRenderer.GetXDimensionForTargetWidth(LinearRenderer.MaximumPixelWidth, minimumWidth));
+            // The widest image that fits the target width, if there is one.
+            if (TargetWidth > 0)
+            {
+                _xDimension = TargetWidth / minimumWidth;
+                while (_xDimension > 0 && minimumWidth * _xDimension + 2 * LinearRenderer.GetQuietzone(this) > TargetWidth) _xDimension--;
+                if (_xDimension == 0)
+                {
+                    _xDimension = 1;
+                    throw new InvalidOperationException("The barcode does not fit a TargetWidth of " + TargetWidth + ": it needs at least "
+                        + (minimumWidth + 2 * LinearRenderer.GetQuietzone(this)) + " pixels.");
+                }
+            }
+            _xDimension = Math.Min(_xDimension, LinearRenderer.MaximumPixelWidth / minimumWidth);
 
+            BarcodeWidth = minimumWidth * _xDimension;
             XDimensionChanged = _xDimension != _requestedXDimension;
             BarcodeHeightChanged = _barcodeHeight != _requestedBarcodeHeight;
-        }
-
-        /// <summary>
-        /// Get the generated barcode as a bitmap image.
-        /// </summary>
-        /// <param name="barcodeValue"></param>
-        /// <returns>Barcode image</returns>
-        internal MemoryStream GetImage(string barcodeValue)
-        {
-            Generate(barcodeValue);
-            SetSizes();
-            return LinearRenderer.DrawImageMemoryStream(this);
-        }
-
-
-        /// <summary>
-        /// Reset the Property Changed flag to false.
-        /// </summary>
-        internal void ResetPropertyChanged()
-        {
-            PropertyChanged = false;
         }
 
         /// <summary>
@@ -94,11 +84,6 @@ namespace QuietZone
         internal string ZplEncode { get; set; }
         
         /// <summary>
-        /// Used to detect if any properties have changed.
-        /// </summary>
-        public bool PropertyChanged { get; internal set; }
-
-        /// <summary>
         /// Symbology specific validator.
         /// </summary>
         internal abstract ILinearValidator BarcodeValidator { get; }
@@ -108,33 +93,15 @@ namespace QuietZone
         /// </summary>
         internal virtual string Gs1HumanReadable => null;
 
-        private string _humanReadableValue = "";
         /// <summary>
         /// The human readable value.
         /// </summary>
-        public string HumanReadableValue
-        {
-            get => _humanReadableValue;
-            set
-            {
-                _humanReadableValue = value;
-                PropertyChanged = true;
-            }
-        }
+        public string HumanReadableValue { get; set; } = "";
 
-        private bool _humanReadableSymbolAligned;
         /// <summary>
         /// Sets the human readable label to align with associated barcode symbol
         /// </summary>
-        public bool HumanReadableSymbolAligned
-        {
-            get => _humanReadableSymbolAligned;
-            set
-            {
-                _humanReadableSymbolAligned = value;
-                PropertyChanged = true;
-            }
-        }
+        public bool HumanReadableSymbolAligned { get; set; }
 
         /// <summary>
         /// Sets the visibility and position of the human readable value.
@@ -151,7 +118,6 @@ namespace QuietZone
             if (!Enum.IsDefined(typeof(HumanReadablePosition), position))
                 throw new ArgumentOutOfRangeException(nameof(position), position, "The position must be Hidden, Above, Below or Embedded.");
             HumanReadablePosition = position;
-            PropertyChanged = true;
         }
 
         /// <summary>
@@ -196,7 +162,6 @@ namespace QuietZone
             }
 
             HumanReadableFontSize = pointSize;
-            PropertyChanged = true;
         }
 
         private const int BarcodeHeightMin = 1;
@@ -219,7 +184,6 @@ namespace QuietZone
                 _requestedBarcodeHeight = value;
                 _barcodeHeight = LimitHeight(value);
                 BarcodeHeightChanged = _barcodeHeight != value;
-                PropertyChanged = true;
             }
         }
         
@@ -238,7 +202,6 @@ namespace QuietZone
                 _requestedXDimension = value;
                 _xDimension = value;
                 XDimensionChanged = false;
-                PropertyChanged = true;
             }
         }
 
@@ -253,7 +216,6 @@ namespace QuietZone
             set
             {
                 _wideBarRatio = value > 2? 3 : 2;
-                PropertyChanged = true;
             }
         }
 
@@ -271,40 +233,22 @@ namespace QuietZone
             {
                 _dpi = (value < DpiMin) ? DpiMin : (value > DpiMax) ? DpiMax : value;
                 DpiChanged = _dpi != value;
-                PropertyChanged = true;
             }
         }
 
-        private int _targetWidth;
         /// <summary>
-        /// Target pixel width for the barcode.
-        /// If set, the encoder will attempt to get as close to this value without exceeding, when generating the barcode
+        /// Maximum width of the image in pixels, quiet zones included; 0 for none. The X-dimension becomes the largest one that fits,
+        /// also when it is less than <see cref="XDimension"/> or than the minimum for the DPI (0.0075 inches): with a small target,
+        /// check that the scanner reads the barcode. A target that is too small for the value is an InvalidOperationException.
         /// </summary>
-        public int TargetWidth
-        {
-            get => _targetWidth;
-            set
-            {
-                _targetWidth = value;
-                PropertyChanged = true;
-            }
-        }
+        public int TargetWidth { get; set; }
 
-        private bool _showEncoding;
         /// <summary>
         /// When true, will include a human readable label of the barcode encoding values
         /// for the corresponding part of the barcode. The position of this label will adjust
         /// top or bottom, dependent on the use of a human readable value and its position. Default is top.
         /// </summary>
-        public bool ShowEncoding
-        {
-            get => _showEncoding;
-            set
-            {
-                _showEncoding = value;
-                PropertyChanged = true;
-            }
-        }
+        public bool ShowEncoding { get; set; }
 
         /// <summary>
         /// The font to be used for the encoding label if shown.
@@ -328,51 +272,23 @@ namespace QuietZone
                 EncodingFontFamily = SKTypeface.Default;
             }
             EncodingFontSize = fontSize < 1 ? 10f : fontSize;
-            PropertyChanged = true;
         }
 
-        private bool _quietzone;
         /// <summary>
         /// Sets the starting subset to "A" or "B", where an explicit subset is not required.
         /// Will default to "A" if not set.
         /// </summary>
-        public bool Quietzone
-        {
-            get => _quietzone;
-            set
-            {
-                _quietzone = value;
-                PropertyChanged = true;
-            }
-        }
+        public bool Quietzone { get; set; }
 
-        private SKColor _barColor = SKColors.Black;
         /// <summary>
         /// Colour of the bars and the text. Many scanners use red light and see red, orange and yellow as white: use dark colours, such as black, dark blue or dark green.
         /// </summary>
-        public SKColor BarColor
-        {
-            get => _barColor;
-            set
-            {
-                _barColor = value;
-                PropertyChanged = true;
-            }
-        }
+        public SKColor BarColor { get; set; } = SKColors.Black;
 
-        private SKColor _backgroundColor = SKColors.White;
         /// <summary>
         /// Colour of the background, quiet zones included. SKColors.Transparent gives a transparent PNG; JPEG has no transparency.
         /// </summary>
-        public SKColor BackgroundColor
-        {
-            get => _backgroundColor;
-            set
-            {
-                _backgroundColor = value;
-                PropertyChanged = true;
-            }
-        }
+        public SKColor BackgroundColor { get; set; } = SKColors.White;
 
         private Rotation _rotation = Rotation.None;
         /// <summary>
@@ -391,7 +307,6 @@ namespace QuietZone
                     throw new ArgumentOutOfRangeException(nameof(value), value, "Rotation must be None, Rotate90, Rotate180 or Rotate270.");
                 }
                 _rotation = value;
-                PropertyChanged = true;
             }
         }
 
@@ -410,7 +325,6 @@ namespace QuietZone
             set
             {
                 ImageCodec = ImageHelpers.FindCodecInfo(value);
-                PropertyChanged = true;
             }
         }
 

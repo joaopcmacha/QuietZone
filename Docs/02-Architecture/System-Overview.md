@@ -31,10 +31,10 @@ flowchart LR
     B --> G[ZplEncode string]
 ```
 
-1. The caller creates a `LinearBarcode` with a value and a symbology (`Symbology` enum, or a string name). The constructor picks the encoder: `Code128Encoder` for `Code128ABC`, `Code128BAC`, `Code128AB`, `Code128BA` and `GS1128`; `Code39Encoder` for the four Code 39 symbologies; `Interleaved2Of5Encoder` for `I2of5` and `I2of5C`; `Ean138Encoder` for `Ean13`, `UpcA` and `Ean8`. An unknown enum value or an unknown string name gives a `Code128BAC` encoder ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs)); [[07-Audits/Findings/FIND-006]] reports this as a problem.
-2. `LinearEncoder.GetImage` clears the previous `LinearEncoding`, calls `Generate` (the symbology validator's `Parse` produces `EncodedValue`, then `Encode` fills `LinearEncoding` and `ZplEncode`) and passes the encoder to `LinearRenderer.DrawImageMemoryStream` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)).
-3. `LinearBarcode` decodes the produced bytes into an `SKBitmap` (`Image`) and builds `LinearVectors` from the encoder.
-4. `ImageWriter` (base class of `LinearBarcode`) provides `SaveToFile` and `SaveImageToFile`; `ImageDpiInjector` writes the DPI into the image bytes.
+1. The caller creates a `LinearBarcode` with a value and a symbology (`Symbology` enum, or a string name). The constructor picks the encoder: `Code128Encoder` for `Code128ABC`, `Code128BAC`, `Code128AB`, `Code128BA` and `GS1128`; `Code39Encoder` for the four Code 39 symbologies; `Interleaved2Of5Encoder` for `I2of5` and `I2of5C`; `Ean138Encoder` for `Ean13`, `UpcA` and `Ean8`. An unknown name is an `ArgumentException`; an undefined enum value still gives a `Code128BAC` encoder ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs), [[07-Audits/Follow-Up/Open-Findings]]).
+2. `LinearBarcode` calls `LinearEncoder.Generate`, which clears the previous `LinearEncoding`, checks the value (`Parse` of the symbology validator gives `EncodedValue`) and encodes it (`Encode` fills `LinearEncoding` and `ZplEncode`). Then `SetSizes` calculates the X-dimension and the height ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)).
+3. `Image` returns a new `SKBitmap` drawn by `LinearRenderer.Draw`, and `Vectors` a new `LinearVectors`. No image is kept in the object.
+4. The save methods draw the image, encode it once in the format that was asked for (`ImageHelpers.Encode`, also used by `QrCodeBarcode`) and write the DPI into the bytes with `ImageDpiInjector`.
 
 How these classes are used in detail is in [[04-Applications/QuietZone]]. Internal behaviour of the renderer and of the encoding algorithms was not read in full ([[00-Project/Scope]]).
 
@@ -42,7 +42,7 @@ GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/G
 
 ## Shared and per-symbology parts
 
-- Shared: `LinearEncoder` (settings and base logic), `LinearEncoding`, `LinearSymbol`, `LinearPattern`, `LinearModule`, `LinearVectors`, `LinearHelpers`, `ImageHelpers`, `LinearRenderer`, `ImageWriter`, `ImageDpiInjector`, `Enums`, `ILinearValidator`.
+- Shared: `LinearEncoder` (settings and base logic), `LinearEncoding`, `LinearSymbol`, `LinearPattern`, `LinearModule`, `LinearVectors`, `LinearHelpers`, `ImageHelpers`, `LinearRenderer`, `ImageDpiInjector`, `Enums`, `ILinearValidator`.
 - Per symbology: `Code128Encoder` + `Code128Validator`, `Code39Encoder` + `Code39Validator`, `Ean138Encoder` + `Ean138Validator`, `Interleaved2of5Encoder` + `Interleaved2of5Validator`.
 
 ## Constraints visible in the project files

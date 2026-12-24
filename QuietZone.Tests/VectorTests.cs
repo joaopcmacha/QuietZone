@@ -55,7 +55,7 @@ public class VectorTests
     {
         var barcode = TestHelpers.Create(value, symbology);
         var modules = barcode.Vectors.Data.OrderBy(m => m.Key).Select(m => m.Value).ToList();
-        var bitmap = barcode.Image;
+        using var bitmap = barcode.Image;
         int y = barcode.Encoder.BarcodeHeight / 2;
 
         bool IsDark(int x) => bitmap.GetPixel(x, y).Red < 128;
@@ -83,5 +83,26 @@ public class VectorTests
     {
         // 3 + 4x7 + 5 + 4x7 + 3 = 67
         Assert.Equal(67, new LinearBarcode("7351353", Symbology.Ean8).MinimumPointWidth);
+    }
+
+    private static int[] Widths(LinearBarcode barcode)
+    {
+        int x = barcode.Vectors.Data[0].Width / (barcode.Symbology == Symbology.Code128BA ? 2 : 1); // the first bar has 2 modules in Code 128, and 1 in Code 39
+        return Enumerable.Range(0, barcode.Vectors.Data.Count).Select(i => barcode.Vectors.Data[i].Width / x).ToArray();
+    }
+
+    // The patterns are copied from the tables of the two standards (ISO/IEC 15417 and ISO/IEC 16388), not from the library.
+    [Fact]
+    public void Code128_has_the_bars_of_the_standard()
+    {
+        // Start B, "A" (33), check character (104 + 33) mod 103 = 34, stop.
+        Assert.Equal("211214" + "111323" + "131123" + "2331112", string.Concat(Widths(new LinearBarcode("A", Symbology.Code128BA))));
+    }
+
+    [Fact]
+    public void Code39_with_check_digit_has_the_bars_of_the_standard()
+    {
+        // *, "A" (10), check character 10 mod 43 = "A", *, with a narrow space between them.
+        Assert.Equal("131131311" + "1" + "311113113" + "1" + "311113113" + "1" + "131131311", string.Concat(Widths(new LinearBarcode("A", Symbology.Code39C))));
     }
 }

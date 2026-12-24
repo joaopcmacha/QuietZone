@@ -122,6 +122,7 @@ namespace QuietZone
         /// Content for the ^FD field of a Zebra ^BQ command: error level, automatic input mode, then the data
         /// (for example "MA,Hello"). The printer draws the QR itself; send ^CI28 first for non-ASCII text.
         /// GS1: the data starts with ">8" (FNC1) and each GS becomes ">8"; needs Link-OS 6.6 or later.
+        /// Data with "^" or "~", which start the commands of the printer, is an InvalidOperationException.
         /// shortcut: the ">8" separator and its position after the "MA," switches are not checked on a printer; test on hardware.
         /// </summary>
         public string ZplEncode
@@ -129,6 +130,8 @@ namespace QuietZone
             get
             {
                 string data = DataToEncode();
+                if (data.IndexOfAny(new[] { '^', '~' }) >= 0)
+                    throw new InvalidOperationException("The data contains \"^\" or \"~\", which the printer would read as a command. Print the image instead.");
                 if (!Gs1) return ErrorCorrection + "A," + data;
                 if (data.Contains(">8")) throw new InvalidOperationException("The data contains \">8\", which the printer would read as a GS1 separator. Print the image instead.");
                 return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
@@ -139,13 +142,9 @@ namespace QuietZone
 
         public void SaveImageToFile(string destinationPath, ImageFormat format)
         {
-            ImageHelpers.CheckTransparency(format, BarColor, BackgroundColor);
-
             using (SKBitmap bitmap = Render())
-            using (SKImage skImage = SKImage.FromBitmap(bitmap))
-            using (SKData data = skImage.Encode(ImageHelpers.ToSkiaImageFormat(format), 100))
             {
-                File.WriteAllBytes(destinationPath, ImageDpiInjector.InjectDpi(data.ToArray(), Dpi, format));
+                File.WriteAllBytes(destinationPath, ImageHelpers.Encode(bitmap, format, Dpi, BarColor, BackgroundColor));
             }
         }
 

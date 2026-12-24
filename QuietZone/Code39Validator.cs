@@ -1,41 +1,22 @@
-﻿using System.Text.RegularExpressions;
-
-namespace QuietZone
+﻿namespace QuietZone
 {
     internal class Code39Validator : ILinearValidator
     {
         /// <summary>
-        /// Returns a string compatible with the given Code39 symbology.
+        /// Returns the text to encode. The standard Code 39 has no lower case, so the letters become upper case.
         /// </summary>
-        /// <param name="text">Text to convert from.</param>
-        /// <param name="symbology">Code39 symbology to be used.</param>
-        /// <returns>Code39 supported string.</returns>
+        /// <exception cref="System.ArgumentException">The symbology has no code for one of the characters.</exception>
         public string Parse(string text, Symbology symbology)
         {
-            switch (symbology)
+            if (symbology == Symbology.Code39Full || symbology == Symbology.Code39FullC)
             {
-                case Symbology.Code39Full:
-                    return LinearHelpers.GetOnlyAscii(text);
-                case Symbology.Code39FullC:
-                    return LinearHelpers.GetOnlyAscii(text);
-                default:
-                    return GetOnlyCode39(text);
+                LinearHelpers.CheckCharacters(text, symbology, c => c <= 127);
+                return text;
             }
-        }
 
-        /// <summary>
-        /// Returns a string containing only ASCII characters.
-        /// Non ASCII are converted to space character
-        /// </summary>
-        /// <param name="text">Text to remove non ASCII from.</param>
-        /// <returns>ASCII only version of input text.</returns>
-        private static string GetOnlyCode39(string text)
-        {
-            string returnString = text.ToUpper();
-            Regex code39Regex = new Regex("[^-0-9A-Z.$/+% ]");
-            returnString = code39Regex.Replace(returnString, " ");
-
-            return returnString;
+            LinearHelpers.CheckCharacters(text, symbology,
+                c => c >= '0' && c <= '9' || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || "-. $/+%".IndexOf(c) >= 0);
+            return text.ToUpperInvariant(); // not ToUpper: in Turkish, the upper case of i is not I
         }
     }
 }

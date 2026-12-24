@@ -195,4 +195,12 @@ public class QrCodeTests : IDisposable
         Assert.Equal("HELLO WORLD-123", Decode(new QrCodeBarcode("HELLO WORLD-123")));
         Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode(new string('7', 7090), QrErrorCorrection.L).Image);
     }
+
+    [Theory]
+    [InlineData("a^XZ")]
+    [InlineData("https://example.com/~shop")]
+    public void Zpl_with_a_command_character_is_an_error(string value)
+    {
+        Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode(value).ZplEncode);
+    }
 }

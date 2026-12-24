@@ -62,7 +62,11 @@ public class ColorTests : IDisposable
     [Fact]
     public void Linear_barcode_uses_only_the_two_colors()
     {
-        Assert.All(Linear(Bar, Background), b => AssertOnlyColors(b.Image));
+        Assert.All(Linear(Bar, Background), b =>
+        {
+            using var image = b.Image;
+            AssertOnlyColors(image);
+        });
     }
 
     [Fact]
@@ -71,7 +75,11 @@ public class ColorTests : IDisposable
         var normal = Linear(SKColors.Black, SKColors.White).ToList();
         var transparent = Linear(SKColors.Black, SKColors.Transparent).ToList();
 
-        for (int i = 0; i < normal.Count; i++) AssertSameOnWhite(normal[i].Image, transparent[i].Image);
+        for (int i = 0; i < normal.Count; i++)
+        {
+            using SKBitmap expected = normal[i].Image, actual = transparent[i].Image;
+            AssertSameOnWhite(expected, actual);
+        }
     }
 
     [Fact]
@@ -80,7 +88,7 @@ public class ColorTests : IDisposable
         // The most common pixel is the background, also in the label and in the encoding row.
         Assert.All(Linear(SKColors.Black, SKColors.White.WithAlpha(128)), b =>
         {
-            SKColor[] pixels = b.Image.Pixels;
+            SKColor[] pixels = b.Image.Read(i => i.Pixels);
             Assert.Equal(128, pixels[0].Alpha);
             Assert.All(pixels, p => Assert.True(p.Alpha >= 128 && (p.Alpha > 128 || p.Red > 250), p.ToString()));
         });
@@ -90,11 +98,11 @@ public class ColorTests : IDisposable
     public void Changing_a_color_changes_the_next_image()
     {
         var barcode = new LinearBarcode("ABC", Symbology.Code39);
-        Assert.Equal(SKColors.Black, barcode.Image.GetPixel(0, 0));
+        Assert.Equal(SKColors.Black, barcode.Image.Read(i => i.GetPixel(0, 0)));
         barcode.Encoder.BarColor = Bar;
-        Assert.Equal(Bar, barcode.Image.GetPixel(0, 0));
+        Assert.Equal(Bar, barcode.Image.Read(i => i.GetPixel(0, 0)));
         barcode.Encoder.BackgroundColor = Background;
-        Assert.Contains(Background, barcode.Image.Pixels);
+        Assert.Contains(Background, barcode.Image.Read(i => i.Pixels));
     }
 
     [Theory]
@@ -152,7 +160,7 @@ public class ColorTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => barcode.SaveImageToFile(path, ImageFormat.Jpeg));
         Assert.Throws<InvalidOperationException>(() => qr.SaveImageToFile(path, ImageFormat.Jpeg));
         Assert.False(File.Exists(path));
-        Assert.Equal(0, barcode.Image.GetPixel(0, 0).Alpha); // still usable after the error
+        Assert.Equal(0, barcode.Image.Read(i => i.GetPixel(0, 0).Alpha)); // still usable after the error
 
         barcode.Encoder.BackgroundColor = Background;
         barcode.SaveImageToFile(path, ImageFormat.Jpeg);

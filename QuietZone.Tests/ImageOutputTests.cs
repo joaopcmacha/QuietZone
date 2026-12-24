@@ -83,8 +83,8 @@ public class ImageOutputTests : IDisposable
 
         using var decoded = SKBitmap.Decode(path);
         Assert.NotNull(decoded);
-        Assert.Equal(barcode.Image.Width, decoded.Width);
-        Assert.Equal(barcode.Image.Height, decoded.Height);
+        Assert.Equal(barcode.Image.Read(i => i.Width), decoded.Width);
+        Assert.Equal(barcode.Image.Read(i => i.Height), decoded.Height);
     }
 
     [Theory]
@@ -127,13 +127,47 @@ public class ImageOutputTests : IDisposable
     [InlineData(Rotation.Rotate270, true)]
     public void Rotation_swaps_image_dimensions_only_for_quarter_turns(Rotation rotation, bool swapped)
     {
-        var plain = TestHelpers.Create("Hello123", Symbology.Code128BAC).Image;
+        using var plain = TestHelpers.Create("Hello123", Symbology.Code128BAC).Image;
         var barcode = TestHelpers.Create("Hello123", Symbology.Code128BAC);
         barcode.Encoder.Rotation = rotation;
-        var image = barcode.Image;
+        using var image = barcode.Image;
 
         Assert.Equal(swapped ? plain.Height : plain.Width, image.Width);
         Assert.Equal(swapped ? plain.Width : plain.Height, image.Height);
+    }
+
+    [Theory]
+    [InlineData(Rotation.Rotate90)]
+    [InlineData(Rotation.Rotate180)]
+    [InlineData(Rotation.Rotate270)]
+    public void Rotation_is_clockwise_and_keeps_every_pixel(Rotation rotation)
+    {
+        SKBitmap Linear(Rotation r)
+        {
+            var barcode = TestHelpers.Create("5901234123457", Symbology.Ean13);
+            barcode.Encoder.Rotation = r;
+            return barcode.Image;
+        }
+
+        foreach (Func<Rotation, SKBitmap> draw in new Func<Rotation, SKBitmap>[] { Linear, r => new QrCodeBarcode("Hello") { Rotation = r }.Image })
+        {
+            using SKBitmap plain = draw(Rotation.None), rotated = draw(rotation);
+            int w = plain.Width, h = plain.Height;
+            SKColor[] before = plain.Pixels, after = rotated.Pixels;
+            var expected = new SKColor[before.Length];
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    // Clockwise by 90 degrees, the top left corner goes to the top right.
+                    int position = rotation == Rotation.Rotate90 ? x * h + h - 1 - y
+                        : rotation == Rotation.Rotate180 ? (h - 1 - y) * w + w - 1 - x
+                        : (w - 1 - x) * h + y;
+                    expected[position] = before[y * w + x];
+                }
+
+            Assert.Equal(rotation == Rotation.Rotate180 ? w : h, rotated.Width);
+            Assert.True(expected.SequenceEqual(after), "The rotated image is different from the original.");
+        }
     }
 
     [Fact]
@@ -152,5 +186,114 @@ public class ImageOutputTests : IDisposable
         barcode.Encoder.SetHumanReadablePosition("Below");
 
         Assert.Equal("Hello123", TestHelpers.Decode(barcode, BarcodeFormat.CODE_128).Text);
+    }
+
+    [Fact]
+    public void Each_image_belongs_to_the_caller()
+    {
+        var barcode = TestHelpers.Create("Hello123", Symbology.Code128BAC);
+        using SKBitmap first = barcode.Image, second = barcode.Image;
+
+        Assert.False(ReferenceEquals(first, second)); // NotSame would print the images
+        Assert.Equal(first.Bytes, second.Bytes);
+
+        first.Dispose(); // was a crash of the process
+        Assert.NotEmpty(barcode.SaveImage("png"));
+    }
+
+    [Fact]
+    public void Saving_a_jpeg_does_not_change_the_next_images()
+    {
+        var barcode = TestHelpers.Create("Hello123", Symbology.Code128BAC);
+        barcode.Encoder.BarColor = SKColors.DarkBlue;
+        byte[] png = barcode.SaveImage("png");
+        barcode.SaveImage("jpeg");
+
+        Assert.Equal(ImageFormat.Png, barcode.Encoder.ImageCodec);
+        string path = Path.Combine(_dir, "after.png");
+        barcode.SaveImageToFile(path, ImageFormat.Png);
+        Assert.Equal(png, File.ReadAllBytes(path));
+
+        barcode.Encoder.BackgroundColor = SKColors.Transparent;
+        barcode.SaveImageToFile(path, ImageFormat.Png); // was an error about JPEG
+    }
+
+    [Fact]
+    public void SaveToFile_uses_the_codec_and_rejects_a_transparent_jpeg()
+    {
+        string path = Path.Combine(_dir, "codec.jpg");
+        var barcode = TestHelpers.Create("Hello123", Symbology.Code128BAC);
+        barcode.Encoder.BackgroundColor = SKColors.Transparent;
+        using (barcode.Image) { }
+        barcode.Encoder.ImageCodec = ImageFormat.Jpeg;
+
+        Assert.Throws<InvalidOperationException>(() => barcode.SaveToFile(path));
+        Assert.False(File.Exists(path));
+
+        barcode.Encoder.BackgroundColor = SKColors.White;
+        barcode.SaveToFile(path);
+        Assert.Equal(barcode.SaveImage("jpeg"), File.ReadAllBytes(path));
+    }
+
+    [Theory]
+    [InlineData("Arial", false)]
+    [InlineData("Arial", true)]
+    [InlineData("Times New Roman", false)]
+    [InlineData("Courier New", true)]
+    public void Label_is_not_cut_at_the_bottom(string family, bool aligned)
+    {
+        var barcode = new LinearBarcode("gjpqy", Symbology.Code128BAC);
+        barcode.Encoder.XDimension = 10;
+        barcode.Encoder.SetHumanReadableFont(family, 12); // 50 pixels
+        barcode.Encoder.HumanReadableSymbolAligned = aligned;
+        barcode.Encoder.SetHumanReadablePosition("Below");
+        using SKBitmap image = barcode.Image;
+
+        var rows = Enumerable.Range(barcode.Encoder.BarcodeHeight + 1, image.Height - barcode.Encoder.BarcodeHeight - 1)
+            .Where(y => Enumerable.Range(0, image.Width).Any(x => image.GetPixel(x, y).Red < 128)).ToList();
+
+        using var font = new SKFont(barcode.Encoder.HumanReadableFont, 50);
+        font.MeasureText("gjpqy", out SKRect bounds);
+        Assert.InRange(rows.Last() - rows.First() + 1, bounds.Height - 2, bounds.Height + 2);
+    }
+
+    [Theory]
+    [InlineData(Symbology.Code128BAC, "SomeValue", 400, false)]
+    [InlineData(Symbology.Code128BAC, "SomeValue", 400, true)]
+    [InlineData(Symbology.Code128BAC, "SomeValue", 200, false)]
+    [InlineData(Symbology.Code128BAC, "SomeValue", 1000, true)]
+    [InlineData(Symbology.Ean13, "5901234123457", 500, false)]    // always has a quiet zone
+    public void Image_is_the_widest_that_fits_the_target_width(Symbology symbology, string value, int target, bool quietzone)
+    {
+        var barcode = new LinearBarcode(value, symbology);
+        barcode.Encoder.Quietzone = quietzone;
+        barcode.Encoder.TargetWidth = target;
+        using SKBitmap image = barcode.Image;
+        int x = barcode.Encoder.XDimension;
+        int modules = barcode.MinimumPointWidth + (symbology == Symbology.Ean13 ? 22 : quietzone ? 20 : 0);
+
+        Assert.InRange(image.Width, 1, target);
+        Assert.True(modules * (x + 1) > target || image.Width + modules > target);
+    }
+
+    [Fact]
+    public void Label_that_does_not_fit_the_target_width_is_an_error()
+    {
+        var barcode = new LinearBarcode("A", Symbology.Code128BAC);
+        barcode.Encoder.TargetWidth = 300;
+        barcode.Encoder.HumanReadableValue = new string('W', 400);
+        using (barcode.Image) { } // hidden: it does not matter
+        barcode.Encoder.SetHumanReadablePosition("Below");
+
+        Assert.Contains("text", Assert.Throws<InvalidOperationException>(() => barcode.Image).Message);
+    }
+
+    [Fact]
+    public void Target_width_that_is_too_small_is_an_error()
+    {
+        var barcode = new LinearBarcode("SomeValue", Symbology.Code128BAC);
+        barcode.Encoder.TargetWidth = 133; // the barcode has 134 modules
+
+        Assert.Contains("134", Assert.Throws<InvalidOperationException>(() => barcode.Image).Message);
     }
 }
