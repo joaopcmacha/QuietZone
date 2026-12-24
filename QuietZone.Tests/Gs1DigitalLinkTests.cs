@@ -138,4 +138,31 @@ public class Gs1DigitalLinkTests
 
         Assert.Equal("https://id.gs1.org/01/09506000134352?note=" + Uri.EscapeDataString(text), uri);
     }
+
+    [Theory]
+    [InlineData("%FF")]
+    [InlineData("%C3")]           // the first half of "é"
+    [InlineData("%ED%A0%80")]     // half of a surrogate pair
+    public void Bytes_that_are_not_utf8_are_an_error(string text)
+    {
+        const string uri = "https://id.gs1.org/01/09506000134352?";
+        Assert.Contains("UTF-8", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + "note=" + text)).Message);
+        Assert.False(Gs1DigitalLink.TryParse(uri + text + "=1", out _, out string error));
+        Assert.Contains("UTF-8", error);
+    }
+
+    [Fact]
+    public void Half_of_a_surrogate_pair_is_an_error()
+    {
+        string half = "a" + (char)0xD842;
+        Gs1DigitalLink link = Gs1DigitalLink.ForGtin("09506000134352");
+        Assert.Contains("Unicode", Assert.Throws<ArgumentException>(() => link.SetExtension("note", half)).Message);
+        Assert.Contains("Unicode", Assert.Throws<ArgumentException>(() => link.SetExtension(half, "1")).Message);
+        Assert.Contains("Unicode", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.ForGtin("09506000134352", "https://example.com/" + half)).Message);
+        Assert.Contains("Unicode", Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse("https://id.gs1.org/01/09506000134352?note=" + half)).Message);
+    }
+
+    [Fact]
+    public void The_replacement_character_itself_is_valid() =>
+        Assert.EndsWith("?note=%EF%BF%BD", Gs1DigitalLink.Parse("https://id.gs1.org/01/09506000134352?note=%EF%BF%BD").ToString());
 }

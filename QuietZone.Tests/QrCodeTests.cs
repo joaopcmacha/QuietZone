@@ -203,4 +203,26 @@ public class QrCodeTests : IDisposable
     {
         Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode(value).ZplEncode);
     }
+
+    [Theory]
+    [InlineData(100000)]
+    [InlineData(int.MaxValue)]
+    public void Image_that_is_too_large_is_an_error(int moduleSize)
+    {
+        // Version 1: 21 modules and 8 of quiet zone.
+        var qr = new QrCodeBarcode("Hello") { ModuleSize = moduleSize };
+        Assert.Contains("413", Assert.Throws<InvalidOperationException>(() => qr.Image).Message);
+    }
+
+    [Fact]
+    public void Half_of_a_surrogate_pair_is_an_error()
+    {
+        // Not in InlineData: an attribute cannot hold invalid text.
+        foreach (string text in new[] { "A" + (char)0xD842, (char)0xDFB7 + "A" })
+        {
+            var qr = new QrCodeBarcode(text);
+            Assert.Throws<ArgumentException>(() => qr.Image);
+            Assert.Throws<ArgumentException>(() => qr.ZplEncode);
+        }
+    }
 }

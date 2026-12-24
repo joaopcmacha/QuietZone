@@ -4,8 +4,12 @@ using System;
 namespace QuietZone
 {
 
+    /// <summary>
+    /// Settings of a linear barcode, and the values used in the last one that was generated. Get it from <see cref="LinearBarcode.Encoder"/>.
+    /// </summary>
     public abstract class LinearEncoder
     {
+        /// <summary>Sets the symbology, which does not change.</summary>
         protected LinearEncoder(Symbology symbology)
         {
             Symbology = symbology;
@@ -69,7 +73,7 @@ namespace QuietZone
         /// <summary>
         /// Barcode symbology.
         /// </summary>
-        public Symbology Symbology { get; set; }
+        public Symbology Symbology { get; }
 
         /// <summary>
         /// Encoder description.
@@ -94,12 +98,13 @@ namespace QuietZone
         internal virtual string Gs1HumanReadable => null;
 
         /// <summary>
-        /// The human readable value.
+        /// Text of the label, when it is not the value of the barcode. The label of EAN and UPC, and the one with
+        /// <see cref="HumanReadableSymbolAligned"/>, always shows the characters of the barcode: this text is an InvalidOperationException there.
         /// </summary>
         public string HumanReadableValue { get; set; } = "";
 
         /// <summary>
-        /// Sets the human readable label to align with associated barcode symbol
+        /// Draws each character of the label under its own bars. Always on in EAN and UPC.
         /// </summary>
         public bool HumanReadableSymbolAligned { get; set; }
 
@@ -207,8 +212,8 @@ namespace QuietZone
 
         private int _wideBarRatio = 3;
         /// <summary>
-        /// X-dimension is the width of the narrowest bar element in the barcode.
-        /// All other bar and spaces widths in the barcode are a multiple of this value.
+        /// Width of the wide bars and spaces of Code 39 and Interleaved 2 of 5, in multiples of the X-dimension: 3 (default) or 2.
+        /// A larger value becomes 3 and a smaller one becomes 2. The other symbologies do not use it.
         /// </summary>
         public int WideBarRatio
         {
@@ -261,6 +266,11 @@ namespace QuietZone
         /// </summary>
         public float EncodingFontSize { get; private set; } = 10f;
 
+        /// <summary>
+        /// Sets the font of the encoding label.
+        /// </summary>
+        /// <param name="fontFamily">Name of the font. An unknown one gives the default font of the system.</param>
+        /// <param name="fontSize">Size in points. The text is drawn smaller when it does not fit the width of its symbol.</param>
         public void SetEncodingFontFamily(string fontFamily, float fontSize = 10f)
         {
             try
@@ -275,8 +285,8 @@ namespace QuietZone
         }
 
         /// <summary>
-        /// Sets the starting subset to "A" or "B", where an explicit subset is not required.
-        /// Will default to "A" if not set.
+        /// Adds a blank margin at the left and at the right of the bars, which the scanner needs to find them. Always on in EAN and UPC;
+        /// off by default in the others: turn it on, unless the surroundings are blank already.
         /// </summary>
         public bool Quietzone { get; set; }
 

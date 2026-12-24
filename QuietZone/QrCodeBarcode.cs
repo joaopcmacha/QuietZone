@@ -1,15 +1,20 @@
 ﻿using SkiaSharp;
 using System;
 using System.IO;
+using System.Text;
 
 namespace QuietZone
 {
     /// <summary>QR Code error correction level (about 7%, 15%, 25% and 30% of the symbol can be damaged).</summary>
     public enum QrErrorCorrection
     {
+        /// <summary>About 7%: the smallest barcode.</summary>
         L,
+        /// <summary>About 15%.</summary>
         M,
+        /// <summary>About 25%.</summary>
         Q,
+        /// <summary>About 30%: the largest barcode.</summary>
         H
     }
 
@@ -23,6 +28,7 @@ namespace QuietZone
         private int _dpi = 300;
         private Rotation _rotation = Rotation.None;
 
+        /// <summary>Creates a QR Code with this text.</summary>
         public QrCodeBarcode(string valueToEncode, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
         {
             ValueToEncode = valueToEncode;
@@ -59,6 +65,7 @@ namespace QuietZone
         /// <summary>Text to encode.</summary>
         public string ValueToEncode { get; set; }
 
+        /// <summary>How much of the barcode can be damaged. A higher level gives a larger barcode.</summary>
         public QrErrorCorrection ErrorCorrection { get; set; }
 
         /// <summary>
@@ -71,7 +78,9 @@ namespace QuietZone
         /// <summary>The rules applied when <see cref="Gs1"/> is on. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.</summary>
         public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
 
-        /// <summary>Pixels per module (whole pixels, so edges stay sharp). Minimum 1.</summary>
+        /// <summary>
+        /// Pixels per module (whole pixels, so edges stay sharp). Minimum 1. An image wider than 12000 pixels is an InvalidOperationException.
+        /// </summary>
         public int ModuleSize
         {
             get => _moduleSize;
@@ -110,6 +119,7 @@ namespace QuietZone
             }
         }
 
+        /// <summary>Format that <see cref="SaveToFile"/> uses.</summary>
         public ImageFormat ImageCodec { get; set; } = ImageFormat.Png;
 
         /// <summary>
@@ -138,8 +148,12 @@ namespace QuietZone
             }
         }
 
+        /// <summary>Saves the image to a file, with the DPI, in the format of <see cref="ImageCodec"/>.</summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
         public void SaveToFile(string destinationPath) => SaveImageToFile(destinationPath, ImageCodec);
 
+        /// <summary>Saves the image to a file, with the DPI, in the given format.</summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
         public void SaveImageToFile(string destinationPath, ImageFormat format)
         {
             using (SKBitmap bitmap = Render())
@@ -152,7 +166,10 @@ namespace QuietZone
         {
             if (string.IsNullOrEmpty(ValueToEncode))
                 throw new InvalidOperationException("No BarcodeValue set");
-            return Gs1 ? Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules) : ValueToEncode;
+            if (Gs1) return Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules);
+            try { new UTF8Encoding(false, true).GetByteCount(ValueToEncode); }
+            catch (EncoderFallbackException ex) { throw new ArgumentException("The value has half of a Unicode character, at position " + (ex.Index + 1) + ".", ex); }
+            return ValueToEncode;
         }
 
         private SKBitmap Render()
@@ -161,6 +178,10 @@ namespace QuietZone
             {
                 int quiet = Quietzone ? 4 : 0;
                 int modules = qr.GetLength(0);
+                int largest = LinearRenderer.MaximumPixelWidth / (modules + 2 * quiet);
+                if (ModuleSize > largest)
+                    throw new InvalidOperationException("The image would be wider than " + LinearRenderer.MaximumPixelWidth
+                        + " pixels, the maximum. The largest ModuleSize for this value is " + largest + ".");
                 int size = (modules + 2 * quiet) * ModuleSize;
 
                 var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);

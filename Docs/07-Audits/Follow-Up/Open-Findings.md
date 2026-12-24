@@ -36,44 +36,20 @@ Before the packages are published. The three need a printer or a decision of the
 
 ## Should be corrected
 
-### 4. `HumanReadableValue` is ignored without a warning
+Nothing at the moment.
 
-- Where: `GetHumanReadableImageSymbolAligned` in [LinearRenderer.cs](../../../QuietZone/LinearRenderer.cs).
-- Problem: in EAN and UPC, and in the others when `HumanReadableSymbolAligned` is on, the image does not change when `HumanReadableValue` is set. Reproduced.
-- Proposal: with a `HumanReadableValue`, throw an error, or draw the text centred. EAN and UPC must show the number (GS1), so there it should be an error.
-- If it stays: the label shows a text different from the one that the program asked for.
+## Closed after the second audit (2026-12-24)
 
-### 5. A wrong symbology is accepted
+Requested by the user. The first four have tests that failed before the change:
 
-- Where: the constructor of [LinearBarcode.cs](../../../QuietZone/LinearBarcode.cs) and `Symbology` in [LinearEncoder.cs](../../../QuietZone/LinearEncoder.cs).
-- Problem: `(Symbology)99` generates a Code 128. `Encoder.Symbology` can be changed: a Code 128 object with `Encoder.Symbology = Ean13` still generates Code 128, but with the long bars of EAN. Reproduced.
-- Proposal: `ArgumentOutOfRangeException` for an undefined value, and remove the public setter.
-- If it stays: a programming mistake gives another type of barcode, with no error.
-
-### 6. Invalid Unicode text is replaced without a warning
-
-- Problem: half of a surrogate pair in a QR Code, and bytes that are not UTF-8 in a Digital Link parameter (`note=%FF`), become the character U+FFFD. Reproduced.
-- Proposal: use a UTF-8 encoder that throws an error.
-
-### 7. Two comments in the code describe another property
-
-- `Quietzone` says "Sets the starting subset to A or B", and `WideBarRatio` has the text of the X-dimension ([LinearEncoder.cs](../../../QuietZone/LinearEncoder.cs)). Visual Studio shows them to who uses the library.
-
-### 8. The `QuietZone` package has no help texts
-
-- [QuietZone.csproj](../../../QuietZone/QuietZone.csproj) does not have `GenerateDocumentationFile`, which `QuietZone.BarcodeCore` has. Without it, who installs the package does not see the comments of the methods.
-
-### 9. A QR Code image that is too large gives an unclear error
-
-- `ModuleSize = 100000` throws a general `Exception` from SkiaSharp. Reproduced. Proposal: a maximum size, with a clear message.
-
-### 10. The `[Description]` attributes in `Symbology` are not used
-
-- Nothing reads them ([Enums.cs](../../../QuietZone/Enums.cs)). Remove them, or use them for the names in the demo application.
-
-### 11. Linux was not tested
-
-- The README says which package is needed. It comes from the dependency list of SkiaSharp; no program was run on Linux.
+- `HumanReadableValue` was ignored in EAN and UPC, and with `HumanReadableSymbolAligned`; now it is an error when the label is visible.
+- An undefined symbology gave a Code 128; now it is an error. `Encoder.Symbology` can no longer be changed.
+- Invalid Unicode text in a QR Code or a Digital Link was replaced; now it is an error.
+- A QR Code image that is too large gave an unclear error; now the limit is 12000 pixels, as in the linear barcodes, and the message gives the largest `ModuleSize`.
+- The comments of `Quietzone` and `WideBarRatio` described another property.
+- The `QuietZone` package had no help texts; now it has `QuietZone.xml` for the three frameworks, and all the public members have a comment.
+- The `[Description]` attributes in `Symbology` were not used; their texts are now comments.
+- Linux was not tested. Tested on Ubuntu 24.04 (x64, in WSL) with .NET 8.0.34 and `SkiaSharp.NativeAssets.Linux` 3.119.0: the 686 tests pass; the bars of 124 images (all the symbologies, a QR Code with three values, four rotations) are the same as on Windows, pixel by pixel; and the 31 saved PNG and JPEG images with text were read with ZXing. It was one run by hand: the CI still runs only on Windows.
 
 ## Closed by the second audit (2026-12-24)
 

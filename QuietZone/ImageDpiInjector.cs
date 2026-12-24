@@ -5,6 +5,9 @@ using System.Net;
 
 namespace QuietZone
 {
+    /// <summary>
+    /// Writes the resolution into the bytes of a PNG or JPEG image, so that programs print it with the right size.
+    /// </summary>
     public static class ImageDpiInjector
     {
         /// <summary>

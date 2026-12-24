@@ -83,6 +83,10 @@ public class ValidationTests
         Assert.Throws<ArgumentException>(() => barcode.Image);
     }
 
+    [Fact]
+    public void Undefined_symbology_is_an_error() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LinearBarcode("1", (Symbology)99));
+
     [Theory]
     [InlineData(Symbology.Code39)]
     [InlineData(Symbology.Code128BAC)]

@@ -5,7 +5,7 @@ using System.Linq;
 namespace QuietZone
 {
     /// <summary>
-    /// Code 128 & GS1-128 barcode encoder.
+    /// Code 128 and GS1-128 barcode encoder.
     /// </summary>
     internal class Code128Encoder : LinearEncoder
     {

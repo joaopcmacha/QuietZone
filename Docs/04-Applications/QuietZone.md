@@ -27,8 +27,8 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 
 `LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
 
-- Read-mostly: `EncodedValue`, `Description`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
-- Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
+- Read-mostly: `Symbology` (no setter since 2026-12-24), `EncodedValue`, `Description`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
+- Settings: `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
 - `XDimension` and `BarcodeHeight` return the value used after an image is generated. The next image starts again from the value that was set.
 - Methods: `SetHumanReadablePosition(HumanReadablePosition)`, `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`. Sizes are in points; the text is drawn smaller when it does not fit.
 
@@ -43,6 +43,13 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 - Interleaved 2 of 5, EAN and UPC ignore spaces and hyphens between the digits.
 - Interleaved 2 of 5 has an even number of digits: when it is odd, with the check digit of `I2of5C` included, a zero is added in front.
 - A value whose bars would be wider than 12000 pixels, with 1 pixel for the thinnest bar, throws `ArgumentException`.
+- A QR Code image wider than 12000 pixels throws `InvalidOperationException`, with the largest `ModuleSize` for the value.
+- Text with half of a surrogate pair (half of a Unicode character) in a QR Code throws `ArgumentException`, in the image and in the ZPL.
+- An undefined `Symbology`, such as `(Symbology)99`, throws `ArgumentOutOfRangeException`.
+
+## Text of the label
+
+- `HumanReadableValue` replaces the text of a centred label. Where each character is under its own bars (always in EAN and UPC, and in the others with `HumanReadableSymbolAligned`), it throws `InvalidOperationException` when the image is drawn with a visible label. Until 2026-12-24 it was ignored.
 
 ## Target width
 

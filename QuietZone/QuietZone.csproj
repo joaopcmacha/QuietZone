@@ -2,6 +2,8 @@
   <PropertyGroup>
     <TargetFrameworks>netframework4.6.2;netstandard2.0;net8.0</TargetFrameworks>
     <OutputType>Library</OutputType>
+    <!-- Visual Studio shows the comments of the code to the users of the package. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Generates linear barcodes, QR Codes and GS1 barcodes as images, vectors or Zebra ZPL data. Checks GS1 data with the official GS1 dictionary.</Description>
     <PackageTags>barcode qrcode gs1 gs1-128 code128 code39 ean13 ean8 upc-a digital-link zpl zebra skiasharp</PackageTags>
   </PropertyGroup>
@@ -24,4 +26,4 @@
     <ProjectReference Include="..\QuietZone.BarcodeCore\QuietZone.BarcodeCore.csproj" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
   </ItemGroup>
-</Project>
+</Project>

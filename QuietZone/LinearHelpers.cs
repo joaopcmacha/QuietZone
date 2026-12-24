@@ -46,6 +46,7 @@ namespace QuietZone
         /// and "0" prefixed to odd numbered numeric strings.
         /// </summary>
         /// <param name="text">Text to remove non numeric from and make even character count.</param>
+        /// <param name="symbology">Symbology for the error message.</param>
         /// <returns>Even numbered character count, numeric only version of input text.</returns>
         internal static string GetEvenNumeric(string text, Symbology symbology)
         {
@@ -66,6 +67,7 @@ namespace QuietZone
         /// and "0" prefixed to even numbered numeric strings.
         /// </summary>
         /// <param name="text">Text to remove non numeric from and make odd character count.</param>
+        /// <param name="symbology">Symbology for the error message.</param>
         /// <returns>Odd numbered character count, numeric only version of input text.</returns>
         internal static string GetOddNumeric(string text, Symbology symbology)
         {
