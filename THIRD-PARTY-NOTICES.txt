@@ -22,7 +22,15 @@ It includes the material below, which keeps its own licence.
    - Barcoded.Tests/Resources/gs1-engine-vectors.tsv: MODIFIED. Unit tests of src/c-lib, converted to data.
      Used only by the tests.
 
-3. QR Code generator library
+3. GS1 Application Identifiers vocabulary, version 1.2
+   Copyright 2015-2019 GS1 AISBL
+   https://ref.gs1.org/ai/, retrieved on 2026-12-22
+   Apache License, Version 2.0 (full text below)
+
+   - Barcoded.Tests/Resources/gs1-ai-turtle.tsv: MODIFIED. Some fields of each AI, converted to a table.
+     Used only by the tests.
+
+4. QR Code generator library
    Copyright (c) Project Nayuki
    https://www.nayuki.io/page/qr-code-generator-library
    MIT License:

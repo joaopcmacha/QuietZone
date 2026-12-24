@@ -152,4 +152,4 @@ Each phase ends with: build for all three targets, `dotnet test Barcoded.Tests` 
 - Behaviour of the reference linters against the C# ports; completeness of the ISO tables; location and size of the engine's test vectors.
 - Whether the dictionary commit and General Specifications 26.0 are the same release.
 - What the human readable line shows for GS1-128, the ITF-14 path, and the exact GTIN check digit of the existing GS1-128 round-trip test.
-- The JSON-LD licence consequences (not embedded for that reason).
+- The JSON-LD licence consequences (not embedded for that reason). Analysed on 2026-12-24: Apache 2.0, see [[12-References/External-Documentation]].

@@ -130,7 +130,7 @@ Relaxed mode, precisely: with `Associations` off, AIs may appear without the AIs
 - `Barcoded/gs1-syntax-dictionary.txt` (embedded, unchanged) and `Barcoded/Gs1SyntaxDictionary.cs`. Syntax that the parser does not know throws, with the line number.
 - `Barcoded.Tests/Gs1SyntaxDictionaryTests.cs` compares all 541 AIs with `Resources/gs1-ai-turtle.tsv`. Full suite on net8.0: 124 passed, 2 skipped, 0 failed. The library builds for the three targets.
 - Known differences from the Turtle, fixed in the tests: 30 and 7004 (the Turtle accepts an empty value), 8010 (the Turtle asks for 5 characters, the linter for 4), 4307 and 4317 (country letters are checked by a linter), 4330 to 4333 and 7258 (hyphen and slash are checked by linters), 8043 (notation only).
-- Not analysed: the licence of the Turtle extract, which is in a public repository.
+- Licence of the Turtle extract, analysed on 2026-12-24: Apache 2.0, stated in the JSON-LD version of the same vocabulary. It is in `THIRD-PARTY-NOTICES.txt`.
 
 ### Phase 2, linters (2026-12-22): Implemented
 
