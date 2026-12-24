@@ -60,6 +60,8 @@ namespace QuietZone
             }
             foreach (string linter in component.Linters)
             {
+                // Not in the dictionary; the General Specifications (3.7.45 and 3.7.46) fill the time with nines when there is none.
+                if (linter == "hhmi" && data == Gs1TypedValue.NoTime && Gs1TypedValue.AcceptsNoTime(ai)) continue;
                 reason = Gs1Linters.Find(linter)(data);
                 if (reason == null) continue;
                 errors.Add(new Gs1Error(ai, Gs1ErrorCode.Linter, reason + " (" + linter + ")"));

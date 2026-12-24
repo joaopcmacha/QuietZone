@@ -10,7 +10,7 @@ tags:
 
 # GS1 usage guide
 
-How to make GS1 barcodes with the library. `using QuietZone;` is assumed. To make barcodes, reference the project `QuietZone`. To only read, check or write GS1 data (`Gs1ElementString`, `Gs1DigitalLink`), the project `QuietZone.Gs1` is enough. The examples were compiled and run on 2026-12-23, and the comment after each `Console.WriteLine` is what it prints.
+How to make GS1 barcodes with the library. `using QuietZone;` is assumed. To make barcodes, reference the project `QuietZone`. To only read, check or write GS1 data (`Gs1ElementString`, `Gs1DigitalLink`), the project `QuietZone.BarcodeCore` is enough. The examples were compiled and run on 2026-12-23, and the comment after each `Console.WriteLine` is what it prints.
 
 ## Which barcode
 
@@ -46,6 +46,97 @@ Console.WriteLine(item);   // (01)09506000134352(10)ABC123(17)261231
 
 `Gs1ElementString.Parse` reads the same thing from a text, with parentheses or raw (without parentheses, with the GS character, `(char)29`, after each value of variable length). In a text with parentheses, a "(" that belongs to a value is written `\(`.
 
+## Read and change data
+
+```C#
+if (Gs1ElementString.TryParse("(01)09506000134352(3103)001500(10)ABC123", out Gs1ElementString data, out string error))
+{
+    Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));     // ABC123
+    Console.WriteLine(data.GetValue("10"));               // ABC123
+    Console.WriteLine(data.Has(Gs1Ai.ExpirationDate));    // False
+    Console.WriteLine(data.Has(Gs1Ai.NetWeightKg));       // True
+
+    data.Set(Gs1Ai.BatchLot, "NEW").Set(Gs1Ai.SerialNumber, "S1").Remove(Gs1Ai.NetWeightKg);
+    Console.WriteLine(data);                              // (01)09506000134352(10)NEW(21)S1
+}
+```
+
+- An AI is given as text (`"10"`) or with the enum `Gs1Ai` (`Gs1Ai.BatchLot`). The number of each member is the AI, and its comment says what it means. `Add` only receives text.
+- `GetValue` gives `null` when the AI is not present, and an error when it is repeated with different values.
+- `Set` replaces the value in the same position, or adds the AI at the end. It leaves only one when the AI is repeated. `Add` always adds.
+- `Set` fills a GTIN of 8, 12 or 13 digits with zeros to 14 (AI 03: 12 or 13). `Add` does not change the value.
+- The last digit of some AIs is the number of decimal places: 3103 is a net weight in kilograms with three. `Gs1Ai.NetWeightKg` and `"310n"` mean any of them in `Has` and `Remove`. `GetValue` and `Set` need the exact one, such as `"3103"`. `Set("3102", ...)` replaces a 3103, because an item has only one net weight.
+- `Set` does not check the rules. They are checked by `Validate()` and when the data is encoded.
+
+## Values as numbers and dates
+
+```C#
+var box = Gs1ElementString.Parse("(01)09506000134352(3103)001500(17)260200(3912)9781230");
+Console.WriteLine(box.GetDecimal(Gs1Ai.NetWeightKg) == 1.5m);    // True
+Console.WriteLine(box.GetDate(Gs1Ai.ExpirationDate) == new DateTime(2026, 2, 28));   // True: day 00 is the last day of the month
+Gs1Amount? amount = box.GetAmount(Gs1Ai.AmountPayableWithCurrency);
+Console.WriteLine(amount?.Value == 12.30m);                      // True
+Console.WriteLine(amount?.Currency);                             // 978
+Console.WriteLine(box.GetDate(Gs1Ai.ProductionDate) == null);    // True
+```
+
+| Method | Gives | AIs |
+|---|---|---|
+| `GetDecimal` | `decimal` | Measures (31nn to 36nn), 390n, 392n, 394n, 395n, temperatures (4330 to 4333) |
+| `GetAmount` | `Gs1Amount`: value and currency | 391n, 393n |
+| `GetInt32` | `int` | 30, 37 |
+| `GetDate` | `DateTime` without the time | 11, 12, 13, 15, 16, 17, 4326, 7006, 7250, and the AIs of `GetDateTime` |
+| `GetDateTime` | `DateTime` | 4324, 4325, 7003, 7011, 7251, 8008 |
+| `GetDateRange` | `Gs1DateRange`: start and end | 7007 |
+
+- All give `null` when the AI is not present. `GetDateTime` also gives `null` when the value has no time; `GetDate` gives the date.
+- An invalid value, or an AI that does not have the type, throws an `ArgumentException`. For the wrong type, the message says which method to use.
+- The number of decimal places is kept: `(3103)001500` is `1.500`.
+- A year of two digits is between 49 years before the current year and 50 years after it.
+- The times are local times. The standard does not give a time zone.
+
+Each method has a `Set` that writes the value:
+
+```C#
+box.SetDecimal(Gs1Ai.NetWeightKg, 12.5m, 2)          // 2 decimal places: AI 3102, the same as SetDecimal("3102", 12.5m)
+   .SetDate(Gs1Ai.ExpirationDate, new DateTime(2027, 1, 31))
+   .SetAmount(Gs1Ai.AmountPayableWithCurrency, 9.99m, "978", 2);
+Console.WriteLine(box);   // (01)09506000134352(3102)001250(17)270131(3912)978999
+```
+
+- The value goes in the same position, or at the end when the AI is not present, as with `Set`.
+- The value is checked immediately. Nothing is rounded or cut: a value that does not fit throws an `ArgumentException`, and the data does not change.
+- `SetDate` writes "no time" in 4324, 4325 and 7011. 7003, 7251 and 8008 need a time: use `SetDateTime`.
+- `SetDateTime` writes hours and minutes, and also seconds in 8008. More precision is an error.
+- `SetDate` always writes the real day. To write day 00, use `Set` with text.
+
+## Read what a scanner sends
+
+`BarcodeReading` receives the text of a scanner. It is not only for GS1.
+
+```C#
+BarcodeReading reading = BarcodeReading.Parse("]C1010950600013435231030015001726020010ABC\r\n");
+Console.WriteLine(reading.Type);                          // Gs1128
+Console.WriteLine(reading.GetValue(Gs1Ai.BatchLot));      // ABC
+Console.WriteLine(reading.Has(Gs1Ai.SerialNumber));       // False
+
+BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
+Console.WriteLine(ean.Text);                              // 4006381333931
+Console.WriteLine(ean.ToElementString());                 // (01)04006381333931
+
+BarcodeReading guess = BarcodeReading.Parse("4006381333931");
+Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
+```
+
+- **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program can give the `BarcodeType`. The identifiers are in [[12-References/AIM-Identifiers]].
+- **Without both, the type is deduced and `IsDeduced` is `true`.** It is the most likely type, not a certain one. When the data proves nothing, such as `ABC123`, it is an error. Do not use a deduced type for something important without another check.
+- What is deduced: a web address is `QrCode`; 13, 12, 14 or 8 digits with a correct check digit are `Ean13`, `UpcA`, `Itf14`, `Ean8` or `UpcE`; valid AIs with a GS character, a check digit or a date are `Gs1128`. GS1 DataMatrix and GS1 QR Code send the same text as GS1-128, so they also give `Gs1128`.
+- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
+- `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
+- `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.
+- `ToElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
+- The check digits, dates and characters are checked. The rules between AIs are not, because the AIs of one item can be in different barcodes: join them with `Add` and call `Validate`.
+
 ## GS1 Digital Link
 
 ```C#
@@ -62,7 +153,14 @@ Console.WriteLine(read.KeyAi + " " + read.KeyValue);   // 01 09506000134352
 - Do not turn on `QrCodeBarcode.Gs1` for a Digital Link: it is a normal QR Code with a web address.
 - The keys are 00, 01, 253, 255, 401, 402, 414, 415, 417, 8003, 8004, 8006, 8010, 8013, 8017 and 8018.
 - `SetExtension` adds a parameter that is not an AI.
-- Compressed URIs are not supported.
+- Compressed URIs are not supported, and the error says so.
+- `ToElementString` gives the data of a link. The domain and the parameters that are not AIs are left out. To change a link that was read:
+
+```C#
+Gs1ElementString change = read.ToElementString().Set(Gs1Ai.BatchLot, "NEW");
+Console.WriteLine(change);                             // (01)09506000134352(17)261231(10)NEW
+Console.WriteLine(change.ToDigitalLink(read.Domain));  // https://example.com/01/09506000134352/10/NEW?17=261231
+```
 
 ## Rules: all or relaxed
 

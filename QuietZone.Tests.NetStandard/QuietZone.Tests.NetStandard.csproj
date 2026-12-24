@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\QuietZone.Tests\Tests.props" />
+
+  <!-- The tests of QuietZone.Tests, run against the .NET Standard 2.0 build of the library. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>QuietZone.Tests</RootNamespace>
+    <DefineConstants>$(DefineConstants);LIBRARY_NETSTANDARD</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\QuietZone.Tests\*.cs" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Without SetTargetFramework, .NET 8 would take the .NET 8 build. Both projects need it. -->
+  <ItemGroup>
+    <ProjectReference Include="..\QuietZone\QuietZone.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+    <ProjectReference Include="..\QuietZone.BarcodeCore\QuietZone.BarcodeCore.csproj" SetTargetFramework="TargetFramework=netstandard2.0" />
+  </ItemGroup>
+
+</Project>

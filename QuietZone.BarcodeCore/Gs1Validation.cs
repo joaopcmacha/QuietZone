@@ -16,11 +16,13 @@ namespace QuietZone
         Associations = 4,
         /// <summary>GS1 Digital Link only: which AIs can be the key, its qualifiers (and their order) and the query attributes.</summary>
         UriStructure = 8,
+        /// <summary>Every rule.</summary>
         All = Format | Linters | Associations | UriStructure,
         /// <summary>For internal labels: only the format and the content of each AI.</summary>
         Relaxed = Format | Linters
     }
 
+    /// <summary>What is wrong with the data.</summary>
     public enum Gs1ErrorCode
     {
         /// <summary>The AI does not exist.</summary>
@@ -45,6 +47,7 @@ namespace QuietZone
         UriAttributeNotAllowed
     }
 
+    /// <summary>One problem found in the data.</summary>
     public sealed class Gs1Error
     {
         internal Gs1Error(string ai, Gs1ErrorCode code, string reason)
@@ -54,19 +57,25 @@ namespace QuietZone
             Message = "AI " + ai + ": " + reason;
         }
 
+        /// <summary>The AI with the problem.</summary>
         public string Ai { get; }
 
+        /// <summary>The kind of problem.</summary>
         public Gs1ErrorCode Code { get; }
 
+        /// <summary>What is wrong, in English, starting with the AI.</summary>
         public string Message { get; }
 
+        /// <summary>The same as <see cref="Message"/>.</summary>
         public override string ToString() => Message;
     }
 
+    /// <summary>The result of checking the data.</summary>
     public sealed class Gs1ValidationResult
     {
         internal Gs1ValidationResult(IReadOnlyList<Gs1Error> errors) => Errors = errors;
 
+        /// <summary>Whether no problem was found.</summary>
         public bool IsValid => Errors.Count == 0;
 
         /// <summary>Every problem found, those of the values first, in the order of the data. Empty when the data is valid.</summary>

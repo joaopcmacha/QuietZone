@@ -13,11 +13,11 @@ Two library projects:
 
 ```mermaid
 flowchart BT
-    B["QuietZone: images, vectors, ZPL"] -->|references| G["QuietZone.Gs1: read, check and write GS1 data"]
+    B["QuietZone: images, vectors, ZPL"] -->|references| G["QuietZone.BarcodeCore: read, check and write GS1 data"]
     B --> S[SkiaSharp]
 ```
 
-`QuietZone` references `QuietZone.Gs1`, never the opposite. Both use the namespace `QuietZone`. No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
+`QuietZone` references `QuietZone.BarcodeCore`, never the opposite. Both use the namespace `QuietZone`. No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
 
 ## Generation flow (read in the source)
 
@@ -47,4 +47,4 @@ GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/G
 
 ## Constraints visible in the project files
 
-Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `QuietZone` depends on `QuietZone.Gs1` and `SkiaSharp` 3.119.0; `QuietZone.Gs1` has no dependencies ([[10-Development/Dependencies]]).
+Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `QuietZone` depends on `QuietZone.BarcodeCore` and `SkiaSharp` 3.119.0; `QuietZone.BarcodeCore` has no dependencies ([[10-Development/Dependencies]]).

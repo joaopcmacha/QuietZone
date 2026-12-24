@@ -11,14 +11,14 @@ public class Gs1SyntaxDictionaryTests
     private static readonly TurtleAi[] Turtle = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Resources", "gs1-ai-turtle.tsv"))
         .Skip(2)
         .Select(line => line.Split('\t'))
-        .Select(f => new TurtleAi(f[0], f[1], f[2], f[3] == "true", f[4] == "true", f[5].Split(',', StringSplitOptions.RemoveEmptyEntries), f[6] == "true"))
+        .Select(f => new TurtleAi(f[0], f[1], f[2], f[3] == "true", f[4] == "true", f[5].Split([','], StringSplitOptions.RemoveEmptyEntries), f[6] == "true"))
         .ToArray();
 
     [Fact]
     public void All_541_ais_match_the_turtle_list()
     {
         Assert.Equal(541, Turtle.Length);
-        Assert.Equal(Turtle.Select(t => t.Ai).Order(StringComparer.Ordinal), Gs1SyntaxDictionary.All.Select(d => d.Ai).Order(StringComparer.Ordinal));
+        Assert.Equal(Turtle.Select(t => t.Ai).OrderBy(x => x, StringComparer.Ordinal), Gs1SyntaxDictionary.All.Select(d => d.Ai).OrderBy(x => x, StringComparer.Ordinal));
     }
 
     [Fact]
@@ -41,13 +41,13 @@ public class Gs1SyntaxDictionaryTests
         var differences = new List<string>();
         foreach (TurtleAi t in Turtle)
         {
-            string format = t.Format[(t.Format.IndexOf('+') + 1)..];    // sem o proprio AI
-            string expected = string.Concat(Regex.Matches(format, @"([NXYZ])(?:\.\.)?([0-9]+)").Select(m => new string(m.Groups[1].Value[0], int.Parse(m.Groups[2].Value))));
+            string format = t.Format.Substring(t.Format.IndexOf('+') + 1);    // sem o proprio AI
+            string expected = string.Concat(Regex.Matches(format, @"([NXYZ])(?:\.\.)?([0-9]+)").Cast<Match>().Select(m => new string(m.Groups[1].Value[0], int.Parse(m.Groups[2].Value))));
             string actual = string.Concat(Gs1SyntaxDictionary.Find(t.Ai).Components.Select(c => new string(c.Type, c.Max)));
             if (expected != actual) differences.Add(t.Ai + " " + format);
         }
         // Notacao diferente para o mesmo formato: "[-]" e um X1 opcional, "[N1..N2]" e um [N..2] e "N1+X1+N1" e um X3 com o linter posinseqslash.
-        Assert.Equal(["4330 N6+[-]", "4331 N6+[-]", "4332 N6+[-]", "4333 N6+[-]", "7258 N1+X1+N1", "8043 N18+[N1..N2]"], differences.Order(StringComparer.Ordinal));
+        Assert.Equal(["4330 N6+[-]", "4331 N6+[-]", "4332 N6+[-]", "4333 N6+[-]", "7258 N1+X1+N1", "8043 N18+[N1..N2]"], differences.OrderBy(x => x, StringComparer.Ordinal));
     }
 
     // Diferencas conhecidas; o dicionario e a fonte. Qualquer diferenca nova (ou que desapareca) faz falhar o teste.
@@ -70,7 +70,7 @@ public class Gs1SyntaxDictionaryTests
             for (int length = 0; length <= components.Sum(c => c.Max) + 2; length++)
                 if (AcceptsLength(components, length) != regex.IsMatch(Sample(length))) differences.Add(t.Ai + ":" + length);
         }
-        Assert.Equal(KnownLengthDifferences.Order(StringComparer.Ordinal), differences.Order(StringComparer.Ordinal));
+        Assert.Equal(KnownLengthDifferences.OrderBy(x => x, StringComparer.Ordinal), differences.OrderBy(x => x, StringComparer.Ordinal));
     }
 
     private static readonly string[] KnownCharacterDifferences =

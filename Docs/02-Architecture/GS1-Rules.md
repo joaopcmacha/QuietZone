@@ -12,7 +12,7 @@ tags:
 
 Every GS1 rule that the library applies and where it comes from. How they are run: [[02-Architecture/GS1-Engine]].
 
-The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt](../../QuietZone.Gs1/gs1-syntax-dictionary.txt), one line per AI or range of AIs, with the syntax explained at the top. That file is what the library reads, so it is always the correct list. It has 541 AIs.
+The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt](../../QuietZone.BarcodeCore/gs1-syntax-dictionary.txt), one line per AI or range of AIs, with the syntax explained at the top. That file is what the library reads, so it is always the correct list. It has 541 AIs.
 
 ## Format (always applied)
 
@@ -27,7 +27,7 @@ The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt
 
 ## Content (always applied)
 
-Error code `Linter`; the message ends with the name of the rule. The code is in [Gs1Linters.cs](../../QuietZone.Gs1/Gs1Linters.cs), ported from the C files in the last column (`src/` of the GS1 dictionary repository, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`). The AIs are the ones that use the rule in the dictionary.
+Error code `Linter`; the message ends with the name of the rule. The code is in [Gs1Linters.cs](../../QuietZone.BarcodeCore/Gs1Linters.cs), ported from the C files in the last column (`src/` of the GS1 dictionary repository, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`). The AIs are the ones that use the rule in the dictionary.
 
 | Rule | Checks | AIs | C source |
 |---|---|---|---|
@@ -66,6 +66,8 @@ Error code `Linter`; the message ends with the name of the rule. The code is in 
 | `yyyymmdd` | Date YYYYMMDD | 7250, 7251 | `lint_yyyymmdd.c` |
 | `zero` | Only zeros | 8003 | `lint_zero.c` |
 
+In 4324 and 4325, the time `9999` is also accepted. It means that there is no time (General Specifications 26.0, 3.7.45 and 3.7.46). The dictionary does not have this rule, so it is in `Gs1Validator.cs`.
+
 ## Rules between AIs (off in relaxed mode)
 
 | Rule | Error code | Source |
@@ -88,6 +90,35 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 
 These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
 
+## Typed values (`Gs1ElementString.Get...` and `Set...`)
+
+| Rule | Source |
+|---|---|
+| A number has more digits than decimal places. `Validate` accepts fewer digits in 390n to 393n, as the dictionary does | General Specifications 26.0, 7.8.7 |
+| Day 00 is the last day of the month | General Specifications 26.0, 3.4.2 to 3.4.7, 3.7.45, 3.7.46 |
+| A year of two digits is between 49 years before the current year and 50 years after it | General Specifications 26.0, 7.12 |
+| A range of dates ends after it starts. One day is written as one date | General Specifications 26.0, 3.8.8 |
+| A temperature has two decimal places, and "-" at the end when it is negative | General Specifications 26.0, 3.7.48 to 3.7.51 |
+
+## Changing data (`Gs1ElementString.Set`)
+
+| Rule | Source |
+|---|---|
+| A GTIN of 8, 12 or 13 digits is filled with zeros to 14 in 01 and 02. In 03 only 12 or 13 digits, because it does not accept a GTIN-8 | General Specifications 26.0, 3.3.2 to 3.3.4 |
+| AIs of four digits that start with 3 have the number of decimal places in the last digit. An item has only one of each group, so 3102 replaces 3103 | General Specifications 26.0, 3.2, note 3; dictionary, `ex` |
+
+## Readings (`BarcodeReading`)
+
+| Rule | Source |
+|---|---|
+| The identifier says the symbology | General Specifications 26.0, Table 5-2 and 7.2.7; the ones that GS1 does not use are in [[12-References/AIM-Identifiers]] |
+| EAN, UPC and ITF-14 have the right number of digits and check digit | General Specifications 26.0, 7.2.7 and 7.9 |
+| The number of an EAN, a UPC or an ITF-14 is AI 01, with 14 digits | General Specifications 26.0, 7.2.8 |
+| A UPC-E stands for 12 digits | General Specifications 26.0, Table 5-7 |
+| Numbers for internal use, refunds and coupons are not GTINs and have no AI | General Specifications 26.0, 1.2.2.2.1, Tables 1-4 and 1-5, and 2.1.11.3 |
+| Without identifier or type, the type is deduced from the address, the check digit, a date or the GS character | None: rules of the library, in [[05-Requirements/Change-Requests/CR-006-Readings]] |
+| Parentheses are not in the barcode | General Specifications 26.0, 4.14 |
+
 ## GS1-128 (always applied)
 
 | Rule | Source |
@@ -96,7 +127,7 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 
 ## Not covered
 
-- Compressed Digital Link URIs (standard, section 8). Left out on purpose: the General Specifications require the uncompressed form in QR Code.
+- Compressed Digital Link URIs (standard, section 8). A partly compressed URI is recognised by its form (8.7), and the error says that it is compressed. Left out on purpose: the General Specifications require the uncompressed form in QR Code.
 - Whether GS1 issued a company prefix. Only its shape is checked.
 - The printed length of a GS1-128 (at most 165.10 mm) and the other print rules, such as sizes and quality.
 - Rules that the dictionary does not have, such as when a GTIN must change.

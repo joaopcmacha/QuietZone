@@ -1,6 +1,6 @@
 THIRD-PARTY NOTICES
 
-This file goes in the packages QuietZone and QuietZone.Gs1, both distributed under the GNU General Public License,
+This file goes in the packages QuietZone and QuietZone.BarcodeCore, both distributed under the GNU General Public License,
 version 3 (see LICENSE). The material below keeps its own licence, and each entry names its package.
 
 
@@ -9,10 +9,10 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
    https://github.com/gs1/gs1-syntax-dictionary, commit d8d212a56f1c11d50fdd1a43ed6bb5176f64554e
    Apache License, Version 2.0 (full text below)
 
-   Package: QuietZone.Gs1.
+   Package: QuietZone.BarcodeCore.
 
-   - QuietZone.Gs1/gs1-syntax-dictionary.txt: unchanged; embedded in QuietZone.Gs1.dll.
-   - QuietZone.Gs1/Gs1Linters.cs: MODIFIED. The linters of src/lint_*.c rewritten in C#.
+   - QuietZone.BarcodeCore/gs1-syntax-dictionary.txt: unchanged; embedded in QuietZone.BarcodeCore.dll.
+   - QuietZone.BarcodeCore/Gs1Linters.cs: MODIFIED. The linters of src/lint_*.c rewritten in C#.
    - QuietZone.Tests/Resources/gs1-linter-vectors.tsv: MODIFIED. Unit tests of the linters, converted to data.
      Used only by the tests, in no package.
 

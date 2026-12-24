@@ -1,27 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="Tests.props" />
+
+  <!-- net48 runs the .NET Framework 4.6.2 build of the library, and net8.0 the .NET 8 one.
+       The .NET Standard 2.0 build is tested by QuietZone.Tests.NetStandard. -->
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <IsPackable>false</IsPackable>
-    <IsTestProject>true</IsTestProject>
+    <TargetFrameworks>net48;net8.0</TargetFrameworks>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
-    <!-- Leitor independente: valida que o que geramos e legivel e descodifica para o texto original. -->
-    <PackageReference Include="ZXing.Net" Version="0.16.9" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Using Include="Xunit" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Resources\*.tsv" CopyToOutputDirectory="PreserveNewest" />
-  </ItemGroup>
+  <!-- Without its own file, the tests get the binding redirects of the test runner, which ask for newer DLLs than the ones that SkiaSharp brings. -->
+  <PropertyGroup Condition=" '$(TargetFramework)' == 'net48' ">
+    <AppConfig>net48.config</AppConfig>
+  </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\QuietZone\QuietZone.csproj" />

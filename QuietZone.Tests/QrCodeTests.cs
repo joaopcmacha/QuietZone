@@ -6,7 +6,7 @@ namespace QuietZone.Tests;
 /// <summary>QR Code (CR-001). Leitura de volta com o ZXing, um leitor independente do gerador (QRCoder).</summary>
 public class QrCodeTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("barcoded-qr-").FullName;
+    private readonly string _dir = TestHelpers.CreateTempDirectory();
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
@@ -51,7 +51,7 @@ public class QrCodeTests : IDisposable
     [InlineData("H")]
     public void Qr_decodes_at_each_error_correction_level(string level)
     {
-        var qr = new QrCodeBarcode("Hello123", Enum.Parse<QrErrorCorrection>(level));
+        var qr = new QrCodeBarcode("Hello123", (QrErrorCorrection)Enum.Parse(typeof(QrErrorCorrection), level));
         Assert.Equal("Hello123", Decode(qr));
     }
 

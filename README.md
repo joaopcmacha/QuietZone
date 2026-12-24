@@ -26,11 +26,11 @@ The library has two projects. Add a reference to the one you need:
 
 | A program that needs to | References | Receives |
 |---|---|---|
-| Read, check or write GS1 data | `QuietZone.Gs1/QuietZone.Gs1.csproj` | `QuietZone.Gs1.dll` |
-| Generate images or ZPL | `QuietZone/QuietZone.csproj` | `QuietZone.dll`, `QuietZone.Gs1.dll`, SkiaSharp |
+| Read, check or write GS1 data | `QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj` | `QuietZone.BarcodeCore.dll` |
+| Generate images or ZPL | `QuietZone/QuietZone.csproj` | `QuietZone.dll`, `QuietZone.BarcodeCore.dll`, SkiaSharp |
 | Do both | `QuietZone/QuietZone.csproj` | The same as the row above |
 
-Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.Gs1` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.Gs1.dll`.
+Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.BarcodeCore` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.BarcodeCore.dll`.
 
 ## Usage
 
@@ -62,7 +62,31 @@ Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://examp
 
 > **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
+Data that was read can be asked for a value and changed. An AI is given as text or by name:
+
+```C#
+Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));   // ABC123, the same as data.GetValue("10")
+DateTime? expiry = data.GetDate(Gs1Ai.ExpirationDate);   // 2026-12-31
+data.Set(Gs1Ai.BatchLot, "NEW").SetDate(Gs1Ai.ExpirationDate, new DateTime(2027, 1, 31));
+Console.WriteLine(data);   // (01)09506000134352(10)NEW(17)270131
+```
+
 Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
+
+### Reading
+
+`BarcodeReading` receives the text that a scanner sends, and says which barcode it was. It does not communicate with the scanner.
+
+```C#
+BarcodeReading reading = BarcodeReading.Parse("]C1010950600013435210ABC123\r\n");
+Console.WriteLine(reading.Type);                       // Gs1128
+Console.WriteLine(reading.GetValue(Gs1Ai.BatchLot));   // ABC123
+
+BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
+Console.WriteLine(ean.Text);                           // 4006381333931
+```
+
+Set the scanner to send the AIM identifier (`]C1`), or give the `BarcodeType`. Without both, the type is deduced from the data and `IsDeduced` is `true`: it is the most likely type, not a certain one. When it cannot be deduced, it is an error.
 
 ### Options of linear barcodes
 
@@ -99,9 +123,9 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 ## Repository
 
 - `QuietZone`: barcode images, vectors and ZPL.
-- `QuietZone.Gs1`: reading, checking and writing GS1 data.
+- `QuietZone.BarcodeCore`: reading, checking and writing GS1 data.
 - `QuietZone.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
-- `QuietZone.Tests`: the tests. Run them with `dotnet test QuietZone.Tests`.
+- `QuietZone.Tests`: the tests, for .NET Framework and .NET 8. `QuietZone.Tests.NetStandard` runs the same tests with the .NET Standard version of the library. Run all with `dotnet test QuietZone.sln`, on Windows.
 - `Icons`: the icon, in one colour (black or white) and in two colour versions. The `small` files are for 64 pixels or less. Edit the SVG files; each PNG is exported from the SVG with the same name.
 - [`Docs`](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/README.md): documentation of the project.
 

@@ -18,9 +18,10 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="QuietZone.Tests" />
+    <InternalsVisibleTo Include="QuietZone.Tests.NetStandard" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\QuietZone.Gs1\QuietZone.Gs1.csproj" />
+    <ProjectReference Include="..\QuietZone.BarcodeCore\QuietZone.BarcodeCore.csproj" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
   </ItemGroup>
 </Project>
