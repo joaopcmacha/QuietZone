@@ -1,0 +1,50 @@
+---
+title: QuietZone library
+type: application
+status: current
+updated: 2026-12-24
+tags:
+  - application
+---
+
+# QuietZone library
+
+Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj). It references [QuietZone.Gs1](../../QuietZone.Gs1/QuietZone.Gs1.csproj), a project without dependencies that has the GS1 types. Purpose and symbologies: [[00-Project/Overview]]. Flow: [[02-Architecture/System-Overview]]. Everything below is implemented behaviour read in the source; none of it is an approved requirement.
+
+## Typical use (README)
+
+[README](../../README.md) has the basic examples. GS1 barcodes and Digital Link: [[04-Applications/GS1-Guide]].
+
+## Public API (taken from the definitions)
+
+`LinearBarcode` ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs)), derives from `ImageWriter`:
+
+- Constructors: `(string barcodeValue, string symbology)` and `(string barcodeValue, Symbology symbology)`; a null value throws `ArgumentNullException`.
+- Properties: `ValueToEncode`, `Symbology`, `Image` (SKBitmap), `Vectors` (LinearVectors), `MinimumPointWidth`, `ZplEncode`, `Encoder`, `Gs1Rules` (GS1-128 only).
+- Static methods: `GetSymbologies()`, `GetHumanReadablePositions()`, `ToBitmap(SKImage)`.
+- Method: `SaveImage(string codec)` returns the image bytes.
+- From `ImageWriter` ([ImageWriter.cs](../../QuietZone/ImageWriter.cs)): `SaveToFile(string destinationPath)` and `SaveImageToFile(string destinationPath, ImageFormat format)`.
+
+`LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
+
+- Read-mostly: `EncodedValue`, `Description`, `PropertyChanged`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
+- Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `ImageCodec`, `CodecName`.
+- Methods: `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`.
+
+`QrCodeBarcode` ([QrCodeBarcode.cs](../../QuietZone/QrCodeBarcode.cs)) and, from `QuietZone.Gs1`, `Gs1ElementString`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
+
+Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`, `InjectPhysChunk`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Bmp`, `Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
+
+## GS1-128 limits
+
+- **At most 48 characters in one barcode** (GS1 General Specifications 5.4.4.3). The digits of the AIs and each GS separator count; the parentheses, the start, the first FNC1, the check character and the stop do not. Example: `(01)09506000134352(10)ABC123` counts 24.
+- Longer data throws `ArgumentException` when the barcode is generated, also with `Gs1Rules = Gs1Validation.Relaxed`. Split the data into two barcodes or use a GS1 QR Code, which does not have this limit.
+- The same section limits the printed length to 165.10 mm, quiet zones included. The library does not check it.
+
+## Known problems
+
+Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is recorded as findings ([[07-Audits/README]]), not as design. Examples that affect the API: unknown symbology names fall back to Code 128 ([[07-Audits/Findings/FIND-006]]), `ImageFormat.Bmp` is declared although the report says saving it throws ([[07-Audits/Findings/FIND-008]]).
+
+## Output formats
+
+`ImageFormat` declares `Bmp`, `Jpeg` and `Png`; `ImageDpiInjector.InjectDpi` takes the format as a parameter. Which of them work is not verified here beyond what the findings state.

@@ -1,0 +1,173 @@
+﻿using SkiaSharp;
+using System;
+using System.IO;
+
+namespace QuietZone
+{
+    /// <summary>QR Code error correction level (about 7%, 15%, 25% and 30% of the symbol can be damaged).</summary>
+    public enum QrErrorCorrection
+    {
+        L,
+        M,
+        Q,
+        H
+    }
+
+    /// <summary>
+    /// QR Code (ISO 18004, model 2); the version is chosen automatically. Text outside ASCII is encoded as UTF-8
+    /// (with an ECI header), or as GS1 QR Code when <see cref="Gs1"/> is set.
+    /// </summary>
+    public class QrCodeBarcode
+    {
+        private int _moduleSize = 4;
+        private int _dpi = 300;
+        private Rotation _rotation = Rotation.None;
+
+        public QrCodeBarcode(string valueToEncode, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
+        {
+            ValueToEncode = valueToEncode;
+            ErrorCorrection = errorCorrection;
+        }
+
+        /// <summary>
+        /// A GS1 Digital Link QR Code: a normal QR Code (leave <see cref="Gs1"/> off) that holds the validated URI.
+        /// </summary>
+        public static QrCodeBarcode FromDigitalLink(Gs1DigitalLink link, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
+        {
+            if (link == null) throw new ArgumentNullException(nameof(link));
+            return new QrCodeBarcode(link.ToString(), errorCorrection);
+        }
+
+        /// <summary>
+        /// Same, from an existing URI: it is checked with <see cref="Gs1DigitalLink.Parse"/> (ArgumentException if invalid)
+        /// and encoded in its normalized form (numeric AIs, 14-digit GTIN, sorted query).
+        /// </summary>
+        public static QrCodeBarcode FromDigitalLink(string uri, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
+            => FromDigitalLink(Gs1DigitalLink.Parse(uri), errorCorrection);
+
+        /// <summary>
+        /// A GS1 QR Code (<see cref="Gs1"/> on) that holds the element strings. The associations between AIs are checked when the
+        /// barcode is generated, so <see cref="Gs1Rules"/> can still be changed.
+        /// </summary>
+        /// <exception cref="ArgumentException">A value has a wrong format or content.</exception>
+        public static QrCodeBarcode FromElementString(Gs1ElementString elements, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
+        {
+            if (elements == null) throw new ArgumentNullException(nameof(elements));
+            return new QrCodeBarcode(elements.ToFnc1String(), errorCorrection) { Gs1 = true };
+        }
+
+        /// <summary>Text to encode.</summary>
+        public string ValueToEncode { get; set; }
+
+        public QrErrorCorrection ErrorCorrection { get; set; }
+
+        /// <summary>
+        /// GS1 QR Code: adds the FNC1 indicator. ValueToEncode is a GS1 element string, with the AIs in parentheses
+        /// ("(01)09506000134352(10)ABC123") or raw, with GS, (char)29, after each value of variable length. It is validated when
+        /// the barcode is generated, with an ArgumentException that lists the errors.
+        /// </summary>
+        public bool Gs1 { get; set; }
+
+        /// <summary>The rules applied when <see cref="Gs1"/> is on. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.</summary>
+        public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
+
+        /// <summary>Pixels per module (whole pixels, so edges stay sharp). Minimum 1.</summary>
+        public int ModuleSize
+        {
+            get => _moduleSize;
+            set => _moduleSize = value < 1 ? 1 : value;
+        }
+
+        /// <summary>Image resolution, 1 to 600. Only affects the DPI metadata of saved images.</summary>
+        public int Dpi
+        {
+            get => _dpi;
+            set => _dpi = value < 1 ? 1 : value > 600 ? 600 : value;
+        }
+
+        /// <summary>Adds the 4-module quiet zone the standard requires. Turn off only if the surroundings are blank already.</summary>
+        public bool Quietzone { get; set; } = true;
+
+        /// <summary>Clockwise rotation of the image.</summary>
+        public Rotation Rotation
+        {
+            get => _rotation;
+            set
+            {
+                if (!Enum.IsDefined(typeof(Rotation), value))
+                    throw new ArgumentOutOfRangeException(nameof(value), value, "Rotation must be None, Rotate90, Rotate180 or Rotate270.");
+                _rotation = value;
+            }
+        }
+
+        public ImageFormat ImageCodec { get; set; } = ImageFormat.Png;
+
+        /// <summary>
+        /// A new image on every call; the caller disposes it. SKBitmap has no resolution, so use SaveToFile
+        /// or SaveImageToFile to get an image that prints at Dpi.
+        /// </summary>
+        public SKBitmap Image => Render();
+
+        /// <summary>
+        /// Content for the ^FD field of a Zebra ^BQ command: error level, automatic input mode, then the data
+        /// (for example "MA,Hello"). The printer draws the QR itself; send ^CI28 first for non-ASCII text.
+        /// GS1: the data starts with ">8" (FNC1) and each GS becomes ">8"; needs Link-OS 6.6 or later.
+        /// shortcut: the ">8" separator and its position after the "MA," switches are not checked on a printer; test on hardware.
+        /// </summary>
+        public string ZplEncode
+        {
+            get
+            {
+                string data = DataToEncode();
+                if (!Gs1) return ErrorCorrection + "A," + data;
+                if (data.Contains(">8")) throw new InvalidOperationException("The data contains \">8\", which the printer would read as a GS1 separator. Print the image instead.");
+                return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
+            }
+        }
+
+        public void SaveToFile(string destinationPath) => SaveImageToFile(destinationPath, ImageCodec);
+
+        public void SaveImageToFile(string destinationPath, ImageFormat format)
+        {
+            using (SKBitmap bitmap = Render())
+            using (SKImage skImage = SKImage.FromBitmap(bitmap))
+            using (SKData data = skImage.Encode(ImageHelpers.ToSkiaImageFormat(format), 100))
+            {
+                File.WriteAllBytes(destinationPath, ImageDpiInjector.InjectDpi(data.ToArray(), Dpi, format));
+            }
+        }
+
+        private string DataToEncode()
+        {
+            if (string.IsNullOrEmpty(ValueToEncode))
+                throw new InvalidOperationException("No BarcodeValue set");
+            return Gs1 ? Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules) : ValueToEncode;
+        }
+
+        private SKBitmap Render()
+        {
+            bool[,] qr = QrEncoder.Encode(DataToEncode(), ErrorCorrection, Gs1);
+            {
+                int quiet = Quietzone ? 4 : 0;
+                int modules = qr.GetLength(0);
+                int size = (modules + 2 * quiet) * ModuleSize;
+
+                var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);
+                using (var canvas = new SKCanvas(bitmap))
+                using (var paint = new SKPaint { Color = SKColors.Black, IsAntialias = false })
+                {
+                    canvas.Clear(SKColors.White);
+                    for (int y = 0; y < modules; y++)
+                        for (int x = 0; x < modules; x++)
+                            if (qr[y, x])
+                                canvas.DrawRect((x + quiet) * ModuleSize, (y + quiet) * ModuleSize, ModuleSize, ModuleSize, paint);
+                }
+
+                SKBitmap rotated = LinearRenderer.Rotate(bitmap, (int)Rotation);
+                if (rotated == null) return bitmap;
+                bitmap.Dispose();
+                return rotated;
+            }
+        }
+    }
+}

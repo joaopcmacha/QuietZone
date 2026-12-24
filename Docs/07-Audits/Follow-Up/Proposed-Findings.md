@@ -19,7 +19,7 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 - Observed: `Ean13` with `5901234123457` gives `90123412345` (11 digits), and with `590123412345` also `90123412345`.
 - Manual (page 109): `^BE` field data is exactly 12 characters and is padded on the left with zeros.
 - Consequence if the string is used as `^BE` data: the printer would receive 11 digits and pad a leading `0`, so the printed number would differ from the intended one. Not verified on a printer.
-- Source: the loop in [Ean138Encoder.cs](../../../Barcoded/Ean138Encoder.cs) started at position 1 for EAN-13 and added only those digits to `ZplEncode`.
+- Source: the loop in [Ean138Encoder.cs](../../../QuietZone/Ean138Encoder.cs) started at position 1 for EAN-13 and added only those digits to `ZplEncode`.
 - Fixed on 2026-12-23, approved by the user: the string has the 12 digits. Not verified on a printer: [[10-Development/Physical-Tests]], PT-07.
 
 ## P-2. Code 39 with check digit: the ZPL string has no check information

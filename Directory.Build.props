@@ -1,0 +1,12 @@
+<Project>
+  <!-- Data that both packages must share. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <Authors>Brett Reynolds;Joao Machaqueiro</Authors>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/joaopcmacha/QuietZone</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/joaopcmacha/QuietZone</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>package-icon.png</PackageIcon>
+  </PropertyGroup>
+</Project>

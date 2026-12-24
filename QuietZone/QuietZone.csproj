@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netframework4.6.2;netstandard2.0;net8.0</TargetFrameworks>
+    <OutputType>Library</OutputType>
+    <Description>Generates linear barcodes, QR Codes and GS1 barcodes as images, vectors or Zebra ZPL data. Checks GS1 data with the official GS1 dictionary.</Description>
+    <PackageTags>barcode qrcode gs1 gs1-128 code128 code39 ean13 ean8 upc-a digital-link zpl zebra skiasharp</PackageTags>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IncludeSymbols>false</IncludeSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\Icons\package-icon.png" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="QuietZone.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\QuietZone.Gs1\QuietZone.Gs1.csproj" />
+    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+  </ItemGroup>
+</Project>

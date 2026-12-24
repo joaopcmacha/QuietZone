@@ -158,7 +158,7 @@ Suggested message: `Move the GS1 engine to its own project, Barcoded.Gs1 (CR-003
 - `Docs/02-Architecture/System-Overview.md`: the two projects and the direction of the reference.
 - `Docs/04-Applications/Barcoded.md`, `Docs/04-Applications/GS1-Guide.md`, `Docs/00-Project/Overview.md`, `Docs/10-Development/Dependencies.md`: the new project, its targets and that it has no dependencies.
 - `Docs/05-Requirements/Change-Requests/CR-003-GS1-Package-Split.md`: `implementation_state: "Implemented"` and an implementation log with what was run.
-- `Docs/README.md`, `Docs/00-Project/Progress.md`: CR-003 implemented; next is CR-004.
+- `Docs/README.md`, `Docs/00-Project/Progress.md`: CR-003 implemented; next is CR-005 (then called CR-004).
 
 CR-001, CR-002, its brief and the audit are records of their date and keep the old paths.
 

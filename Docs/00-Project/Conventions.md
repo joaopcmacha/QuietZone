@@ -21,7 +21,7 @@ Agents must not make Git commits. When documentation or code changes should be c
 ## Language and format
 
 - Documentation language: English (chosen by the user). Code symbols, identifiers and API names stay as in the source.
-- Markdown with Obsidian wikilinks between documents. Source files are linked with standard relative Markdown links (for example `../../Barcoded/Enums.cs`). No absolute paths, drive letters or links to previous conversations.
+- Markdown with Obsidian wikilinks between documents. Source files are linked with standard relative Markdown links (for example `../../QuietZone/Enums.cs`). No absolute paths, drive letters or links to previous conversations.
 - Files are UTF-8 with CRLF line endings. The Git settings are `core.autocrlf=true` and `* text=auto`, so Git may show files as modified when only line endings differ.
 
 ## Identifiers

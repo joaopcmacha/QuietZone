@@ -16,16 +16,16 @@ This page describes only what the project's code does. What the printer language
 
 ## What the code produces
 
-- Public entry point: `LinearBarcode.ZplEncode` (read-only property, [LinearBarcode.cs](../../Barcoded/LinearBarcode.cs) line 80). It calls `Encoder.Generate(ValueToEncode)` and returns `Encoder.ZplEncode`, an internal string that each encoder fills in `Encode` ([LinearEncoder.cs](../../Barcoded/LinearEncoder.cs) line 80).
+- Public entry point: `LinearBarcode.ZplEncode` (read-only property, [LinearBarcode.cs](../../QuietZone/LinearBarcode.cs) line 80). It calls `Encoder.Generate(ValueToEncode)` and returns `Encoder.ZplEncode`, an internal string that each encoder fills in `Encode` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs) line 80).
 - The string is only the data to place inside a `^FD` field: no `^XA`, `^XZ`, `^FO`, `^BY`, `^FS` or barcode command (`^BC`, `^B3`, `^B2`, `^BE`, `^BU`, `^B8`) is generated anywhere in the C# or VB source (searched on 2026-11-16 for the text `^B`, `^F` and `^X`). The caller has to build the rest of the label. [README](../../README.md) calls it "Output to ZPL string".
 - The user's stated purpose (generating the complete, correct print command, see [[00-Project/Overview]]) is therefore not implemented; it is not recorded as a requirement because it has not been approved as one.
 
 ## How each encoder fills the string (read in the source)
 
-- **Code 128 family and GS1-128** ([Code128Encoder.cs](../../Barcoded/Code128Encoder.cs)): `EncodeSection` appends an invocation code for every start or subset change, then the characters. Mapping in `GetZplFunction` (line 670 onwards), complete: `SAB` `>9`; `SBA` `>:`; `AC` and `BC` `>5`; `AB` and `CB` `>6`; `BA` and `CA` `>7`; `A` `>9`; `B` `>:`; `C` `>;`; `FNC1` `>8`; anything else gives an empty string. For GS1-128 an FNC1 (`>8`) is appended right after the first start code. In subset C the digit pairs are appended as they are; in subset A each symbol value is appended as two digits ("0" + value, last two characters); in subset B the characters are appended as they are, except three that ZPL uses for its own commands, written with their code since 2026-12-23: `>` as `>0`, `^` as `><` and `~` as `>=`.
-- **Code 39** ([Code39Encoder.cs](../../Barcoded/Code39Encoder.cs)): the (full-ASCII expanded) characters, without start or stop `*` and without the check character.
-- **Interleaved 2 of 5** ([Interleaved2of5Encoder.cs](../../Barcoded/Interleaved2of5Encoder.cs)): `EncodedValue`, with the check digit appended when the symbology is `I2of5C`.
-- **EAN-13, UPC-A, EAN-8** ([Ean138Encoder.cs](../../Barcoded/Ean138Encoder.cs)): all the digits except the check digit, which the printer adds (12, 11 and 7 digits). Until 2026-12-23 EAN-13 lost its first digit.
+- **Code 128 family and GS1-128** ([Code128Encoder.cs](../../QuietZone/Code128Encoder.cs)): `EncodeSection` appends an invocation code for every start or subset change, then the characters. Mapping in `GetZplFunction` (line 670 onwards), complete: `SAB` `>9`; `SBA` `>:`; `AC` and `BC` `>5`; `AB` and `CB` `>6`; `BA` and `CA` `>7`; `A` `>9`; `B` `>:`; `C` `>;`; `FNC1` `>8`; anything else gives an empty string. For GS1-128 an FNC1 (`>8`) is appended right after the first start code. In subset C the digit pairs are appended as they are; in subset A each symbol value is appended as two digits ("0" + value, last two characters); in subset B the characters are appended as they are, except three that ZPL uses for its own commands, written with their code since 2026-12-23: `>` as `>0`, `^` as `><` and `~` as `>=`.
+- **Code 39** ([Code39Encoder.cs](../../QuietZone/Code39Encoder.cs)): the (full-ASCII expanded) characters, without start or stop `*` and without the check character.
+- **Interleaved 2 of 5** ([Interleaved2of5Encoder.cs](../../QuietZone/Interleaved2of5Encoder.cs)): `EncodedValue`, with the check digit appended when the symbology is `I2of5C`.
+- **EAN-13, UPC-A, EAN-8** ([Ean138Encoder.cs](../../QuietZone/Ean138Encoder.cs)): all the digits except the check digit, which the printer adds (12, 11 and 7 digits). Until 2026-12-23 EAN-13 lost its first digit.
 
 ## Observed output (execution of a copy)
 

@@ -28,20 +28,20 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore Barcoded.sln
+        run: dotnet restore QuietZone.sln
 
       # Compila todos os targets (net462, netstandard2.0, net8.0) e os testes.
       - name: Build
-        run: dotnet build Barcoded.sln --configuration Release --no-restore
+        run: dotnet build QuietZone.sln --configuration Release --no-restore
 
       # Gera barcodes e le-os com o ZXing; valida tambem ZPL, vetores e metadados das imagens (DPI).
       - name: Test
-        run: dotnet test Barcoded.Tests/Barcoded.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+        run: dotnet test QuietZone.Tests/QuietZone.Tests.csproj --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: Barcoded.Tests/TestResults/*.trx
+          path: QuietZone.Tests/TestResults/*.trx
           if-no-files-found: ignore
