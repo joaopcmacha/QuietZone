@@ -2,10 +2,11 @@
 id: CR-003-plan
 title: Implementation plan for CR-003
 type: implementation-brief
-status: proposed
+status: approved
 request_origin: "Requested by the user"
-approval_status: "Proposed by the assistant"
-implementation_state: "Not implemented"
+approval_status: "Approved by the user"
+approval_date: 2026-12-24
+implementation_state: "Implemented"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -39,7 +40,7 @@ tags:
 - A program that references only `Barcoded.Gs1` must find the embedded dictionary at run time: task 1, step 6.
 - SkiaSharp must not come back as a dependency of `Barcoded.Gs1` later: task 1, step 1 (permanent test).
 - The demo application (.NET Framework 4.8) must receive `Barcoded.Gs1.dll` in its output folder: task 1, step 5.
-- `Barcoded/Barcoded.sln` does not list the new project and must still build: task 1, step 5.
+- `Barcoded/Barcoded.sln` must still build: task 1, step 5. During the work the new project was added to it too.
 - The two packages must carry the notices and the right dependencies: task 1, step 7.
 
 ## Task 1: Split the project
@@ -54,7 +55,7 @@ tags:
 
 - Produces: `public const char Gs1ElementString.Gs` and `public static string Gs1ElementString.ToValidData(string text, Gs1Validation rules)`. Both exist today as `internal`.
 
-- [ ] **Step 1: write the failing test** `Barcoded.Tests/Gs1PackageTests.cs`
+- [x] **Step 1: write the failing test** `Barcoded.Tests/Gs1PackageTests.cs`
 
 ```csharp
 namespace Barcoded.Tests;
@@ -72,12 +73,12 @@ public class Gs1PackageTests
 }
 ```
 
-- [ ] **Step 2: run it and see it fail**
+- [x] **Step 2: run it and see it fail**
 
 Run: `dotnet test Barcoded.Tests --filter Gs1PackageTests`
 Expected: FAIL, the actual name is `Barcoded`.
 
-- [ ] **Step 3: move the code**
+- [x] **Step 3: move the code**
 
 1. `git mv` the seven files.
 2. Create the project file:
@@ -109,7 +110,7 @@ Expected: FAIL, the actual name is `Barcoded`.
 5. In `Gs1ElementString.cs`: make `Gs` and `ToValidData` public. The documentation of `ToValidData` also gets `<exception cref="ArgumentException">` for text that cannot be split or is not valid.
 6. In the summaries of `Gs1ElementString` and `Gs1DigitalLink`: write the two `<see cref="QrCodeBarcode...">` as `<c>QrCodeBarcode.FromElementString</c>` and `<c>QrCodeBarcode.FromDigitalLink</c>`.
 
-- [ ] **Step 4: update `THIRD-PARTY-NOTICES.txt`**
+- [x] **Step 4: update `THIRD-PARTY-NOTICES.txt`**
 
 - The introduction says that the file goes in the packages `Barcoded` and `Barcoded.Gs1`, both under GPL-3.0, and that each entry names its package.
 - Entry 1: the paths become `Barcoded.Gs1/gs1-syntax-dictionary.txt` (embedded in `Barcoded.Gs1.dll`) and `Barcoded.Gs1/Gs1Linters.cs`; package `Barcoded.Gs1`.
@@ -117,12 +118,12 @@ Expected: FAIL, the actual name is `Barcoded`.
 - Entry 4 (`QrEncoder.cs`) and the SkiaSharp line: package `Barcoded`.
 - The licence texts do not change.
 
-- [ ] **Step 5: build and test**
+- [x] **Step 5: build and test**
 
 Run: `dotnet build Barcoded.sln -c Release`, `dotnet build Barcoded/Barcoded.sln -c Release`, `dotnet test Barcoded.Tests -c Release`
 Expected: no errors or warnings; 235 passed, 0 failed, 1 skipped (one more than before). `Barcoded.TestApp/bin/Release/net48/` has `Barcoded.Gs1.dll`.
 
-- [ ] **Step 6: try it as a user, outside the repository**
+- [x] **Step 6: try it as a user, outside the repository**
 
 A console program (net8.0) that references only `Barcoded.Gs1.csproj` and runs:
 
@@ -135,12 +136,12 @@ Console.WriteLine(Gs1ElementString.ToValidData("(01)09506000134352(10)ABC123", G
 
 Expected: `True`, `https://id.gs1.org/01/09506000134352/10/ABC123?17=261231`, `010950600013435210ABC123`. The output folder has no SkiaSharp file and no `Barcoded.dll`.
 
-- [ ] **Step 7: check the packages, outside the repository**
+- [x] **Step 7: check the packages, outside the repository**
 
 Run: `dotnet pack` on each project, with `-o` to a temporary folder.
 Expected: `Barcoded.Gs1` has no dependencies; `Barcoded` depends on `Barcoded.Gs1` and SkiaSharp; both contain `THIRD-PARTY-NOTICES.txt` and a DLL for each target. Nothing is published.
 
-- [ ] **Step 8: check the files**
+- [x] **Step 8: check the files**
 
 Run: `git ls-files --eol | grep -E 'w/(lf|mixed)'` and `git diff HEAD -M --stat`
 Expected: only the two `SVGs/*.svg`, which were already LF; the seven files appear as renames. The BOMs are kept.
@@ -161,12 +162,12 @@ Suggested message: `Move the GS1 engine to its own project, Barcoded.Gs1 (CR-003
 
 CR-001, CR-002, its brief and the audit are records of their date and keep the old paths.
 
-- [ ] **Step 1: make the changes above**
-- [ ] **Step 2: check that no current document has an old path**
+- [x] **Step 1: make the changes above**
+- [x] **Step 2: check that no current document has an old path**
 
 Run: `grep -rnE 'Barcoded/(Gs1[A-Z]|gs1-syntax)' README.md THIRD-PARTY-NOTICES.txt Docs --include=*.md --include=*.txt`
 Expected: only lines of CR-002, its brief and this plan.
 
-- [ ] **Step 3: check that the relative links of the changed documents point to files that exist, and the line endings (as in task 1, step 8)**
+- [x] **Step 3: check that the relative links of the changed documents point to files that exist, and the line endings (as in task 1, step 8)**
 
 Suggested message: `Document the Barcoded.Gs1 project (CR-003)`

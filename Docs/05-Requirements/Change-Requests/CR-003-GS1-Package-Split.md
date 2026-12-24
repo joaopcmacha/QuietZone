@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked for the GS1 processing to be usable without the image generation, so that a program that only processes GS1 data does not need the whole library."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Not implemented"
+implementation_state: "Implemented"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -66,7 +66,7 @@ This change only moves code. The same input gives the same output, errors includ
 | Internal members used by `Barcoded` | Become public and documented: `Gs1ElementString.Gs` and `Gs1ElementString.ToValidData` |
 | Versions | Both packages always have the same version number |
 | Targets | The same three in both: .NET Framework 4.6.2, .NET Standard 2.0 and .NET 8 |
-| Tests | One test project. That `Barcoded.Gs1` is independent is guaranteed by the build: the project has no references |
+| Tests | One test project. The build of `Barcoded.Gs1` stops with an error if the project gets a dependency, and a test checks the same |
 | Check digit of EAN and UPC | Stays in `Barcoded`; reviewed in CR-004 |
 | Licence | GPL-3.0 for both. A different licence for `Barcoded.Gs1` would be a separate decision |
 | Publishing | No package is published in this change. The names on nuget.org were not checked |
@@ -93,7 +93,36 @@ The CI needs no change: it builds the solution and runs the test project.
 
 - `Barcoded.Gs1` has no package or project references, and a small program that references only it reads, checks and writes GS1 data.
 - The solution builds for the three targets and all existing tests pass without changes to what they expect.
-- `dotnet pack` gives the two packages, both with the notices, and only `Barcoded` depends on SkiaSharp.
+- `dotnet pack` gives the two packages, both with the notices and the `LICENSE` file, and only `Barcoded` depends on SkiaSharp.
+
+## Implementation log
+
+### Project split and documentation (2026-12-24): Implemented
+
+Branch: `feature/cr-003-gs1-package`.
+
+Done:
+
+- The points of "What changes". The licence texts in `THIRD-PARTY-NOTICES.txt` are unchanged.
+- Also added: the new project in the second solution, `Barcoded/Barcoded.sln`. Without it, a Release build of that solution compiled `Barcoded.Gs1` as Debug.
+- New test `Barcoded.Tests/Gs1PackageTests.cs`: the GS1 types are in the `Barcoded.Gs1` assembly, which does not reference SkiaSharp or `Barcoded`. It failed before the move and passed after it.
+- A reference that the code does not use is not listed in the assembly, but NuGet still passes it on to the users of the package. So the build of `Barcoded.Gs1` stops with an error if the project has a package or project reference (except `PrivateAssets="all"`, which is not passed on), and a second test reads the resolved dependencies. Both were checked in a copy with an unused SkiaSharp reference.
+- `LICENSE` goes in both packages.
+
+Run:
+
+- `dotnet build -c Release --no-incremental` of both solutions: 0 warnings, 0 errors.
+- `dotnet test Barcoded.Tests -c Release`: 236 passed, 0 failed, 1 skipped.
+- A console program that references only `Barcoded.Gs1` read, checked and wrote GS1 data; its output folder had no SkiaSharp and no `Barcoded.dll`.
+- `dotnet pack -c Release`: `Barcoded.Gs1` 1.0.0 has no dependencies; `Barcoded` 1.0.0 depends on `Barcoded.Gs1` 1.0.0 and SkiaSharp 3.119.0. Both have the three targets, the same notices and `LICENSE`. Nothing was published.
+- The demo application's output folder has `Barcoded.Gs1.dll`.
+
+Not run:
+
+- The tests ran on .NET 8 only. On .NET Framework 4.8, console programs used the .NET Framework 4.6.2 build of both packages and the .NET Standard 2.0 build of `Barcoded.Gs1`, with the same results as on .NET 8. The .NET Standard 2.0 build of `Barcoded` was not run.
+- The demo application was built, not launched.
+
+Before a package is published: description, author, licence (GPL-3.0) and one shared version number in both project files.
 
 ## Not in this change: input for CR-004
 
@@ -118,13 +147,14 @@ An AI whose value has a specific format should also give that value in the match
 - Dates with day `00` mean the last day of the month (General Specifications 26.0, sections of each AI). The dictionary marks the AIs that allow it with `yymmd0`.
 - The century of a two-digit year depends on the current year: from 49 years in the past to 50 years in the future (General Specifications 26.0, section 7.12). The tests need to be able to fix the current year.
 - To decide: the General Specifications (sections 3.7.45 and 3.7.46) ask for `9999` in 4324 and 4325 when there is no time, but the engine rejects it, because the `hhmi` rule of the dictionary only accepts real times (observed by execution of a copy, 2026-12-24).
+- The number of decimal places has a limit (General Specifications 26.0, section 7.8.7): the number of digits minus 1, and 9 at most. In 390n to 393n it depends on the number of digits in the value.
 - AI 8005 (price per unit) stays as text: the standard leaves its structure to the trading partners.
 - The other direction is also needed: set an AI from a `decimal` and a number of decimal places, or from a date. A number that does not fit the AI must give an error and never be cut.
 
 ### Reading barcodes (requested by the user)
 
 - Input: the text that the scanner sends. Communication with the device is out of scope.
-- Many scanners add CR, LF or Tab at the end. Reading must remove them; `Gs1ElementString.Parse` only removes GS.
+- Many scanners add CR, LF or Tab at the end. Reading must remove them; `Gs1ElementString.Parse` only removes GS, and only from raw data.
 - Decided by the user (2026-12-24): reading accepts the AIM symbology identifier at the start (such as `]C1` for GS1-128), or a clear indication from the caller of which type of barcode to process.
 - Proposed by the assistant: with neither, the result is an error and not a guess. If both are given and they disagree, it is also an error. Why not guess: the EAN-13 `4006381333931` is accepted today as `(400)6381333931`, because its first digits are also an AI.
 - EAN-13, EAN-8, UPC-A and UPC-E carry a GTIN, so they belong in the same package.

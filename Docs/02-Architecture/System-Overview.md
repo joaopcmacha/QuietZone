@@ -2,14 +2,22 @@
 title: System overview
 type: architecture
 status: current
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - architecture
 ---
 
 # System overview
 
-One library (`Barcoded`). No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
+Two library projects:
+
+```mermaid
+flowchart BT
+    B["Barcoded: images, vectors, ZPL"] -->|references| G["Barcoded.Gs1: read, check and write GS1 data"]
+    B --> S[SkiaSharp]
+```
+
+`Barcoded` references `Barcoded.Gs1`, never the opposite. Both use the namespace `Barcoded`. No database, no network access and no hardware access are used by the code that was read; ZPL is only produced as text ([[02-Architecture/ZPL-Output]]).
 
 ## Generation flow (read in the source)
 
@@ -39,4 +47,4 @@ GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/G
 
 ## Constraints visible in the project files
 
-Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; dependency on `SkiaSharp` 3.119.0 ([[10-Development/Dependencies]]).
+Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `Barcoded` depends on `Barcoded.Gs1` and `SkiaSharp` 3.119.0; `Barcoded.Gs1` has no dependencies ([[10-Development/Dependencies]]).

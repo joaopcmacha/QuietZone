@@ -2,14 +2,14 @@
 title: Barcoded library
 type: application
 status: current
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - application
 ---
 
 # Barcoded library
 
-Folder `Barcoded/`; project [Barcoded.csproj](../../Barcoded/Barcoded.csproj). Purpose and symbologies: [[00-Project/Overview]]. Flow: [[02-Architecture/System-Overview]]. Everything below is implemented behaviour read in the source; none of it is an approved requirement.
+Folder `Barcoded/`; project [Barcoded.csproj](../../Barcoded/Barcoded.csproj). It references [Barcoded.Gs1](../../Barcoded.Gs1/Barcoded.Gs1.csproj), a project without dependencies that has the GS1 types. Purpose and symbologies: [[00-Project/Overview]]. Flow: [[02-Architecture/System-Overview]]. Everything below is implemented behaviour read in the source; none of it is an approved requirement.
 
 ## Typical use (README)
 
@@ -31,7 +31,7 @@ Folder `Barcoded/`; project [Barcoded.csproj](../../Barcoded/Barcoded.csproj). P
 - Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `ImageCodec`, `CodecName`.
 - Methods: `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`.
 
-`QrCodeBarcode` ([QrCodeBarcode.cs](../../Barcoded/QrCodeBarcode.cs)), `Gs1ElementString`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
+`QrCodeBarcode` ([QrCodeBarcode.cs](../../Barcoded/QrCodeBarcode.cs)) and, from `Barcoded.Gs1`, `Gs1ElementString`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
 
 Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`, `InjectPhysChunk`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Bmp`, `Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
 

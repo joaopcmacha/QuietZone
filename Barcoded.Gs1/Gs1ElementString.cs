@@ -8,12 +8,12 @@ namespace Barcoded
     /// <summary>
     /// The GS1 element strings of one item: a list of Application Identifiers (AI) and values, for example
     /// "(01)09506000134352(10)ABC123(17)261231". Build it with <see cref="Add"/> or read it with <see cref="Parse"/>, check it
-    /// with <see cref="Validate"/>, and encode it with <see cref="QrCodeBarcode.FromElementString"/>.
+    /// with <see cref="Validate"/>, and encode it with <c>QrCodeBarcode.FromElementString</c> (project Barcoded).
     /// </summary>
     public sealed class Gs1ElementString
     {
         /// <summary>Separates a value of variable length from the next AI in raw data (it stands for FNC1).</summary>
-        internal const char Gs = (char)29;
+        public const char Gs = (char)29;
 
         private readonly List<KeyValuePair<string, string>> _elements = new List<KeyValuePair<string, string>>();
 
@@ -84,8 +84,12 @@ namespace Barcoded
             return result;
         }
 
-        /// <summary>Checks a text with or without parentheses and returns the raw data to encode.</summary>
-        internal static string ToValidData(string text, Gs1Validation rules)
+        /// <summary>
+        /// Checks a text with or without parentheses and returns the raw data to encode. Raw data is returned as it is, without the GS at
+        /// the start and at the end. The format and the content of each AI are checked with any <paramref name="rules"/>.
+        /// </summary>
+        /// <exception cref="ArgumentException">The text is null or empty, cannot be split into AIs and values, or the data is not valid.</exception>
+        public static string ToValidData(string text, Gs1Validation rules)
         {
             Gs1ElementString elements = Parse(text);
             elements.Validate(rules).ThrowIfInvalid();

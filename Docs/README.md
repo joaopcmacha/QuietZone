@@ -16,7 +16,7 @@ Knowledge base for the Barcoded library (a continuation of an existing open-sour
 - Project: [[00-Project/Overview]], [[00-Project/Scope]], [[00-Project/Conventions]], [[00-Project/Project-History]], [[00-Project/Progress]]
 - Architecture: [[02-Architecture/System-Overview]], [[02-Architecture/GS1-Engine]], [[02-Architecture/GS1-Rules]] (rule catalogue), [[02-Architecture/ZPL-Output]] (what the code does), [[02-Architecture/ZPL-Language-Reference]] (what the manual says)
 - Applications: [[04-Applications/Barcoded]], [[04-Applications/GS1-Guide]] (usage with examples)
-- Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved), [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link]] (approved, implemented), [[05-Requirements/Change-Requests/CR-002-Implementation-Brief]], [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split]] (approved, not implemented), [[05-Requirements/Change-Requests/CR-003-Implementation-Plan]] (proposed)
+- Requirements: [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]] (proposal, not approved), [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link]] (approved, implemented), [[05-Requirements/Change-Requests/CR-002-Implementation-Brief]], [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split]] (approved, implemented), [[05-Requirements/Change-Requests/CR-003-Implementation-Plan]] (approved, implemented)
 - Audits: [[07-Audits/README]], [[07-Audits/Follow-Up/Proposed-Findings]]
 - Technical debt: [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]
 - Development: [[10-Development/Dependencies]], [[10-Development/Physical-Tests]] (need a printer, pending)
