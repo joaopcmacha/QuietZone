@@ -22,7 +22,15 @@ Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Fr
 
 ## Install
 
-Add a reference to `Barcoded/Barcoded.csproj`. It targets .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2, and its only package is SkiaSharp.
+The library has two projects. Add a reference to the one you need:
+
+| A program that needs to | References | Receives |
+|---|---|---|
+| Read, check or write GS1 data | `Barcoded.Gs1/Barcoded.Gs1.csproj` | `Barcoded.Gs1.dll` |
+| Generate images or ZPL | `Barcoded/Barcoded.csproj` | `Barcoded.dll`, `Barcoded.Gs1.dll`, SkiaSharp |
+| Do both | `Barcoded/Barcoded.csproj` | The same as the row above |
+
+Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `Barcoded`. SkiaSharp is a package of `Barcoded` only; `Barcoded.Gs1` has no dependencies. If you reference the DLL files directly, `Barcoded.dll` also needs `Barcoded.Gs1.dll`.
 
 ## Usage
 
@@ -90,7 +98,8 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 
 ## Repository
 
-- `Barcoded`: the library.
+- `Barcoded`: barcode images, vectors and ZPL.
+- `Barcoded.Gs1`: reading, checking and writing GS1 data.
 - `Barcoded.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
 - `Barcoded.Tests`: the tests. Run them with `dotnet test Barcoded.Tests`.
 - [`Docs`](Docs/README.md): documentation of the project.

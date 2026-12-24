@@ -9,11 +9,11 @@ namespace Barcoded
     /// A GS1 Digital Link URI (GS1 Digital Link Standard 1.1.1): a web address that carries GS1 identifiers, for
     /// example "https://id.gs1.org/01/09506000134352/10/ABC123?17=261231". Build it with the constructor and <see cref="Set"/>,
     /// or read an existing URI with <see cref="Parse"/>; <see cref="ToString"/> gives the URI to put in a QR Code (see
-    /// <see cref="QrCodeBarcode.FromDigitalLink(Gs1DigitalLink, QrErrorCorrection)"/>).
+    /// <c>QrCodeBarcode.FromDigitalLink</c>, in the project Barcoded).
     /// Each value is checked as it is set. The rules between AIs need the complete item, so they are checked by
     /// <see cref="ToString"/>, or before that by <see cref="Validate"/>. An <see cref="ArgumentException"/> says what is wrong.
     /// The output always uses numeric AIs and a 14-digit GTIN, with the query sorted by key, as the canonical form asks.
-    /// shortcut: compressed URIs are not read or written, which is a separate decision (CR-002, phase 9).
+    /// shortcut: compressed URIs are not read or written, because GS1 requires the uncompressed form in QR Codes (CR-002, phase 9).
     /// </summary>
     public sealed class Gs1DigitalLink
     {

@@ -12,12 +12,13 @@
   <ItemGroup>
     <Content Include="Barcoded.ico" />
     <None Include="..\THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\LICENSE" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="gs1-syntax-dictionary.txt" LogicalName="Barcoded.gs1-syntax-dictionary.txt" />
     <InternalsVisibleTo Include="Barcoded.Tests" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Barcoded.Gs1\Barcoded.Gs1.csproj" />
     <PackageReference Include="SkiaSharp" Version="3.119.0" />
   </ItemGroup>
 </Project>
