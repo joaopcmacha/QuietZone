@@ -2,7 +2,7 @@
 title: System overview
 type: architecture
 status: current
-updated: 2026-11-16
+updated: 2026-12-23
 tags:
   - architecture
 ---
@@ -29,6 +29,8 @@ flowchart LR
 4. `ImageWriter` (base class of `LinearBarcode`) provides `SaveToFile` and `SaveImageToFile`; `ImageDpiInjector` writes the DPI into the image bytes.
 
 How these classes are used in detail is in [[04-Applications/Barcoded]]. Internal behaviour of the renderer and of the encoding algorithms was not read in full ([[00-Project/Scope]]).
+
+GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/GS1-Engine]]. `QrCodeBarcode` does not use this flow: it encodes with `QrEncoder` and draws its own image.
 
 ## Shared and per-symbology parts
 

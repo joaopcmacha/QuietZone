@@ -2,7 +2,7 @@
 title: Documentation progress
 type: work-log
 status: current
-updated: 2026-11-16
+updated: 2026-12-23
 tags:
   - project
   - progress
@@ -17,16 +17,23 @@ tags:
 - Project, architecture, application, ZPL, dependency and reference documents written from the sources listed in [[00-Project/Scope]].
 - Findings FIND-001 to FIND-008, FIND-010 and FIND-011 reproduced on a copy of the code outside the project (2026-11-16) and marked "Confirmed"; FIND-009 not reproduced (needs a visual check).
 
+## Done (2026-12-22)
+
+- [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]] approved by the user. Step 0, phase 1 (dictionary and parser), phase 2 (linters), phase 3 (validator), phase 4 (element string and GS1 QR Code), phase 5 (GS1-128), phase 6 (Digital Link on the engine), phase 7 (demo application) and phase 8 (documentation) done.
+- QR, documentation and CR-002 branches joined into `feature/gs1-syntax-engine`.
+
 ## Pending (user decisions or inputs)
 
 - `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]): decided on 2026-11-16 to leave it unchanged; nothing pending.
-- Decide on the four proposed ZPL findings ([[07-Audits/Follow-Up/Proposed-Findings]]).
+- Run the seven physical tests, which need a Zebra printer and a scanner ([[10-Development/Physical-Tests]]).
+- Decide on the proposed ZPL findings P-2 and P-4 ([[07-Audits/Follow-Up/Proposed-Findings]]); P-1 and P-3 are fixed.
 - Decide whether `Manuals/` should be kept out of version control ([[12-References/External-Documentation]]).
 - Sessions from the user's previous computer to complete [[00-Project/Project-History]].
 - Add the new files (`Docs/`, `Manuals/` as the user decides) to Git: the user makes the commits.
 
 ## Next
 
+- CR-002 is implemented. Left: the user decides on compressed Digital Link (phase 9).
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

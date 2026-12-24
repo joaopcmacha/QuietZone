@@ -1,0 +1,392 @@
+# Tests of the AI validation of github.com/gs1/gs1-syntax-engine (Apache-2.0), src/c-lib/ai.c, retrieved 2026-12-22, as data. Column 3 is empty when the check must pass; for "Parentheses" and "Uri" it is the raw data, for "ToUri" the URI with the query sorted, or "error".
+check	elements	error
+DuplicateAi	(400)ABC	
+DuplicateAi	(400)ABC(400)ABC	
+DuplicateAi	(400)ABC(99)DEF(400)ABC	
+DuplicateAi	(99)ABC(400)XYZ(400)XYZ	
+DuplicateAi	(400)ABC(400)AB	x
+DuplicateAi	(400)ABC(400)ABCD	x
+DuplicateAi	(400)ABC(400)ABC(400)XYZ	x
+DuplicateAi	(400)ABC(400)XYZ(400)ABC	x
+DuplicateAi	(400)ABC(400)XYZ(400)XYZ	x
+DuplicateAi	(400)ABC(99)DEF(400)XYZ	x
+DuplicateAi	(99)ABC(400)ABC(400)XYZ	x
+DuplicateAi	(89)ABC(89)ABC(89)ABC	
+DuplicateAi	(89)ABC(89)ABC(89)XYZ	x
+DuplicateAi	(89)ABC(89)XYZ(89)ABC	x
+DuplicateAi	(89)ABC(89)XYZ(89)XYZ	x
+DuplicateAi	(89)ABC(89)AB(89)ABC	x
+DuplicateAi	(89)ABC(89)ABCD(89)ABC	x
+DuplicateAi	(041)X(0414)Y(041)X	
+DuplicateAi	(041)X(0414)Y(041)Z	x
+DuplicateAi	(0414)Y(041)X(04)W(041)Z	x
+Excluded	(01)12345678901231(02)12345678901231	x
+Excluded	(99)ABC123(01)12345678901231(02)12345678901231	x
+Excluded	(01)12345678901231(99)ABC123(02)12345678901231	x
+Excluded	(01)12345678901231(02)12345678901231(99)ABC123	x
+Excluded	(01)12345678901231(255)5412345000150	x
+Excluded	(01)12345678901231(37)123	x
+Excluded	(21)ABC123(235)XYZ	x
+Excluded	(3940)1234(8111)9999	x
+Excluded	(3940)1234(3941)9999	x
+Excluded	(3955)123456(3929)123	x
+Excluded	(3333)333333(3338)030333	x
+Excluded	(01)12345678901231(3333)333333(3338)030333	x
+Excluded	(3338)030333(3333)333333	x
+Excluded	(3300)000000(3333)333333(3338)030333	x
+MissingRequired	(02)12345678901231	x
+MissingRequired	(02)12345678901231(37)123	x
+MissingRequired	(99)AAA(02)12345678901231(37)123	x
+MissingRequired	(02)12345678901231(99)AAA(37)123	x
+MissingRequired	(02)12345678901231(37)123(99)AAA	x
+MissingRequired	(02)12345678901231(37)123(00)123456789012345675	
+MissingRequired	(91)XXX(02)12345678901231(92)YYY(37)123(93)ZZZ(00)123456789012345675	
+MissingRequired	(21)ABC123	x
+MissingRequired	(21)ABC123(01)12345678901231	
+MissingRequired	(21)ABC123(8006)123456789012310510	
+MissingRequired	(01)12345678901231(250)ABC123	x
+MissingRequired	(01)12345678901231(21)XYZ999(250)ABC123	
+MissingRequired	(01)12345678901231(3925)12599	x
+MissingRequired	(01)12345678901231(3925)12599(30)123	
+MissingRequired	(01)12345678901231(3925)12599(3100)654321	
+MissingRequired	(01)12345678901231(3925)12599(3105)654321	
+MissingRequired	(01)12345678901231(3925)12599(3160)654321	
+MissingRequired	(01)12345678901231(3925)12599(3165)654321	
+MissingRequired	(01)12345678901231(3925)12599(3295)654321	
+MissingRequired	(01)12345678901231(3925)12599(3500)654321	
+MissingRequired	(01)12345678901231(3925)12599(3575)654321	
+MissingRequired	(01)12345678901231(3925)12599(3600)654321	
+MissingRequired	(01)12345678901231(3925)12599(3695)654321	
+MissingRequired	(8030)DIGSIGNATURE	x
+MissingRequired	(8030)DIGSIGNATURE(00)123456789012345675	
+MissingRequired	(8030)DIGSIGNATURE(01)12345678901231	x
+MissingRequired	(8030)DIGSIGNATURE(01)12345678901231(21)ABC123	
+MissingRequired	(8030)DIGSIGNATURE(253)1234567890128X	
+MissingRequired	(8030)DIGSIGNATURE(255)12345678901280	
+MissingRequired	(8030)DIGSIGNATURE(8003)01234567890128X	
+MissingRequired	(8030)DIGSIGNATURE(8004)01234567890	
+MissingRequired	(8030)DIGSIGNATURE(8006)123456789012310102	x
+MissingRequired	(8030)DIGSIGNATURE(8006)123456789012310102(21)ABC123	
+MissingRequired	(8030)DIGSIGNATURE(8010)1234567890	x
+MissingRequired	(8030)DIGSIGNATURE(8010)1234567890(8011)123456789012	
+MissingRequired	(8030)DIGSIGNATURE(8017)123456789012345675	
+MissingRequired	(8030)DIGSIGNATURE(8018)123456789012345675	
+MissingRequired	(253)1234567890128	
+MissingRequired	(253)1234567890128(8030)ABCD1234	x
+MissingRequired	(253)1234567890128X(8030)ABCD1234	
+MissingRequired	(255)1234567890128	
+MissingRequired	(255)1234567890128(8030)ABCD1234	x
+MissingRequired	(255)12345678901280(8030)ABCD1234	
+MissingRequired	(8003)01234567890128	
+MissingRequired	(8003)01234567890128(8030)ABCD1234	x
+MissingRequired	(8003)01234567890128X(8030)ABCD1234	
+Value	(00)123456789012345675	
+Value	(00)A23456789012345675	A non-digit character was found where a digit is expected.
+Value	(10) 	A non-CSET 82 character was found where a CSET 82 character is expected.
+Value	(8010)123456_	A non-CSET 39 character was found where a CSET 39 character is expected.
+Value	(8030)ABC:123	A non-CSET 64 character was found where a CSET 64 character is expected.
+Value	(8030)12=	Incorrect number of CSET 64 pad characters.
+Value	(8030)12345	The CSET 64 data has a length that no encoding produces.
+Value	(8030)123=	The final CSET 64 character has unused bits that are not zero.
+Value	(8030)12w=	
+Value	(00)123456789012345670	The numeric check digit is incorrect.
+Value	(00)123456789012345675	
+Value	(8013)123456ABXX	The alphanumeric check-character pair are incorrect.
+Value	(8013)A	The component is too short to perform an alphanumeric check character pair calculation.
+Value	(401)123	The component is shorter than the minimum length GS1 Company Prefix.
+Value	(7023)12A4	The GS1 Company Prefix is invalid.
+Value	(7040)1AB=	The Importer Index is an invalid character.
+Value	(8001)12340000012311	A non-zero value is required.
+Value	(8003)112345678901281234567890123456	A zero is required.
+Value	(8011)023456789012	A zero prefix is not permitted.
+Value	(4321)2	A "0" or "1" is required.
+Value	(8001)12341234512321	The winding direction must be either "0", "1" or "9".
+Value	(426)987	A valid ISO 3166 three-digit country code is required.
+Value	(7030)987ABC	A valid ISO 3166 three-digit country code or "999" is required.
+Value	(4307)AA	A valid ISO 3166 two-character country code is required.
+Value	(3910)9870	A valid ISO 4217 three-digit currency code is required.
+Value	(8007)FR1234	The IBAN is too short.
+Value	(8007)FR12_45678901234	The IBAN contains an invalid character.
+Value	(8007)AB12345678901234	The IBAN must start with a valid ISO 3166 two-character country code.
+Value	(8007)FR12345678901234	The IBAN is invalid since the check characters are incorrect.
+Value	(4326)201300	The date contains an illegal month of the year.
+Value	(4326)201200	The date contains an illegal day of the month.
+Value	(4324)2012252400	The time contains an illegal hour.
+Value	(4324)2012252360	The time contains an illegal minute.
+Value	(8008)201225230060	The time contains an illegal seconds.
+Value	(8026)123456789012310099	The piece number must not have a value of zero.
+Value	(8026)123456789012310100	The piece total must not have a value of zero.
+Value	(8026)123456789012310302	The piece number must not exceed the piece total.
+Value	(4300)ABC%0g	The input contains an invalid percent hex-encoding "%hh" sequence.
+Value	(8112)201234561234560123456	The coupon's Format Code must be "0" or "1".
+Value	(8112)0	The coupon's Funder VLI is missing.
+Value	(8112)07	The coupon's Funder VLI must be "0" to "6".
+Value	(8112)01123456	The coupon's Funder is shorter than what is indicated by its VLI.
+Value	(8112)00123456	The coupon's Offer Code is shorter than the required six digits.
+Value	(8112)00123456123456	The coupon's Serial Number VLI is missing.
+Value	(8112)001234561234560	The coupon's Serial Number is shorter than what is indicated by its VLI.
+Value	(8110)71234567890123	The coupon's primary GS1 Company Prefix VLI must be "0" to "6".
+Value	(8110)012345	The coupon's primary GS1 Company Prefix is shorter than what is indicated by its VLI.
+Value	(8110)0123456123456	The coupon's Save Value VLI is missing.
+Value	(8110)01234561234560	The coupon's Save Value VLI must be "1" to "5".
+Value	(8110)01234561234561	The coupon's Save Value is shorter than what is indicated by its VLI.
+Value	(8110)012345612345611	The coupon's primary purchase Requirement VLI is missing.
+Value	(8110)0123456123456116123456	The coupon's primary purchase Requirement VLI must be "1" to "5".
+Value	(8110)0123456123456111	The coupon's primary purchase Requirement is shorter than what is indicated by its VLI.
+Value	(8110)01234561234561111	The coupon's primary purchase Requirement Code is missing.
+Value	(8110)012345612345611115	The coupon's primary purchase Requirement Code must be "0" to "4" or "9".
+Value	(8110)012345612345611119	The coupon's primary purchase Family Code is shorter than the required three digits.
+Value	(8110)0123456123456111101231	The coupon's Additional Purchase Rules Code is missing.
+Value	(8110)01234561234561111012314	The coupon's Additional Purchase Rules Code must be "0" to "3".
+Value	(8110)01234561234561111012310	The coupon's second purchase Requirement VLI is missing.
+Value	(8110)012345612345611110123106123456	The coupon's second purchase Requirement VLI must be "1" to "5".
+Value	(8110)012345612345611110123101	The coupon's second purchase Requirement is shorter than what is indicated by its VLI.
+Value	(8110)0123456123456111101231011	The coupon's second purchase Requirement Code is missing.
+Value	(8110)01234561234561111012310115	The coupon's second purchase Requirement Code must be "0" to "4" or "9".
+Value	(8110)01234561234561111012310119	The coupon's second purchase Family Code is shorter than the required three digits.
+Value	(8110)01234561234561111012310110123	The coupon's second purchase GS1 Company Prefix VLI is missing.
+Value	(8110)0123456123456111101231011012371234567890123	The coupon's second purchase GS1 Company Prefix VLI must be "0" to "6" or "9".
+Value	(8110)012345612345611110123101101230	The coupon's second purchase GS1 Company Prefix is shorter than what is indicated by its VLI.
+Value	(8110)0123456123456111101232	The coupon's third purchase Requirement VLI is missing.
+Value	(8110)01234561234561111012320	The coupon's third purchase Requirement VLI must be "1" to "5".
+Value	(8110)01234561234561111012321	The coupon's third purchase Requirement is shorter than what is indicated by its VLI.
+Value	(8110)012345612345611110123211	The coupon's third purchase Requirement Code is missing.
+Value	(8110)0123456123456111101232115	The coupon's third purchase Requirement Code must be "0" to "4" or "9".
+Value	(8110)0123456123456111101232110	The coupon's third purchase Family Code is shorter than the required three digits.
+Value	(8110)0123456123456111101232110123	The coupon's third purchase GS1 Company Prefix VLI is missing.
+Value	(8110)012345612345611110123211012371234567890123	The coupon's third purchase GS1 Company Prefix VLI must be "0" to "6" or "9".
+Value	(8110)01234561234561111012321101230	The coupon's third purchase GS1 Company Prefix is shorter than what is indicated by its VLI.
+Value	(8110)0123456123456111101233	The coupon's expiration date is too short for YYMMDD format.
+Value	(8110)0123456123456111101233200010	The coupon's expiration date is invalid.
+Value	(8110)0123456123456111101234	The coupon's start date is too short to YYMMDD format.
+Value	(8110)0123456123456111101234200010	The coupon's start date is invalid.
+Value	(8110)01234561234561111012335006064500607	The coupon's expiration date precede the start date.
+Value	(8110)0123456123456111101236	The coupon's Retailer GCP/GLN VLI is missing.
+Value	(8110)01234561234561111012360	The coupon's Retailer GCP/GLN VLI must be "1" to "7".
+Value	(8110)01234561234561111012361	The coupon's Retailer GCP/GLN is shorter than what is indicated by its VLI.
+Value	(8110)0123456123456111101239	The coupon's Save Value Code is missing.
+Value	(8110)01234561234561111012393	The coupon's Save Value Code must be "0", "1", "2", "5" or "6".
+Value	(8110)01234561234561111012390	The coupon's Save Value Applies to Item is missing.
+Value	(8110)012345612345611110123903	The coupon's Save Value Applies to Item must be "0" to "2".
+Value	(8110)012345612345611110123900	The coupon's Store Coupon Flag is missing.
+Value	(8110)0123456123456111101239000	The coupon's Don't Multiply Flag is missing.
+Value	(8110)01234561234561111012390002	The coupon's Don't Multiply Flag must be "0" or "1".
+Value	(8110)012345612345611110123900000	The coupon contains excess data after the recognised optional fields.
+Value	(4309)18000000010000000000	The latitude is outside of the range "0000000000" to "1800000000".
+Value	(4309)00000000003600000001	The longitude is outside of the range "0000000000" to "3600000000".
+Value	(4309)42949672960000000000	The latitude is outside of the range "0000000000" to "1800000000".
+Value	(4309)00000000009999999999	The longitude is outside of the range "0000000000" to "3600000000".
+Value	(4330)000000X	Only hyphens are permitted.
+Value	(7252)5	A valid ISO/IEC 5218 biological sex code required.
+Value	(7258)111	The data must have the format "<pos>/<end>".
+Value	(7258)0/3	A zero prefix is not permitted.
+Value	(7258)2/1	The position number must not exceed the end number.
+Value	(01)95012345678903(3103)000123	
+Value	(01)95012345678902(3103)000123	The numeric check digit is incorrect.
+Value	(01)95012345678903(11)131313	The date contains an illegal month of the year.
+Parentheses	(01)12345678901231	0112345678901231
+Parentheses	(10)12345	1012345
+Parentheses	(01)12345678901231(10)12345	01123456789012311012345
+Parentheses	(3100)123456(10)12345	31001234561012345
+Parentheses	(10)12345(11)991225	1012345<GS>11991225
+Parentheses	(3900)12345(11)991225	390012345<GS>11991225
+Parentheses	(10)12345\(11)991225	1012345(11)991225
+Parentheses	(10)12345\(	1012345(
+Parentheses	(235)ABC	235ABC
+Parentheses	(01)12345678901231(235)XYZ	0112345678901231235XYZ
+Parentheses	(01)12345678901231(235)XYZ(10)BATCH	0112345678901231235XYZ<GS>10BATCH
+Parentheses	(235)ABCDEFGHIJKLMNOPQRSTUVWXYZ12	235ABCDEFGHIJKLMNOPQRSTUVWXYZ12
+Parentheses	(235)ABCDEFGHIJKLMNOPQRSTUVWXYZ123	error
+Parentheses	(10)(11)98765	error
+Parentheses	(10)12345(11)	error
+Parentheses	(1A)12345	error
+Parentheses	1(12345	error
+Parentheses	12345	error
+Parentheses	()12345	error
+Parentheses	(1)12345	error
+Parentheses	(12345)12345	error
+Parentheses	(15	error
+Parentheses	(1	error
+Parentheses	(	error
+Parentheses	(01)123456789012312(10)12345	error
+Parentheses	(10)12345^	error
+Parentheses	(17)9(90)217	error
+Raw		x
+Raw	891234	x
+Raw	991234	
+Raw	99~ABC	x
+Raw	99ABC~	x
+Raw	0112345678901231	
+Raw	01A2345678901231	x
+Raw	011234567890123A	x
+Raw	0112345678901234	x
+Raw	011234567890123	x
+Raw	01123456789012312	x
+Raw	0112345678901231<GS>	
+Raw	011234567890123<GS>	x
+Raw	01123456789012345<GS>	x
+Raw	01123456789012345<GS>991234	x
+Raw	0112345678901231991234	
+Raw	0112345678901231<GS>991234	
+Raw	2421	
+Raw	24212	
+Raw	242123	
+Raw	2421234	
+Raw	24212345	
+Raw	242123456	
+Raw	242123456<GS>10ABC123	
+Raw	242123456<GS>	
+Raw	2421234567	x
+Raw	81111234	
+Raw	8111123	x
+Raw	811112345	x
+Raw	81111234<GS>10ABC123	
+Raw	800112341234512398	
+Raw	80011234123451239	x
+Raw	8001123412345123981	x
+Raw	800112341234512398<GS>0112345678901231	
+Raw	80011234123451239<GS>0112345678901231	x
+Raw	8001123412345123981<GS>01123456789012312	x
+Raw	7007211225211231	
+Raw	7007211225	
+Raw	70072112252	x
+Raw	700721122521	x
+Raw	7007211225211	x
+Raw	70072112252112	x
+Raw	700721122521123	x
+Raw	70072112252212311	x
+Raw	800302112345678900ABC	
+Raw	800302112345678901ABC	x
+Raw	800302112345678900	
+Raw	800302112345678900<GS>10ABC123	
+Raw	800302112345678900ABCDEFGHIJKLMNOP	
+Raw	800302112345678900ABCDEFGHIJKLMNOPQ	x
+Raw	7230121234567890123456789012345678	
+Raw	72301212345678901234567890123456789	x
+Raw	7230123	
+Raw	723012	x
+Raw	235ABC	
+Raw	235ABCDEFGHIJKLMNOPQRSTUVWXYZ12	
+Raw	235ABCDEFGHIJKLMNOPQRSTUVWXYZ123	x
+Raw	0112345678901231235XYZ	
+Raw	0112345678901231235XYZ<GS>10BATCH	
+Raw	423	x
+Raw	4235	x
+Raw	42352	x
+Raw	423528	
+Raw	4235285	x
+Raw	42352852	x
+Raw	423528528	
+Raw	4235285285	x
+Raw	42352852852	x
+Raw	423528528528	
+Raw	4235285285285	x
+Raw	42352852852852	x
+Raw	423528528528528	
+Raw	4235285285285285	x
+Raw	42352852852852852	x
+Raw	423528528528528528	
+Raw	4235285285285285285	x
+Raw	891234	x
+Uri	http://a	error
+Uri	http://a/b	error
+Uri	http://a/00/006141411234567890	00006141411234567890
+Uri	HTTP://a/00/006141411234567890	00006141411234567890
+Uri	https://a/00/006141411234567890	00006141411234567890
+Uri	HTTPS://a/00/006141411234567890	00006141411234567890
+Uri	https://00/006141411234567890	error
+Uri	https://a/01/12312312312333	0112312312312333
+Uri	https://xn--fsq.xn--0zwm56d/01/12312312312333	0112312312312333
+Uri	https://a./01/12312312312333	0112312312312333
+Uri	https://a:65535/01/12312312312333	0112312312312333
+Uri	https://192.0.2.1/01/12312312312333	0112312312312333
+Uri	https://3232235777/01/12312312312333	0112312312312333
+Uri	https://0300.0250.01.01/01/12312312312333	0112312312312333
+Uri	https://0xC0.0xA8.0x01.0x01/01/12312312312333	0112312312312333
+Uri	https://a/01/12312312312333<bad	error
+Uri	https://a/01/12312312312333>bad	error
+Uri	https://a/01/12312312312333{bad	error
+Uri	https://a/01/12312312312333}bad	error
+Uri	https://a/01/12312312312333\bad	error
+Uri	https://a/01/12312312312333^bad	error
+Uri	https://a/01/12312312312333`bad	error
+Uri	https://a/stem/00/006141411234567890	00006141411234567890
+Uri	https://a/more/stem/00/006141411234567890	00006141411234567890
+Uri	https://a/00/faux/00/006141411234567890	00006141411234567890
+Uri	https://a/gtin/12312312312333	0112312312312333
+Uri	https://a/gtin/12312312312333/ser/ABC123	011231231231233321ABC123
+Uri	https://a/sscc/006141411234567890	00006141411234567890
+Uri	https://a/zzz/12312312312333	error
+Uri	https://a/cps/12312312312333	error
+Uri	https://a/01/2112345678900	0102112345678900
+Uri	https://a/01/416000336108	0100416000336108
+Uri	https://a/01/02345673	0100000002345673
+Uri	https://a/8004/9520614141234567?01=2112345678900	80049520614141234567<GS>0102112345678900
+Uri	https://a/8004/9520614141234567?01=02345673	80049520614141234567<GS>0100000002345673
+Uri	https://a/8004/9520614141234567?01=09521234543213	80049520614141234567<GS>0109521234543213
+Uri	https://a/01/12312312312333/22/TEST/10/ABC/21/XYZ	011231231231233322TEST<GS>10ABC<GS>21XYZ
+Uri	https://a/01/12312312312333/235/TEST	0112312312312333235TEST
+Uri	https://a/253/1231231231232	2531231231231232
+Uri	https://a/253/1231231231232TEST5678901234567	2531231231231232TEST5678901234567
+Uri	https://a/253/1231231231232TEST56789012345678	error
+Uri	https://a/8018/123456789012345675/8019/123	8018123456789012345675<GS>8019123
+Uri	https://a/stem/00/006141411234567890?	00006141411234567890
+Uri	https://a/01/12312312312333?99=ABC&98=XYZ	011231231231233399ABC<GS>98XYZ
+Uri	https://a/01/12312312312333?99=	error
+Uri	https://a/01/12312312312333?99=ABC&999=faux	error
+Uri	https://a/01/12312312312333?99=ABC&unknown=666&98=XYZ	011231231231233399ABC<GS>98XYZ
+Uri	https://a/01/12312312312333?unknown=666&99=ABC&98=XYZ	011231231231233399ABC<GS>98XYZ
+Uri	https://a/01/12312312312333?99=ABC&98=XYZ&unknown=666	011231231231233399ABC<GS>98XYZ
+Uri	https://a/01/12312312312333?unknown1=555&99=ABC&unknown2=666&98=XYZ&unknown3=777	011231231231233399ABC<GS>98XYZ
+Uri	https://id.gs1.org/01/09520123456788	0109520123456788
+Uri	https://brand.example.com/01/9520123456788	0109520123456788
+Uri	https://brand.example.com/some-extra/pathinfo/01/9520123456788	0109520123456788
+Uri	https://id.gs1.org/01/09520123456788/22/2A	0109520123456788222A
+Uri	https://id.gs1.org/01/09520123456788/10/ABC123	010952012345678810ABC123
+Uri	https://id.gs1.org/01/09520123456788/21/12345	01095201234567882112345
+Uri	https://id.gs1.org/01/09520123456788/10/ABC1/21/12345?17=180426	010952012345678810ABC1<GS>2112345<GS>17180426
+Uri	https://id.gs1.org/01/09520123456788?3103=000195	01095201234567883103000195
+Uri	https://example.com/01/9520123456788?3103=000195&3922=0299&17=201225	0109520123456788310300019539220299<GS>17201225
+Uri	https://example.com/01/09520123456788?3103=000195&3922=0299&17=201225	0109520123456788310300019539220299<GS>17201225
+Uri	https://id.gs1.org/01/9520123456788?3103=000195&3922=0299&17=201225	0109520123456788310300019539220299<GS>17201225
+Uri	https://id.gs1.org/01/09520123456788?3103=000195&3922=0299&17=201225	0109520123456788310300019539220299<GS>17201225
+Uri	https://id.gs1.org/01/9520123456788?17=201225&3103=000195&3922=0299	010952012345678817201225310300019539220299
+Uri	https://id.gs1.org/01/09520123456788?17=201225&3103=000195&3922=0299	010952012345678817201225310300019539220299
+Uri	https://id.gs1.org/00/952012345678912345	00952012345678912345
+Uri	https://id.gs1.org/00/952012345678912345?02=09520123456788&37=25&10=ABC123	0095201234567891234502095201234567883725<GS>10ABC123
+Uri	https://id.gs1.org/414/9520123456788	4149520123456788
+Uri	https://id.gs1.org/414/9520123456788/254/32a%2Fb	414952012345678825432a/b
+Uri	https://example.com/8004/9520614141234567?01=09520123456788	80049520614141234567<GS>0109520123456788
+Uri	https://id.gs1.org/01/09520123456788/235/XYZ?10=ABC123	0109520123456788235XYZ<GS>10ABC123
+Uri	https://example.com/01/09520123456788/89/ABC123?99=XYZ	error
+Uri	https://example.com/01/09520123456788?99=XYZ&89=ABC123	error
+Uri	https://a/01//12312312312333	error
+Uri	https://a/01/1231231231233%003	error
+Uri	https://a/01/12312312312333?99=ABC%00DEF	error
+Uri	https://a/01/12312312312333?99=A+B	error
+Uri	https://a/01/12312312312333/10/A+B	011231231231233310A+B
+Uri	https://a/01/12312312312333/99/ABC	error
+ToUri	(01)12312312312326(21)abc123	https://id.gs1.org/01/12312312312326/21/abc123
+ToUri	(01)12312312312326(21)abc123	https://example.com/01/12312312312326/21/abc123
+ToUri	(01)12312312312326(22)ABC(10)DEF(21)GHI	https://example.com/01/12312312312326/22/ABC/10/DEF/21/GHI
+ToUri	(01)12312312312326(22)ABC(10)DEF(21)GHI(95)INT	https://example.com/01/12312312312326/22/ABC/10/DEF/21/GHI?95=INT
+ToUri	(21)XYZ(01)12312312312333(10)ABC123(99)XYZ	https://example.com/01/12312312312333/10/ABC123/21/XYZ?99=XYZ
+ToUri	(99)XYZ789	error
+ToUri	(01)12312312312333(10)ABC+123(99)XYZ+QWERTY	https://example.com/01/12312312312333/10/ABC%2B123?99=XYZ%2BQWERTY
+ToUri	(8017)795260646688514634(99)000001(253)9526064000028000001	https://example.com/8017/795260646688514634?253=9526064000028000001&99=000001
+ToUri	(253)9526064000028000001(99)000001(8017)795260646688514634	https://example.com/253/9526064000028000001?8017=795260646688514634&99=000001
+ToUri	(98)ABC(253)9526064000028000001(99)000001(8017)795260646688514634	https://example.com/253/9526064000028000001?8017=795260646688514634&98=ABC&99=000001
+ToUri	(253)9526064000028000001(99)000001(01)12312312312326(10)DEF(95)INT	https://example.com/253/9526064000028000001?01=12312312312326&10=DEF&95=INT&99=000001
+ToUri	(01)12312312312326(01)12312312312326(10)ABC123(99)XYZ789	https://example.com/01/12312312312326/10/ABC123?99=XYZ789
+ToUri	(01)12312312312326(10)ABC123(10)ABC123(99)XYZ789	https://example.com/01/12312312312326/10/ABC123?99=XYZ789
+ToUri	(01)12312312312326(10)ABC123(99)XYZ789(99)XYZ789	https://example.com/01/12312312312326/10/ABC123?99=XYZ789
+ToUri	(8010)0200(3133)333333(3300)000000(99)57(3133)333333(3300)000000(01)04065093955756(10)0(3133)333333(3300)000000(01)04065093955756	https://example.com/8010/0200?01=04065093955756&10=0&3133=333333&3300=000000&99=57
+ToUri	(01)12312312312326(99)000001(8200)http://example.com(95)INT	error
+ToUri	(01)12312312312326(235)TPX9526064(99)000001(22)ABC(95)INT	error
+ToUri	(01)12312312312326(22)ABC(10)DEF(99)000001(235)TPX9526064(95)INT	error
+ToUri	(01)12312312312326	https://example.com/01/12312312312326
+Uri	ftp://	error
+Uri	http://	error
+Uri	http:///	error
+Uri	http://a/	error
+Uri	http://a/b/	error

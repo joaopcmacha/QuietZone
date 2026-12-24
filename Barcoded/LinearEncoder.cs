@@ -89,6 +89,11 @@ namespace Barcoded
         /// </summary>
         internal abstract ILinearValidator BarcodeValidator { get; }
 
+        /// <summary>
+        /// GS1-128 text for the human readable line (AIs in parentheses, no separators); null for the other symbologies.
+        /// </summary>
+        internal virtual string Gs1HumanReadable => null;
+
         private string _humanReadableValue = "";
         /// <summary>
         /// The human readable value.

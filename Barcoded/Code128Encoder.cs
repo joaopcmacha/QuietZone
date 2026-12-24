@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Barcoded
 {
@@ -56,12 +57,17 @@ namespace Barcoded
 
         internal override ILinearValidator BarcodeValidator { get; } = new Code128Validator();
 
+        // Not Gs1ElementString.ToString(), which escapes a "(" inside a value.
+        internal override string Gs1HumanReadable =>
+            _isGs1 ? string.Concat(Gs1ElementString.Parse(EncodedValue).Elements.Select(e => "(" + e.Key + ")" + e.Value)) : null;
+
         protected override void Encode(string barcodeValue)
         {
             ZplEncode = "";
             LoadCode128Symbology();
             LoadSymbologyPattern();
-            AnalyseSection(barcodeValue, 0, Code128Subset.Null);
+            // GS1: a leading GS is already the start FNC1 and a trailing FNC1 is not allowed, so both are dropped.
+            AnalyseSection(_isGs1 ? barcodeValue.Trim('\u001D') : barcodeValue, 0, Code128Subset.Null);
         }
 
         /// <summary>
@@ -83,6 +89,22 @@ namespace Barcoded
 
                 switch (asciiCode)
                 {
+                    case 29 when _isGs1 && position > 0: // GS1 separator (GS): encoded as FNC1, which exists in every subset, so the current subset is kept.
+
+                        if (position > startPosition)
+                        {
+                            if (currentSubset == Code128Subset.Null)
+                            {
+                                currentSubset = StartSubset;
+                            }
+                            EncodeSection(lastSubset, currentSubset, barcodeValue.Substring(startPosition, position - startPosition));
+                            lastSubset = currentSubset;
+                        }
+
+                        AddFnc1();
+                        AnalyseSection(barcodeValue, position + 1, lastSubset);
+                        return;
+
                     case var code when code <= 31: // Control characters that are only supported by subset A.
 
                         if (currentSubset == Code128Subset.Null | currentSubset == Code128Subset.A)
@@ -118,11 +140,11 @@ namespace Barcoded
                             break;
                         }
 
-                        int subsetCSequence = GetSubsetCSequenceCount(barcodeValue, position);
+                        int subsetCSequence = GetSubsetCSequenceCount(barcodeValue, position, lastSubset == Code128Subset.C && position == startPosition);
 
                         if (subsetCSequence >= 1)
                         {
-                            if (position >= 1)
+                            if (position > startPosition)   // Only when there are pending characters; an empty section would still add a subset change symbol.
                             {
                                 if (currentSubset == Code128Subset.Null)
                                 {
@@ -162,8 +184,9 @@ namespace Barcoded
         /// </summary>
         /// <param name="barcodeValue"></param>
         /// <param name="startPosition"></param>
+        /// <param name="alreadyInSubsetC">True when the previous section is subset C (e.g. right after an FNC1 separator), so staying in C costs no symbol.</param>
         /// <returns>Number of concurrent digits.</returns>
-        private static int GetSubsetCSequenceCount(string barcodeValue, int startPosition)
+        private int GetSubsetCSequenceCount(string barcodeValue, int startPosition, bool alreadyInSubsetC)
         {
             int numberSequenceCount = 0;
             bool startSubsetC = false;
@@ -189,11 +212,20 @@ namespace Barcoded
                 }
                 else
                 {
+                    // A GS1 separator (FNC1) follows: FNC1 exists in subset C and the next AI is numeric, so treat it like the end of the barcode.
+                    if (_isGs1 && asciiCode == 29)
+                    {
+                        endSubsetC = true;
+                    }
                     break;
                 }
             }
 
-            if (startSubsetC && endSubsetC && (numberSequenceCount % 2) == 0)                       // The complete barcode should be encoded as subset C
+            if (alreadyInSubsetC && numberSequenceCount >= 2)                                       // Already in subset C: keep every digit pair in C
+            {
+                returnCount = numberSequenceCount - (numberSequenceCount % 2);
+            }
+            else if (startSubsetC && endSubsetC && (numberSequenceCount % 2) == 0)                  // The complete barcode should be encoded as subset C
             {
                 returnCount = numberSequenceCount;
             }
@@ -221,20 +253,24 @@ namespace Barcoded
         /// <param name="sectionValue"></param>
         public void EncodeSection(Code128Subset lastSubset, Code128Subset sectionSubset, string sectionValue)
         {
-            // Add the subset select or change control symbol to the encode
-            string character = GetSubsetAsString(sectionSubset);
-            int symbol = _symbologyCharEncode[GetSubsetAsString(lastSubset) + GetSubsetAsString(sectionSubset)];
-            LinearPattern symbolPattern = _patternDictionary[symbol];
-            AddSymbolToEncode(character, 1, symbol, symbolPattern);
-            ZplEncode +=  GetZplFunction(GetSubsetAsString(lastSubset) + GetSubsetAsString(sectionSubset));
-            
+            string character;
+            int symbol;
+            LinearPattern symbolPattern;
+
+            // Add the subset select or change control symbol to the encode (none when an FNC1 separator kept the same subset)
+            if (lastSubset != sectionSubset)
+            {
+                character = GetSubsetAsString(sectionSubset);
+                symbol = _symbologyCharEncode[GetSubsetAsString(lastSubset) + GetSubsetAsString(sectionSubset)];
+                symbolPattern = _patternDictionary[symbol];
+                AddSymbolToEncode(character, 1, symbol, symbolPattern);
+                ZplEncode += GetZplFunction(GetSubsetAsString(lastSubset) + GetSubsetAsString(sectionSubset));
+            }
+
             // Add FNC1 symbol if GS1-128 Barcode
             if (lastSubset == Code128Subset.Null && _isGs1)
             {
-                symbol = _symbologyCharEncode["FNC1"];
-                symbolPattern = _patternDictionary[symbol];
-                AddSymbolToEncode("F1", 1, symbol, symbolPattern);
-                ZplEncode += GetZplFunction("FNC1");
+                AddFnc1();
             }
 
             if (sectionSubset == Code128Subset.C)    //Subset C encoder
@@ -264,11 +300,22 @@ namespace Barcoded
                     }
                     else
                     {
-                        ZplEncode += character;
+                        // ZPL uses these three characters for its own commands; ^BC data has a code for each.
+                        ZplEncode += character == ">" ? ">0" : character == "^" ? "><" : character == "~" ? ">=" : character;
                     }
                     
                 }
             }
+        }
+
+        /// <summary>
+        /// Adds an FNC1 symbol to the encode (GS1-128 start marker and field separator).
+        /// </summary>
+        private void AddFnc1()
+        {
+            int symbol = _symbologyCharEncode["FNC1"];
+            AddSymbolToEncode("F1", 1, symbol, _patternDictionary[symbol]);
+            ZplEncode += GetZplFunction("FNC1");
         }
 
         /// <summary>

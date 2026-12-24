@@ -190,7 +190,7 @@ namespace Barcoded
         /// Rotates the image clockwise by 90, 180 or 270 degrees.
         /// </summary>
         /// <returns>A new rotated bitmap, or null when degrees is 0.</returns>
-        private static SKBitmap Rotate(SKBitmap source, int degrees)
+        internal static SKBitmap Rotate(SKBitmap source, int degrees)
         {
             if (degrees == 0)
             {
@@ -229,9 +229,10 @@ namespace Barcoded
             }
 
             // If the human readable is set to a visible position, but has no value, take the barcode value
-            if (string.IsNullOrWhiteSpace(linearEncoder.HumanReadableValue))
+            string text = linearEncoder.HumanReadableValue;
+            if (string.IsNullOrWhiteSpace(text))
             {
-                linearEncoder.HumanReadableValue = linearEncoder.EncodedValue;
+                text = linearEncoder.Gs1HumanReadable ?? (linearEncoder.HumanReadableValue = linearEncoder.EncodedValue);
             }
 
             // Calculate the barcode image width from the minimum width multiplied by the x-dimension
@@ -241,7 +242,7 @@ namespace Barcoded
             int humanReadableFontSizeOriginal = (int)linearEncoder.HumanReadableFontSize;
 
             // Adjust the human readable font size so that the value does not exceed the width of the barcode image
-            linearEncoder.HumanReadableFontSize = ImageHelpers.GetSizedFontForWidth(linearEncoder.HumanReadableValue, barcodeWidth, linearEncoder.Dpi, linearEncoder.HumanReadableFont);
+            linearEncoder.HumanReadableFontSize = ImageHelpers.GetSizedFontForWidth(text, barcodeWidth, linearEncoder.Dpi, linearEncoder.HumanReadableFont);
 
             // Set the human readable font size changed flag, if size different from original
             if (humanReadableFontSizeOriginal != (int)linearEncoder.HumanReadableFontSize)
@@ -250,7 +251,7 @@ namespace Barcoded
             }
 
             // Measure the value label text size, based on the font provided
-            SKSize labelTextSize = ImageHelpers.GetStringElementSize(linearEncoder.HumanReadableValue, linearEncoder.HumanReadableFont, linearEncoder.HumanReadableFontSize, linearEncoder.Dpi);
+            SKSize labelTextSize = ImageHelpers.GetStringElementSize(text, linearEncoder.HumanReadableFont, linearEncoder.HumanReadableFontSize, linearEncoder.Dpi);
 
             // Create a new bitmap image for the label value text based on the calculated dimensions
             humanReadableElement.UpdateImage(
@@ -270,7 +271,7 @@ namespace Barcoded
                 {
                     using (SKPaint paint = new SKPaint { Color = SKColors.Black, IsAntialias = true })
                     {
-                        labelValueGraphics.DrawText(linearEncoder.HumanReadableValue, 1, 1 + font.Size, font, paint);
+                        labelValueGraphics.DrawText(text, 1, 1 + font.Size, font, paint);
                     }
                 }
 

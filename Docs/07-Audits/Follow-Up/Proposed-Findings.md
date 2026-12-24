@@ -19,7 +19,8 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 - Observed: `Ean13` with `5901234123457` gives `90123412345` (11 digits), and with `590123412345` also `90123412345`.
 - Manual (page 109): `^BE` field data is exactly 12 characters and is padded on the left with zeros.
 - Consequence if the string is used as `^BE` data: the printer would receive 11 digits and pad a leading `0`, so the printed number would differ from the intended one. Not verified on a printer.
-- Source: the loop in [Ean138Encoder.cs](../../../Barcoded/Ean138Encoder.cs) starts at position 1 for EAN-13 and adds only those digits to `ZplEncode`.
+- Source: the loop in [Ean138Encoder.cs](../../../Barcoded/Ean138Encoder.cs) started at position 1 for EAN-13 and added only those digits to `ZplEncode`.
+- Fixed on 2026-12-23, approved by the user: the string has the 12 digits. Not verified on a printer: [[10-Development/Physical-Tests]], PT-07.
 
 ## P-2. Code 39 with check digit: the ZPL string has no check information
 
@@ -32,6 +33,7 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 - Observed: `A>B` gives `>:A>B`.
 - Manual (pages 95 and 96): `>` followed by a character is an invocation code inside `^FD` data; the extracted table also lists a code for a literal `>` (garbled, check the PDF).
 - Unconfirmed: what a printer does with `>B`. Possible misinterpretation of user data that contains `>`.
+- Fixed on 2026-12-23, approved by the user: a `>` in subset B is written `>0`, the code in the invocation table of Zebra's `^BC` page (<https://docs.zebra.com/us/en/printers/software/zpl-pg/c-zpl-zpl-commands/r-zpl-bc.html>). It covers Code 128 and GS1-128. The same was done for `^` (`><`) and `~` (`>=`), at the user's request; the table gives `><` as value 62 with no character, and 62 is `^` in Code 128. Not verified on a printer: [[10-Development/Physical-Tests]].
 
 ## P-4. Subset A characters are written as two-digit symbol values
 

@@ -44,7 +44,6 @@ namespace Barcoded
 
         protected override void Encode(string barcodeValue)
         {
-            ZplEncode = "";
             LoadSymbologyPattern();
             LoadGroupPattern();
 
@@ -106,6 +105,9 @@ namespace Barcoded
                     break;
             }
 
+            // All the digits but the check digit, which the printer adds. The first digit of EAN-13 has no bars of its own, but ^BE needs it.
+            ZplEncode = barcodeValue.Substring(0, endPoint);
+
             for (int encodePosition = startPoint; encodePosition <= endPoint - 1; encodePosition++)
             {
                 // Check if first digit in barcode and insert start symbol.
@@ -123,7 +125,6 @@ namespace Barcoded
                 int characterType = LinearHelpers.GetCharacterType(Symbology, encodePosition, barcodeValue.Length);
                 string digitEncode = barcodeValue.Substring(encodePosition, 1) + group.Substring(encodePosition - encodeOffset, 1);
                 LinearEncoding.Add(digitEncode.Substring(0,1), characterType, _patternDictionary[digitEncode]);
-                ZplEncode += barcodeValue.Substring(encodePosition, 1);
 
                 // Add check digit and stop symbol if last encoding character.
                 if (encodePosition == endPoint - 1)

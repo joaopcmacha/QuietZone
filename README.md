@@ -1,75 +1,100 @@
 ![Barcoded Icon](SVGs/Barcode_Style1.svg)
 # Barcoded
-A C#/.NET library to generate barcode images.
 
-Upgraded to .Net 8 and SkiaSharp.
+A C#/.NET library that generates barcodes: linear barcodes, QR Codes and the GS1 barcodes used on products and logistics labels. It gives you an image (PNG or JPEG), the bars as vectors, or the data for a Zebra printer (ZPL).
 
-(Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Framework) from Brett Reynolds)
+GS1 data is checked with the official GS1 dictionary of Application Identifiers (AIs) before it is encoded, so a wrong check digit, date or combination of AIs gives an error instead of a bad label.
 
+Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Framework) by Brett Reynolds, moved to .NET 8 and SkiaSharp.
+
+## Barcodes
+
+| Barcode | Create with |
+|---|---|
+| Code 128 (subsets A, B and C) | `Symbology.Code128BAC`, `Code128ABC`, `Code128AB`, `Code128BA` |
+| Code 39 (standard and full ASCII, with or without check digit) | `Symbology.Code39`, `Code39Full`, `Code39C`, `Code39FullC` |
+| Interleaved 2 of 5 (with or without check digit) | `Symbology.I2of5`, `I2of5C` |
+| EAN-13, EAN-8, UPC-A | `Symbology.Ean13`, `Ean8`, `UpcA` |
+| GS1-128 | `Symbology.GS1128` |
+| QR Code | `QrCodeBarcode` |
+| GS1 QR Code | `QrCodeBarcode.FromElementString` |
+| QR Code with GS1 Digital Link | `QrCodeBarcode.FromDigitalLink` |
+
+## Install
+
+Add a reference to `Barcoded/Barcoded.csproj`. It targets .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2, and its only package is SkiaSharp.
 
 ## Usage
+
 ```C#
-LinearBarcode newBarcode = new LinearBarcode("SomeValue", Symbology.Code128BAC)
-    {
-    Encoder =
-        {
-            Dpi = 300,
-            BarcodeHeight = 200
-        }
-    };
+using Barcoded;
+
+var barcode = new LinearBarcode("SomeValue", Symbology.Code128BAC);
+barcode.Encoder.Dpi = 300;
+barcode.Encoder.BarcodeHeight = 200;
+barcode.SaveImageToFile("code128.png", ImageFormat.Png);
+
+var qr = new QrCodeBarcode("https://example.com") { ModuleSize = 6 };
+qr.SaveImageToFile("qr.png", ImageFormat.Png);
 ```
 
-## Features
+### GS1
 
-* **Supported Symbologies**
-  - Code128 (Subsets A,B & C)
-  - Code39 (Standard & Full ASCII)
-  - GS1-128
-  - EAN-13
-  - EAN-8
-  - UPC-A
-  - Interleaved 2 of 5
-  
-* **Human Readable Label**
-  - Discrete Text
-  ```C#
-  newBarcode.Encoder.HumanReadableValue = "S O M E V A L U E";
-  ```
-  - Placement
-  ```C#
-  newBarcode.Encoder.SetHumanReadablePosition("Above");
-  ```
-  - Font
-  ```C#
-  newBarcode.Encoder.SetHumanReadableFont("Arial", 8);
-  ```
-* **Match X Dimension (narrow bar) to desired width**
-  ```C#
-  newBarcode.TargetWidth = 400;
-  ```
+```C#
+// GS1-128
+var gs1 = new LinearBarcode("(01)09506000134352(10)ABC123", Symbology.GS1128);
+gs1.SaveImageToFile("gs1-128.png", ImageFormat.Png);
 
-* **Show encoding characters**
-  ```C#
-  newBarcode.Encoder.ShowEncoding = true;
-  ```
+// The same data in a GS1 QR Code, and as a web address (GS1 Digital Link)
+var data = Gs1ElementString.Parse("(01)09506000134352(10)ABC123(17)261231");
+QrCodeBarcode.FromElementString(data).SaveImageToFile("gs1-qr.png", ImageFormat.Png);
+QrCodeBarcode.FromDigitalLink(data.ToDigitalLink("https://example.com")).SaveImageToFile("digital-link.png", ImageFormat.Png);
+Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://example.com/01/09506000134352/10/ABC123?17=261231
+```
 
-* **Output to ZPL string**
-  ```C#
-  string zplString = newBarcode.ZplEncode;
-  ```
+> **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
-* **Include quietzone**
-  ```C#
-  newBarcode.Encoder.Quietzone = true;
-  ```
-  
-* **Rotate image** (clockwise; keeps the DPI metadata)
-  ```C#
-  newBarcode.Encoder.Rotation = Rotation.Rotate90;
-  ```
+Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](Docs/04-Applications/GS1-Guide.md).
 
-* **Save to file**
-  ```C#
-  newBarcode.SaveImageToFile(destinationPath, Barcoded.ImageFormat.Png);
-  ```
-  The saved file carries `Encoder.Dpi` in its metadata (PNG/JPEG), so it prints at the right size. `newBarcode.Image` is an `SKBitmap`, which has no DPI: re-encoding it with `Image.Encode(...)` loses that metadata. For bytes instead of a file use `newBarcode.SaveImage("png")`.
+### Options of linear barcodes
+
+```C#
+barcode.Encoder.HumanReadableValue = "S O M E V A L U E";      // text to show, when it is not the value
+barcode.Encoder.SetHumanReadablePosition("Above");             // Above, Below, Embedded or Hidden
+barcode.Encoder.SetHumanReadableFont("Arial", 8);
+barcode.Encoder.Quietzone = true;                              // blank margin that scanners need
+barcode.Encoder.Rotation = Rotation.Rotate90;                  // clockwise
+barcode.Encoder.ShowEncoding = true;                           // shows the encoded characters
+barcode.Encoder.TargetWidth = 400;                             // fits the bar width to this image width
+```
+
+### Images
+
+The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage("png")`. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size.
+
+### Zebra printers (ZPL)
+
+```C#
+string fieldData = gs1.ZplEncode;
+Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
+```
+
+`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). It has not been tested on a printer yet; the [tests to do](Docs/10-Development/Physical-Tests.md) are listed.
+
+## Known limits
+
+- GS1-128: at most 48 characters. The standard also limits the printed length to 165.10 mm, which the library does not check.
+- Compressed GS1 Digital Link URIs are not supported.
+- GS1 DataMatrix and GS1 DataBar are not supported.
+- BMP is in the list of image formats, but saving to it fails. Use PNG or JPEG.
+
+## Repository
+
+- `Barcoded`: the library.
+- `Barcoded.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
+- `Barcoded.Tests`: the tests. Run them with `dotnet test Barcoded.Tests`.
+- [`Docs`](Docs/README.md): documentation of the project.
+
+## Licence
+
+[GPL-3.0](LICENSE). It includes the GS1 Barcode Syntax Dictionary and code based on it, under the Apache License 2.0, and a QR encoder that follows the MIT-licensed one by Project Nayuki: see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). This library is not made or endorsed by GS1.

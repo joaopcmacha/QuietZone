@@ -1,0 +1,98 @@
+---
+title: Physical tests
+type: test-plan
+status: pending
+updated: 2026-12-23
+tags:
+  - development
+  - tests
+---
+
+# Physical tests
+
+Tests that need a **Zebra printer and a scanner**. The automated tests only compare the ZPL text and read the images; they do not show what a printer does with the ZPL. None of these has been run yet.
+
+## How to run them
+
+1. Send the ZPL of the test to the printer. It is a complete label: the library gives the text between `^FD` and `^FS` (`ZplEncode`), and the rest was added here.
+2. Read the printed barcode with a scanner that shows the symbology identifier and the GS character. For GS1-128 the identifier must be `]C1`.
+3. Write the result, the date, the printer model and the firmware in the table.
+
+## Tests
+
+### PT-01. GS1-128, ">" in the value
+
+- Value: `(01)09506000134352(10)A>8B`
+- Expected reading: GTIN `09506000134352` and batch `A>8B`. Wrong if the batch is `A` followed by other data.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>;>8010950600013435210>6A>08B^FS^XZ
+```
+
+### PT-02. GS1-128, separator after a value of variable length
+
+- Value: `(01)09506000134352(10)ABC123(21)SERIAL`
+- Expected reading: Batch `ABC123` and serial `SERIAL` as two separate AIs, with GS between them in the raw data.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>;>8010950600013435210>6ABC123>821SERIAL^FS^XZ
+```
+
+### PT-03. GS1-128, fixed and variable lengths mixed
+
+- Value: `(01)09506000134352(3103)001250(10)ABC123(17)261231`
+- Expected reading: The four AIs with these values.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>;>80109506000134352310300125010>6ABC123>8>517261231^FS^XZ
+```
+
+### PT-04. Code 128, ">" in the value
+
+- Value: `A>8B`
+- Expected reading: `A>8B`.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>:A>08B^FS^XZ
+```
+
+### PT-05. Code 128, "^" and "~" in the value
+
+- Value: `A^B~C`
+- Expected reading: `A^B~C`.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>:A><B>=C^FS^XZ
+```
+
+### PT-06. GS1 QR Code, FNC1 and separator (Link-OS 6.6 or later)
+
+- Value: `(01)09506000134352(10)ABC123(21)SERIAL`
+- Expected reading: The three AIs, and the scanner reports GS1 QR Code (`]Q3`), not a normal QR Code (`]Q1`).
+
+```text
+^XA^FO50,50^BQN,2,6^FDMA,>8010950600013435210ABC123>821SERIAL^FS^XZ
+```
+
+### PT-07. EAN-13, first digit
+
+- Value: `590123412345`
+- Expected reading: `5901234123457`. Wrong if it starts with `0`.
+
+```text
+^XA^BY3^FO50,50^BEN,150,Y,N^FD590123412345^FS^XZ
+```
+
+## Results
+
+| Test | Result | Date | Printer and firmware |
+|---|---|---|---|
+| PT-01 | Pending | | |
+| PT-02 | Pending | | |
+| PT-03 | Pending | | |
+| PT-04 | Pending | | |
+| PT-05 | Pending | | |
+| PT-06 | Pending | | |
+| PT-07 | Pending | | |
+
+The ZPL questions that are still to be decided (P-2 and P-4) are in [[07-Audits/Follow-Up/Proposed-Findings]] and are not repeated here.
