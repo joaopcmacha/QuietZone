@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked to get values in their .NET type and set them from it, and to change data already read and write the code again."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Not implemented"
+implementation_state: "Phase 1 implemented (2026-12-24)"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -152,7 +152,7 @@ item.SetDecimal(Gs1Ai.NetWeightKg, 12.5m, 2)      // writes (3102)001250
 - The names are in English, clear and complete: `BatchLot`, `ExpirationDate`, `NetWeightKg`. They start from the titles of the GS1 dictionary, which are often abbreviations and are sometimes repeated: `SHIP TO LOC` is the title of 410 and 4305. The full list is reviewed in the pull request.
 - Each member has a comment with the AI and its meaning, for example "(310n) Net weight, in kilograms". Visual Studio shows it while the user writes the code.
 - To write a value of a family, the number of decimal places is given in `decimals`. Without it, it is an error; the library does not choose it. For an AI outside the families, giving `decimals` is an error.
-- `GetValue` and `Set` with a family are an error, as with `310n`. The message says to use `GetDecimal`, `SetDecimal`, or the methods for amounts.
+- `GetValue` and `Set` with a family are an error, as with `310n`. The message says to use `GetDecimal`, `SetDecimal`, or the methods for amounts. Until phases 3 and 4 add those methods, the message asks for the exact AI, such as 3102.
 - Text stays for AIs that are not in the enum yet, and for programs that receive the AI as data.
 - A test compares the enum with the dictionary, so a new version of the dictionary cannot leave a name out.
 

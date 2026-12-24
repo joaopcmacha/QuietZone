@@ -17,6 +17,7 @@ namespace QuietZone
     /// </summary>
     public sealed class Gs1DigitalLink
     {
+        /// <summary>The address of the GS1 resolver, used when no other domain is given.</summary>
         public const string DefaultDomain = "https://id.gs1.org";
 
         private static readonly string[] ReservedExtensions = { "lot", "exp", "expdt", "linkType", "context" };
@@ -54,8 +55,10 @@ namespace QuietZone
         /// <summary>A link for a GTIN (8, 12, 13 or 14 digits).</summary>
         public static Gs1DigitalLink ForGtin(string gtin, string domain = DefaultDomain) => new Gs1DigitalLink("01", gtin, domain);
 
+        /// <summary>The AI of the identification key, such as "01".</summary>
         public string KeyAi { get; }
 
+        /// <summary>The value of the identification key.</summary>
         public string KeyValue { get; }
 
         /// <summary>Scheme, host and any fixed path before the AIs, without a trailing slash.</summary>

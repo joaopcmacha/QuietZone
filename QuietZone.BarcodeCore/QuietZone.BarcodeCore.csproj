@@ -3,6 +3,8 @@
     <TargetFrameworks>netframework4.6.2;netstandard2.0;net8.0</TargetFrameworks>
     <OutputType>Library</OutputType>
     <RootNamespace>QuietZone</RootNamespace>
+    <!-- Visual Studio shows the comments of the code, such as the meaning of each AI, to the users of the package. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Reads, checks and writes GS1 data: Application Identifiers, element strings and GS1 Digital Link. No dependencies.</Description>
     <PackageTags>gs1 application-identifier element-string digital-link gtin sscc barcode</PackageTags>
   </PropertyGroup>

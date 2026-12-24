@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 
@@ -8,7 +9,7 @@ namespace QuietZone
     /// <summary>
     /// The GS1 element strings of one item: a list of Application Identifiers (AI) and values, for example
     /// "(01)09506000134352(10)ABC123(17)261231". Build it with <see cref="Add"/> or read it with <see cref="Parse"/>, check it
-    /// with <see cref="Validate"/>, and encode it with <c>QrCodeBarcode.FromElementString</c> (project QuietZone).
+    /// with <see cref="Validate"/>, ask for a value with <see cref="GetValue(string)"/>, and encode it with <c>QrCodeBarcode.FromElementString</c> (project QuietZone).
     /// </summary>
     public sealed class Gs1ElementString
     {
@@ -28,6 +29,96 @@ namespace QuietZone
         }
 
         /// <summary>
+        /// Whether the AI is present. "310n" means any of 3100 to 3105, and the same for the other AIs whose last digit is the number of
+        /// decimal places.
+        /// </summary>
+        public bool Has(string ai)
+        {
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            return _elements.Any(e => Matches(e.Key, ai));
+        }
+
+        /// <summary>Whether the AI is present.</summary>
+        public bool Has(Gs1Ai ai) => Has(ToText(ai));
+
+        /// <summary>The value of the AI as text, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">
+        /// The AI is repeated with different values, or it is written as "310n": the text means nothing without the number of decimal places.
+        /// </exception>
+        public string GetValue(string ai)
+        {
+            RequireExactAi(ai);
+            string[] values = _elements.Where(e => e.Key == ai).Select(e => e.Value).Distinct().ToArray();
+            if (values.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
+            return values.Length == 0 ? null : values[0];
+        }
+
+        /// <summary>The value of the AI as text, or null when the AI is not present.</summary>
+        /// <exception cref="ArgumentException">The AI is repeated with different values, or it needs the number of decimal places.</exception>
+        public string GetValue(Gs1Ai ai) => GetValue(ToText(ai));
+
+        /// <summary>
+        /// Replaces the value of the AI in the same position, or adds the AI at the end. Only one is left when the AI is repeated, or when
+        /// there is another one of its family: 3102 replaces 3103. A GTIN of 8, 12 or 13 digits is filled with zeros to 14.
+        /// Nothing else is checked until <see cref="Validate"/> or the encoding.
+        /// </summary>
+        /// <exception cref="ArgumentException">The AI is written as "310n". Give the exact one, such as "3102".</exception>
+        public Gs1ElementString Set(string ai, string value)
+        {
+            RequireExactAi(ai);
+            if (value == null) throw new ArgumentNullException(nameof(value));
+
+            string family = IsFamilyMember(ai) ? ai.Substring(0, 3) + "n" : ai;
+            int position = _elements.FindIndex(e => Matches(e.Key, family));
+            Remove(family);
+            _elements.Insert(position < 0 ? _elements.Count : position, new KeyValuePair<string, string>(ai, FillGtin(ai, value)));
+            return this;
+        }
+
+        /// <summary>Replaces the value of the AI in the same position, or adds the AI at the end. See <see cref="Set(string, string)"/>.</summary>
+        /// <exception cref="ArgumentException">The AI needs the number of decimal places.</exception>
+        public Gs1ElementString Set(Gs1Ai ai, string value) => Set(ToText(ai), value);
+
+        /// <summary>Removes the AI, repeated or not. Nothing happens when it is not present. "310n" removes any of 3100 to 3105.</summary>
+        public Gs1ElementString Remove(string ai)
+        {
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            _elements.RemoveAll(e => Matches(e.Key, ai));
+            return this;
+        }
+
+        /// <summary>Removes the AI, repeated or not. Nothing happens when it is not present.</summary>
+        public Gs1ElementString Remove(Gs1Ai ai) => Remove(ToText(ai));
+
+        // Every AI of four digits that starts with 3 has the number of decimal places in the last digit, and no other AI does.
+        private static bool IsFamilyMember(string ai) => ai.Length == 4 && ai[0] == '3';
+
+        private static bool Matches(string present, string ai) =>
+            present == ai || IsFamilyMember(present) && IsFamilyMember(ai) && ai[3] == 'n' && string.CompareOrdinal(present, 0, ai, 0, 3) == 0;
+
+        private static void RequireExactAi(string ai)
+        {
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            if (IsFamilyMember(ai) && ai[3] == 'n')
+                throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit, such as " + ai.Substring(0, 3) + "2.", nameof(ai));
+        }
+
+        /// <summary>The AI as text: "01" for 1, and "310n" for 310.</summary>
+        internal static string ToText(Gs1Ai ai)
+        {
+            string digits = ((int)ai).ToString("00", CultureInfo.InvariantCulture);
+            return digits.Length == 3 && digits[0] == '3' ? digits + "n" : digits;
+        }
+
+        // General Specifications, 3.3.2 to 3.3.4. AI 03 does not accept a GTIN-8.
+        private static string FillGtin(string ai, string value)
+        {
+            bool isGtin = ai == "01" || ai == "02" || ai == "03";
+            bool isShort = value.Length == 12 || value.Length == 13 || value.Length == 8 && ai != "03";
+            return isGtin && isShort && value.All(c => c >= '0' && c <= '9') ? value.PadLeft(14, '0') : value;
+        }
+
+        /// <summary>
         /// Splits a text into AIs and values. A text that starts with "(" has each AI in parentheses, and a "(" inside a value
         /// is written "\(". Any other text is raw data: no parentheses, and GS, (char)29, after each value of variable length.
         /// Only what is needed to split the text is checked; call <see cref="Validate"/> for the rest.
@@ -38,6 +129,23 @@ namespace QuietZone
             string raw = (text ?? "").Trim(Gs);
             if (raw.Length == 0) throw new ArgumentException("The GS1 element string is empty.", nameof(text));
             return text[0] == '(' ? ParseParentheses(text) : ParseRaw(raw);
+        }
+
+        /// <summary>Like <see cref="Parse"/> without the exception; <paramref name="error"/> says what is wrong.</summary>
+        public static bool TryParse(string text, out Gs1ElementString elements, out string error)
+        {
+            try
+            {
+                elements = Parse(text);
+                error = null;
+                return true;
+            }
+            catch (ArgumentException ex)
+            {
+                elements = null;
+                error = ex.Message;
+                return false;
+            }
         }
 
         private static Gs1ElementString ParseParentheses(string text)

@@ -88,6 +88,13 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 
 These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
 
+## Changing data (`Gs1ElementString.Set`)
+
+| Rule | Source |
+|---|---|
+| A GTIN of 8, 12 or 13 digits is filled with zeros to 14 in 01 and 02. In 03 only 12 or 13 digits, because it does not accept a GTIN-8 | General Specifications 26.0, 3.3.2 to 3.3.4 |
+| AIs of four digits that start with 3 have the number of decimal places in the last digit. An item has only one of each group, so 3102 replaces 3103 | General Specifications 26.0, 3.2, note 3; dictionary, `ex` |
+
 ## GS1-128 (always applied)
 
 | Rule | Source |

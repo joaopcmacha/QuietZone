@@ -46,6 +46,28 @@ Console.WriteLine(item);   // (01)09506000134352(10)ABC123(17)261231
 
 `Gs1ElementString.Parse` reads the same thing from a text, with parentheses or raw (without parentheses, with the GS character, `(char)29`, after each value of variable length). In a text with parentheses, a "(" that belongs to a value is written `\(`.
 
+## Read and change data
+
+```C#
+if (Gs1ElementString.TryParse("(01)09506000134352(3103)001500(10)ABC123", out Gs1ElementString data, out string error))
+{
+    Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));     // ABC123
+    Console.WriteLine(data.GetValue("10"));               // ABC123
+    Console.WriteLine(data.Has(Gs1Ai.ExpirationDate));    // False
+    Console.WriteLine(data.Has(Gs1Ai.NetWeightKg));       // True
+
+    data.Set(Gs1Ai.BatchLot, "NEW").Set(Gs1Ai.SerialNumber, "S1").Remove(Gs1Ai.NetWeightKg);
+    Console.WriteLine(data);                              // (01)09506000134352(10)NEW(21)S1
+}
+```
+
+- An AI is given as text (`"10"`) or with the enum `Gs1Ai` (`Gs1Ai.BatchLot`). The number of each member is the AI, and its comment says what it means. `Add` only receives text.
+- `GetValue` gives `null` when the AI is not present, and an error when it is repeated with different values.
+- `Set` replaces the value in the same position, or adds the AI at the end. It leaves only one when the AI is repeated. `Add` always adds.
+- `Set` fills a GTIN of 8, 12 or 13 digits with zeros to 14 (AI 03: 12 or 13). `Add` does not change the value.
+- The last digit of some AIs is the number of decimal places: 3103 is a net weight in kilograms with three. `Gs1Ai.NetWeightKg` and `"310n"` mean any of them in `Has` and `Remove`. `GetValue` and `Set` need the exact one, such as `"3103"`. `Set("3102", ...)` replaces a 3103, because an item has only one net weight.
+- `Set` does not check the rules. They are checked by `Validate()` and when the data is encoded.
+
 ## GS1 Digital Link
 
 ```C#

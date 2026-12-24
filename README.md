@@ -62,6 +62,14 @@ Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://examp
 
 > **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
+Data that was read can be asked for a value and changed. An AI is given as text or by name:
+
+```C#
+Console.WriteLine(data.GetValue(Gs1Ai.BatchLot));   // ABC123, the same as data.GetValue("10")
+data.Set(Gs1Ai.BatchLot, "NEW").Remove(Gs1Ai.ExpirationDate);
+Console.WriteLine(data);   // (01)09506000134352(10)NEW
+```
+
 Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
 
 ### Options of linear barcodes
