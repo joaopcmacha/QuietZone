@@ -33,7 +33,7 @@ tags:
 
 ## Next
 
-- CR-002 is implemented. Left: the user decides on compressed Digital Link (phase 9).
+- CR-002 is implemented and merged into `master` (2026-12-24). Compressed Digital Link (phase 9) was rejected by the user.
 - 2D barcode work (CR-001) when the user continues it: record the approved decisions as ADRs and approved requirements.
 - Reassess findings with evidence as they are fixed (statuses: Fixed pending verification, then Verified only with a test or the user's confirmation).
 - Review ZPL generation once the user decides what `ZplEncode` should produce.

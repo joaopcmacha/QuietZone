@@ -6,7 +6,7 @@ status: approved
 request_origin: "Requested by the user"
 approval_status: "Approved by the user"
 approval_date: 2026-12-22
-implementation_state: "Implemented (phases 1 to 8). Phase 9, compressed Digital Link, is a separate decision"
+implementation_state: "Implemented (phases 1 to 8). Phase 9, compressed Digital Link, rejected by the user on 2026-12-24"
 report_date: 2026-12-20
 tags:
   - change-request

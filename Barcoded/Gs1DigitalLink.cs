@@ -13,7 +13,7 @@ namespace Barcoded
     /// Each value is checked as it is set. The rules between AIs need the complete item, so they are checked by
     /// <see cref="ToString"/>, or before that by <see cref="Validate"/>. An <see cref="ArgumentException"/> says what is wrong.
     /// The output always uses numeric AIs and a 14-digit GTIN, with the query sorted by key, as the canonical form asks.
-    /// shortcut: compressed URIs are not read or written, which is a separate decision (CR-002, phase 9).
+    /// shortcut: compressed URIs are not read or written, because GS1 requires the uncompressed form in QR Codes (CR-002, phase 9).
     /// </summary>
     public sealed class Gs1DigitalLink
     {
