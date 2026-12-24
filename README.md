@@ -32,7 +32,7 @@ The library has two projects. Add a reference to the one you need:
 
 Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.BarcodeCore` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.BarcodeCore.dll`.
 
-On Linux, a program that generates images also needs the package `SkiaSharp.NativeAssets.Linux`, in the same version as SkiaSharp (3.119.0): SkiaSharp brings its native files only for Windows, macOS and mobile systems. The library was not tested on Linux.
+On Linux, a program that generates images also needs the package `SkiaSharp.NativeAssets.Linux`, in the same version as SkiaSharp (3.119.0): SkiaSharp brings its native files only for Windows, macOS and mobile systems. That package uses the system library fontconfig (`libfontconfig1` in Ubuntu). A font that is not installed, such as Arial, is replaced by another one, so the text can look different; the bars are the same as on Windows.
 
 ## Usage
 
@@ -93,7 +93,7 @@ Set the scanner to send the AIM identifier (`]C1`), or give the `BarcodeType`. W
 ### Options of linear barcodes
 
 ```C#
-barcode.Encoder.HumanReadableValue = "S O M E V A L U E";      // text to show, when it is not the value
+barcode.Encoder.HumanReadableValue = "S O M E V A L U E";      // text to show, when it is not the value; an error in EAN and UPC, which show the number
 barcode.Encoder.SetHumanReadablePosition("Above");             // Above, Below, Embedded or Hidden
 barcode.Encoder.SetHumanReadableFont("Arial", 8);              // points; smaller when it does not fit
 barcode.Encoder.Quietzone = true;                              // blank margin that scanners need
@@ -114,7 +114,7 @@ A character that the barcode cannot encode is an `ArgumentException` that says w
 - EAN and UPC add zeros in front of a short value, and remove extra ones.
 - The symbologies with a check digit add it. In EAN and UPC, one that is already in the value is checked.
 
-GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error.
+GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error, and so is a `ModuleSize` that makes a QR Code wider than that.
 
 ### Colours
 

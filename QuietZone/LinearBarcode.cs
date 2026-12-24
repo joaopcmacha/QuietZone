@@ -94,6 +94,9 @@ namespace QuietZone
             }
         }
 
+        /// <summary>
+        /// Content for the ^FD field of the Zebra command of this symbology (^BC, ^B3, ^B2, ^BE, ^BU or ^B8). The printer draws the barcode itself.
+        /// </summary>
         public string ZplEncode
         {
             get
@@ -125,6 +128,7 @@ namespace QuietZone
         /// <param name="barcodeValue">Barcode value string.</param>
         /// <param name="symbology">Barcode symbology</param>
         /// <exception cref="ArgumentNullException"></exception>
+        /// <exception cref="ArgumentOutOfRangeException">Value is not a defined symbology (e.g. an integer cast to it).</exception>
         public LinearBarcode(string barcodeValue, Symbology symbology)
         {
             this.ValueToEncode = barcodeValue ?? throw new ArgumentNullException(nameof(barcodeValue));
@@ -155,8 +159,7 @@ namespace QuietZone
                     Encoder = new Ean138Encoder(symbology);
                     break;
                 default:
-                    Encoder = new Code128Encoder(Symbology.Code128BAC);
-                    break;
+                    throw new ArgumentOutOfRangeException(nameof(symbology), symbology, "Unknown symbology.");
             }
         }
 

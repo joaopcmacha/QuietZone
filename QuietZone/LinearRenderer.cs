@@ -8,7 +8,7 @@ namespace QuietZone
         internal const int MaximumPixelWidth = 12000; // 20" at maximum DPI of 600
 
         /// <summary>
-        /// Holds the x & y position of the ImageElement.
+        /// Holds the x and y position of the ImageElement.
         /// </summary>
         internal class Position
         {
@@ -89,6 +89,11 @@ namespace QuietZone
         internal static SKBitmap Draw(LinearEncoder linearEncoder)
         {
             linearEncoder.HumanReadableFontSizeChanged = false;
+
+            if (linearEncoder.HumanReadableSymbolAligned && linearEncoder.HumanReadablePosition != HumanReadablePosition.Hidden
+                && !string.IsNullOrWhiteSpace(linearEncoder.HumanReadableValue))
+                throw new InvalidOperationException("HumanReadableValue cannot be used here: each character of the label is under its own bars, as in EAN and UPC,"
+                    + " so the label shows the value of the barcode.");
 
             // Extra height, in pixels, of the bars that go further down than the others (GS1 General Specifications 5.2.3.2).
             int longBars = IsEan(linearEncoder) ? 5 * linearEncoder.XDimension : 0;

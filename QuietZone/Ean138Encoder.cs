@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace QuietZone
 {
     /// <summary>
-    /// EAN-13, EAN-8 & UPC-A barcode encoder.
+    /// EAN-13, EAN-8 and UPC-A barcode encoder.
     /// </summary>
     class Ean138Encoder : LinearEncoder
     {

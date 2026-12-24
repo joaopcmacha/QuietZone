@@ -288,6 +288,25 @@ public class ImageOutputTests : IDisposable
         Assert.Contains("text", Assert.Throws<InvalidOperationException>(() => barcode.Image).Message);
     }
 
+    [Theory]
+    [InlineData("5901234123457", Symbology.Ean13, false)]
+    [InlineData("ABC123", Symbology.Code128BAC, true)]
+    public void Other_text_in_a_label_aligned_with_the_bars_is_an_error(string value, Symbology symbology, bool aligned)
+    {
+        var barcode = new LinearBarcode(value, symbology);
+        barcode.Encoder.HumanReadableSymbolAligned = aligned;
+        barcode.Encoder.HumanReadableValue = "OTHER";
+        barcode.Encoder.SetHumanReadablePosition("Hidden");
+        using (barcode.Image) { } // no label
+        barcode.Encoder.SetHumanReadablePosition("Below");
+
+        Assert.Contains("HumanReadableValue", Assert.Throws<InvalidOperationException>(() => barcode.Image).Message);
+        Assert.NotEmpty(barcode.Vectors.Data); // no label here
+
+        barcode.Encoder.HumanReadableValue = "";
+        using (barcode.Image) { }
+    }
+
     [Fact]
     public void Target_width_that_is_too_small_is_an_error()
     {

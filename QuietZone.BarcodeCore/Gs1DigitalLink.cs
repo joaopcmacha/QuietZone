@@ -73,7 +73,7 @@ namespace QuietZone
                     : d.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? d.Substring(7) : null;
                 if (string.IsNullOrEmpty(rest) || rest[0] == '/' || rest.IndexOfAny(new[] { '?', '#', ' ' }) >= 0)
                     throw new ArgumentException("Domain must be an http or https address without query or fragment, for example https://id.gs1.org.", nameof(value));
-                RejectEmojis(Uri.UnescapeDataString(d), nameof(value));
+                CheckText(Uri.UnescapeDataString(d), nameof(value));
                 _domain = d;
             }
         }
@@ -142,8 +142,8 @@ namespace QuietZone
             if (string.IsNullOrEmpty(name) || name.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length == 0
                 || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
                 throw new ArgumentException("'" + name + "' cannot be used as an extension parameter name.", nameof(name));
-            RejectEmojis(name, nameof(name));
-            RejectEmojis(value ?? "", nameof(value));
+            CheckText(name, nameof(name));
+            CheckText(value ?? "", nameof(value));
             _extensions.Add(new KeyValuePair<string, string>(name, value ?? ""));
             return this;
         }
@@ -304,8 +304,13 @@ namespace QuietZone
             + @"\u2614\u2615\u2648-\u2653\u267F\u2693\u26A1\u26AA\u26AB\u26BD\u26BE\u26C4\u26C5\u26CE\u26D4\u26EA\u26F2\u26F3\u26F5\u26FA\u26FD"
             + @"\u2705\u270A\u270B\u2728\u274C\u274E\u2753-\u2755\u2757\u2795-\u2797\u27B0\u27BF\u2B1B\u2B1C\u2B50\u2B55]");
 
-        private static void RejectEmojis(string text, string parameter)
+        // Throws on invalid text, where Encoding.UTF8 would put U+FFFD.
+        private static readonly Encoding StrictUtf8 = new UTF8Encoding(false, true);
+
+        private static void CheckText(string text, string parameter)
         {
+            try { StrictUtf8.GetByteCount(text); }
+            catch (EncoderFallbackException ex) { throw new ArgumentException("The text has half of a Unicode character, at position " + (ex.Index + 1) + ".", parameter, ex); }
             if (Emoji.IsMatch(text))
                 throw new ArgumentException("Emojis are not valid in a GS1 Digital Link: '" + text + "'.", parameter);
         }
@@ -340,11 +345,13 @@ namespace QuietZone
                 else
                 {
                     int length = char.IsSurrogatePair(s, i) ? 2 : 1; // one character can take two chars
+                    if (length == 1 && char.IsSurrogate(c)) throw new ArgumentException("The text has half of a Unicode character, at position " + (i + 1) + ".");
                     bytes.AddRange(Encoding.UTF8.GetBytes(s.Substring(i, length)));
                     i += length - 1;
                 }
             }
-            return Encoding.UTF8.GetString(bytes.ToArray());
+            try { return StrictUtf8.GetString(bytes.ToArray()); }
+            catch (DecoderFallbackException ex) { throw new ArgumentException("The percent-encoded bytes in '" + s + "' are not UTF-8 text.", ex); }
         }
     }
 }
