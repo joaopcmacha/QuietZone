@@ -7,15 +7,8 @@ namespace QuietZone
     /// </summary>
     public class LinearVectors
     {
-        internal LinearVectors()
-        {
-            // Empty Constructor
-            Width = 0;
-        }
-
         internal LinearVectors(LinearEncoder encoder)
         {
-            Data.Clear();
             Width = encoder.LinearEncoding.MinimumWidth * encoder.XDimension;
 
             foreach (KeyValuePair<int, LinearSymbol> symbol in encoder.LinearEncoding.Symbols)

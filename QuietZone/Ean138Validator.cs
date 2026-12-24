@@ -11,7 +11,7 @@ namespace QuietZone
         public string Parse(string text, Symbology symbology)
         {
             int length = symbology == Symbology.UpcA ? 11 : symbology == Symbology.Ean8 ? 7 : 12;
-            string digits = LinearHelpers.GetOnlyNumeric(text);
+            string digits = LinearHelpers.GetOnlyNumeric(text, symbology);
             if (digits.Length == 0) return digits;
 
             // Extra zeros in front, as in a GTIN-14, are not part of the number.

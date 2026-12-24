@@ -7,13 +7,10 @@
             switch (symbology)
             {
                 case Symbology.I2of5:
-                    return LinearHelpers.GetEvenNumeric(text);
-
-                case Symbology.I2of5C:
-                    return LinearHelpers.GetOddNumeric(text);
+                    return LinearHelpers.GetEvenNumeric(text, symbology);
 
                 default:
-                    return LinearHelpers.GetOddNumeric(text);
+                    return LinearHelpers.GetOddNumeric(text, symbology);
             }
         }
     }

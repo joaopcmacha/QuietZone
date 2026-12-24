@@ -536,8 +536,6 @@ namespace QuietZone
                 {"125", 93},    // }
                 {"126", 94},    // ~
                 {"127", 95},    // DEL
-                {"SAB", 98},    // SHIFT B
-                {"SBA", 98},    // SHIFT A
                 {"AC", 99},     // SHIFT C
                 {"BC", 99},     // SHIFT C
                 {"AB", 100},    // SHIFT B
@@ -684,12 +682,6 @@ namespace QuietZone
         {
             switch (controlCharacter)
             {
-                case "SAB":           // START A
-                    return ">9";
-
-                case "SBA":           // START B
-                    return ">:";
-
                 case "AC":           // SHIFT A to C
                     return ">5";
 

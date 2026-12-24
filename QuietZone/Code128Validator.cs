@@ -4,7 +4,8 @@
     {
         public string Parse(string text, Symbology symbology)
         {
-            return LinearHelpers.GetOnlyAscii(text);
+            LinearHelpers.CheckCharacters(text, symbology, c => c <= 127);
+            return text;
         }
     }
 }

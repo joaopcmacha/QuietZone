@@ -87,6 +87,7 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 | Qualifiers of the key, their order and their alternatives | `UriQualifierOrder` | Dictionary, `dlpkey` |
 | Only an AI with the `?` flag can be a query attribute | `UriAttributeNotAllowed` | Dictionary, flag `?` |
 | Names that an extension parameter cannot have | none (`ArgumentException`) | GS1 Digital Link Standard 1.1.1, 5.9.1 |
+| Emojis, in the domain and in the extension parameters, also percent-encoded | none (`ArgumentException`) | Decision of the user, 2026-12-24 |
 
 These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
 

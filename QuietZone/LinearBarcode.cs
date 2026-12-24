@@ -9,40 +9,20 @@ namespace QuietZone
     /// <summary>
     /// Linear (one-dimensional) barcode.
     /// </summary>
-    public class LinearBarcode : ImageWriter
+    public class LinearBarcode
     {
-        private bool _barcodeValueChanged;
-
-        private string _internalBarcodeValue; // Renamed to avoid conflict with inherited abstract property
         /// <summary>
         /// Value to encode. For <see cref="Symbology.GS1128"/> it is a GS1 element string, with the AIs in parentheses
         /// ("(01)09506000134352(10)ABC123") or raw, with GS, (char)29, after each value of variable length. It is validated when
         /// the barcode is generated, with an ArgumentException that lists the errors. A GS1-128 barcode holds at most 48 characters
         /// (GS1 General Specifications 5.4.4.3), counting the AIs and the GS separators but not the parentheses.
         /// </summary>
-        public string ValueToEncode // Renamed for clarity, or use the abstract property directly
-        {
-            get => _internalBarcodeValue;
-            set
-            {
-                _internalBarcodeValue = value;
-                _barcodeValueChanged = true;
-            }
-        }
+        public string ValueToEncode { get; set; }
 
-        private Gs1Validation _gs1Rules = Gs1Validation.All;
         /// <summary>
         /// The rules applied to <see cref="Symbology.GS1128"/>. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.
         /// </summary>
-        public Gs1Validation Gs1Rules
-        {
-            get => _gs1Rules;
-            set
-            {
-                _gs1Rules = value;
-                _barcodeValueChanged = true;
-            }
-        }
+        public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
 
         private const int Gs1128MaxLength = 48;
 
@@ -57,13 +37,16 @@ namespace QuietZone
             return data;
         }
 
-        protected SKBitmap _image;
+        private void Generate()
+        {
+            if (string.IsNullOrWhiteSpace(ValueToEncode))
+            {
+                throw new InvalidOperationException("No BarcodeValue set");
+            }
 
-        // Implementation for ImageWriter abstract members
-        protected override string BarcodeValue => this.ValueToEncode; // Access the renamed property
-        protected override SKBitmap CurrentImage => this._image;
-        protected override void PerformUpdateBarcode() => this.UpdateBarcode();
-        protected override LinearEncoder EncoderInstance => this.Encoder;
+            Encoder.Generate(DataToEncode());
+            Encoder.SetSizes();
+        }
 
         /// <summary>
         /// Barcode symbology.
@@ -71,7 +54,8 @@ namespace QuietZone
         public Symbology Symbology { get; }
 
         /// <summary>
-        /// Barcode image.
+        /// Barcode image: a new one on every call, which the caller disposes. Keep it in a "using" variable while it is read: the garbage
+        /// collector can free a temporary image, as in "barcode.Image.Pixels", during the read.
         /// </summary>
         /// <remarks>
         /// SKBitmap has no resolution, so re-encoding this image (e.g. Image.Encode) loses the Dpi metadata.
@@ -81,12 +65,11 @@ namespace QuietZone
         {
             get
             {
-                UpdateBarcode();
-                return _image;
+                Generate();
+                return LinearRenderer.Draw(Encoder);
             }
         }
 
-        private LinearVectors _vectors;
         /// <summary>
         /// Barcode vectors.
         /// </summary>
@@ -94,8 +77,8 @@ namespace QuietZone
         {
             get
             {
-                UpdateBarcode();
-                return _vectors;
+                Generate();
+                return new LinearVectors(Encoder);
             }
         }
 
@@ -150,44 +133,24 @@ namespace QuietZone
             switch (symbology)
             {
                 case Symbology.Code128ABC:
-                    Encoder = new Code128Encoder(symbology);
-                    break;
                 case Symbology.Code128BAC:
-                    Encoder = new Code128Encoder(symbology);
-                    break;
                 case Symbology.Code128AB:
-                    Encoder = new Code128Encoder(symbology);
-                    break;
                 case Symbology.Code128BA:
-                    Encoder = new Code128Encoder(symbology);
-                    break;
                 case Symbology.GS1128:
                     Encoder = new Code128Encoder(symbology);
                     break;
                 case Symbology.Code39:
-                    Encoder = new Code39Encoder(symbology);
-                    break;
                 case Symbology.Code39C:
-                    Encoder = new Code39Encoder(symbology);
-                    break;
                 case Symbology.Code39Full:
-                    Encoder = new Code39Encoder(symbology);
-                    break;
                 case Symbology.Code39FullC:
                     Encoder = new Code39Encoder(symbology);
                     break;
                 case Symbology.I2of5:
-                    Encoder = new Interleaved2Of5Encoder(symbology);
-                    break;
                 case Symbology.I2of5C:
                     Encoder = new Interleaved2Of5Encoder(symbology);
                     break;
                 case Symbology.Ean13:
-                    Encoder = new Ean138Encoder(symbology);
-                    break;
                 case Symbology.UpcA:
-                    Encoder = new Ean138Encoder(symbology);
-                    break;
                 case Symbology.Ean8:
                     Encoder = new Ean138Encoder(symbology);
                     break;
@@ -232,71 +195,30 @@ namespace QuietZone
         /// <returns>Byte array of the barcode image.</returns>
         /// <exception cref="ArgumentNullException"></exception>
         /// <exception cref="ArgumentException">Unknown format, or a value that the symbology cannot encode.</exception>
-        /// <exception cref="InvalidOperationException"></exception>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
         public byte[] SaveImage(string codec)
         {
             if (codec == null) throw new ArgumentNullException(nameof(codec));
-            // Before the codec is stored, so that Image still works after the error.
-            ImageHelpers.CheckTransparency(ImageHelpers.FindCodecInfo(codec), Encoder.BarColor, Encoder.BackgroundColor);
-            Encoder.CodecName = codec;
-
-            if (string.IsNullOrWhiteSpace(ValueToEncode))
-            {
-                throw new InvalidOperationException("No BarcodeValue set");
-            }
-
-            using (MemoryStream imageMemoryStream = Encoder.GetImage(DataToEncode()))
-            {
-                using (SKImage skiaImage = SKImage.FromEncodedData(imageMemoryStream))
-                {
-                    imageMemoryStream.Position = 0;
-                    _image = skiaImage?.ToBitmap() ?? throw new InvalidOperationException("Failed to create image from stream.");
-                    _vectors = new LinearVectors(Encoder);
-                    _barcodeValueChanged = false;
-                    return imageMemoryStream.ToArray();
-                }
-            }
+            return SaveImage(ImageHelpers.FindCodecInfo(codec));
         }
 
-        public static SKBitmap ToBitmap(SKImage image)
+        private byte[] SaveImage(ImageFormat format)
         {
-            return image != null ? SKBitmap.FromImage(image) : null;
+            using (SKBitmap image = Image)
+            {
+                return ImageHelpers.Encode(image, format, Encoder.Dpi, Encoder.BarColor, Encoder.BackgroundColor);
+            }
         }
 
         /// <summary>
-        /// Checks if any barcode settings have changed since the last call and creates a new barcode if they have.
+        /// Saves the image to a file, with the DPI, in the format of <see cref="LinearEncoder.ImageCodec"/>.
         /// </summary>
-        /// <exception cref="InvalidOperationException"></exception>
-        protected virtual void UpdateBarcode()
-        {
-            if (string.IsNullOrWhiteSpace(this.ValueToEncode))
-            {
-                throw new InvalidOperationException("No BarcodeValue set");
-            }
+        public void SaveToFile(string destinationPath) => SaveImageToFile(destinationPath, Encoder.ImageCodec);
 
-            if (_barcodeValueChanged | Encoder.PropertyChanged)
-            {
-                using (MemoryStream imageMemoryStream = Encoder.GetImage(DataToEncode()))
-                {
-                    using (SKImage skiaImage = SKImage.FromEncodedData(imageMemoryStream))
-                    {
-                        imageMemoryStream.Position = 0;
-                        _image = skiaImage?.ToBitmap();
-                        _vectors = new LinearVectors(Encoder);
-                        _barcodeValueChanged = false;
-                        Encoder.ResetPropertyChanged();
-                    }
-                }
-            }
-        }
-    }
-
-    public static class SkiaExtensions
-    {
-        public static SKBitmap ToBitmap(this SKImage image)
-        {
-            if (image == null) return null;
-            return SKBitmap.Decode(image.EncodedData);
-        }
+        /// <summary>
+        /// Saves the image to a file, with the DPI, in the given format.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public void SaveImageToFile(string destinationPath, ImageFormat format) => File.WriteAllBytes(destinationPath, SaveImage(format));
     }
 }

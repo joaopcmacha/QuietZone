@@ -223,13 +223,13 @@ public class LinearBarcodeTests
     {
         var barcode = new LinearBarcode("ABC", Symbology.Code39);
         barcode.Encoder.TargetWidth = 1000;
-        int width = barcode.Image.Width;
+        int width = barcode.Image.Read(i => i.Width);
         int x = barcode.Encoder.XDimension;
         _ = barcode.ZplEncode;
         _ = barcode.MinimumPointWidth;
 
         Assert.Equal(x, barcode.Encoder.XDimension);
-        Assert.Equal(width, barcode.Image.Width);
+        Assert.Equal(width, barcode.Image.Read(i => i.Width));
     }
 
     [Theory]
@@ -244,7 +244,7 @@ public class LinearBarcodeTests
             barcode.Encoder.XDimension = 10;
             barcode.Encoder.SetHumanReadableFont("Arial", points);
             int longBars = symbology == Symbology.Ean13 ? 50 : 0;
-            int height = barcode.Image.Height - barcode.Encoder.BarcodeHeight - longBars;
+            int height = barcode.Image.Read(i => i.Height) - barcode.Encoder.BarcodeHeight - longBars;
             Assert.Equal(points, barcode.Encoder.HumanReadableFontSize);
             Assert.False(barcode.Encoder.HumanReadableFontSizeChanged);
             return height;
@@ -264,7 +264,7 @@ public class LinearBarcodeTests
     {
         var barcode = WithLabel("ABC");
         barcode.Encoder.SetHumanReadableFont("Arial", 200);
-        var image = barcode.Image;
+        using var image = barcode.Image;
 
         Assert.True(barcode.Encoder.HumanReadableFontSizeChanged);
         Assert.Equal(barcode.Encoder.BarcodeWidth, image.Width);
@@ -283,7 +283,7 @@ public class LinearBarcodeTests
             barcode.Encoder.XDimension = 10;
             barcode.Encoder.ShowEncoding = true;
             barcode.Encoder.SetEncodingFontFamily("Arial", points);
-            return barcode.Image.Height;
+            return barcode.Image.Read(i => i.Height);
         }
 
         Assert.True(Height(4) < Height(8));
@@ -306,7 +306,7 @@ public class LinearBarcodeTests
         const int x = 10;
         var barcode = WithLabel(value, symbology);
         barcode.Encoder.XDimension = x;
-        var image = barcode.Image;
+        using var image = barcode.Image;
         int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
 
         for (int digit = 0; digit < digitsPerSide * 2; digit++)
@@ -333,7 +333,7 @@ public class LinearBarcodeTests
             barcode.Encoder.XDimension = x;
             barcode.Encoder.BarcodeHeight = 200;
             barcode.Encoder.SetHumanReadablePosition(position);
-            var image = barcode.Image;
+            using var image = barcode.Image;
             int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
             int modules = barcode.Encoder.BarcodeWidth / x;
             bool Dark(int module, int y) => image.GetPixel(left + module * x + x / 2, y).Red < 128;
@@ -361,7 +361,7 @@ public class LinearBarcodeTests
             var barcode = new LinearBarcode(value, symbology);
             barcode.Encoder.XDimension = x;
             barcode.Encoder.SetHumanReadableFont("Arial", 100); // as large as it fits
-            var image = barcode.Image;
+            using var image = barcode.Image;
             int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
             int middle = (barcode.Encoder.BarcodeWidth / x) / 2;
 
@@ -385,7 +385,7 @@ public class LinearBarcodeTests
     {
         var barcode = new LinearBarcode("000000000000", Symbology.UpcA);
         barcode.Encoder.XDimension = x;
-        var image = barcode.Image;
+        using var image = barcode.Image;
         int left = (image.Width - barcode.Encoder.BarcodeWidth) / 2;
         int right = left + barcode.Encoder.BarcodeWidth;
         int top = barcode.Encoder.BarcodeHeight;
@@ -419,7 +419,7 @@ public class LinearBarcodeTests
         var barcode = new LinearBarcode("HHH", Symbology.Code128BA);
         barcode.Encoder.XDimension = x;
         barcode.Encoder.ShowEncoding = true;
-        var image = barcode.Image;
+        using var image = barcode.Image;
         int bottom = image.Height - barcode.Encoder.BarcodeHeight;
 
         // The start symbol has 11 modules, with white text on black. The next one has black text inside a border.
@@ -444,7 +444,7 @@ public class LinearBarcodeTests
                 barcode.Encoder.Dpi = dpi;
                 barcode.Encoder.XDimension = x;
                 barcode.Encoder.Quietzone = true;
-                var image = barcode.Image;
+                using var image = barcode.Image;
                 int required = modules * barcode.Encoder.XDimension;
 
                 Assert.True(Enumerable.Range(0, required).All(i => image.GetPixel(i, 0).Red > 128 && image.GetPixel(image.Width - 1 - i, 0).Red > 128),

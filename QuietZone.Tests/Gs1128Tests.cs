@@ -23,7 +23,7 @@ public class Gs1128Tests
         LinearBarcode fromText = TestHelpers.Create(text, Symbology.GS1128), fromRaw = TestHelpers.Create(raw, Symbology.GS1128);
 
         Assert.Equal("]C1" + raw, TestHelpers.Decode(fromText, BarcodeFormat.CODE_128, assumeGs1: true).Text);
-        Assert.Equal(fromRaw.Image.Bytes, fromText.Image.Bytes);
+        Assert.Equal(fromRaw.Image.Read(i => i.Bytes), fromText.Image.Read(i => i.Bytes));
         Assert.Equal(fromRaw.ZplEncode, fromText.ZplEncode);
         Assert.Equal(raw, fromText.Encoder.EncodedValue);
     }
@@ -102,12 +102,12 @@ public class Gs1128Tests
 
         string raw = "0109506000134352" + "10ABC123" + Gs + "17261231";
         LinearBarcode automatic = WithLabel(raw), byHand = WithLabel(raw, Valid);
-        Assert.Equal(byHand.Image.Bytes, automatic.Image.Bytes);
-        Assert.NotEqual(WithLabel(raw, "OUTRO TEXTO").Image.Bytes, automatic.Image.Bytes);
+        Assert.Equal(byHand.Image.Read(i => i.Bytes), automatic.Image.Read(i => i.Bytes));
+        Assert.NotEqual(WithLabel(raw, "OUTRO TEXTO").Image.Read(i => i.Bytes), automatic.Image.Read(i => i.Bytes));
 
         // O Encoder guarda a altura minima da imagem anterior, por isso o termo de comparacao passa pela mesma sequencia.
         automatic.ValueToEncode = byHand.ValueToEncode = @"(01)09506000134352(10)A\(B)";
         byHand.Encoder.HumanReadableValue = "(01)09506000134352(10)A(B)";
-        Assert.Equal(byHand.Image.Bytes, automatic.Image.Bytes);
+        Assert.Equal(byHand.Image.Read(i => i.Bytes), automatic.Image.Read(i => i.Bytes));
     }
 }

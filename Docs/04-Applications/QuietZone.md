@@ -17,24 +17,38 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 
 ## Public API (taken from the definitions)
 
-`LinearBarcode` ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs)), derives from `ImageWriter`:
+`LinearBarcode` ([LinearBarcode.cs](../../QuietZone/LinearBarcode.cs)):
 
 - Constructors: `(string barcodeValue, string symbology)` and `(string barcodeValue, Symbology symbology)`; a null value throws `ArgumentNullException`, and an unknown symbology name throws `ArgumentException`.
-- Properties: `ValueToEncode`, `Symbology`, `Image` (SKBitmap), `Vectors` (LinearVectors), `MinimumPointWidth`, `ZplEncode`, `Encoder`, `Gs1Rules` (GS1-128 only).
-- Static methods: `GetSymbologies()`, `GetHumanReadablePositions()`, `ToBitmap(SKImage)`.
-- Method: `SaveImage(string codec)` returns the image bytes.
-- From `ImageWriter` ([ImageWriter.cs](../../QuietZone/ImageWriter.cs)): `SaveToFile(string destinationPath)` and `SaveImageToFile(string destinationPath, ImageFormat format)`.
+- Properties: `ValueToEncode`, `Symbology`, `Image` (SKBitmap; a new one on every call, which the caller disposes), `Vectors` (LinearVectors), `MinimumPointWidth`, `ZplEncode`, `Encoder`, `Gs1Rules` (GS1-128 only).
+- Static methods: `GetSymbologies()`, `GetHumanReadablePositions()`.
+- Methods: `SaveImage(string codec)` returns the image bytes; `SaveToFile(string destinationPath)` uses the format in `Encoder.ImageCodec`; `SaveImageToFile(string destinationPath, ImageFormat format)`. None of them changes `Encoder.ImageCodec`.
+- Keep `Image` in a `using` variable while it is read. In a test on .NET Framework with the garbage collector always running, `barcode.Image.Pixels` gave 725 memory errors in 4809 reads, and none with `using`: SkiaSharp does not keep a temporary image alive.
 
 `LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
 
-- Read-mostly: `EncodedValue`, `Description`, `PropertyChanged`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
+- Read-mostly: `EncodedValue`, `Description`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
 - Settings: `Symbology`, `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
 - `XDimension` and `BarcodeHeight` return the value used after an image is generated. The next image starts again from the value that was set.
 - Methods: `SetHumanReadablePosition(HumanReadablePosition)`, `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`. Sizes are in points; the text is drawn smaller when it does not fit.
 
 `QrCodeBarcode` ([QrCodeBarcode.cs](../../QuietZone/QrCodeBarcode.cs)) and, from `QuietZone.BarcodeCore`, `BarcodeReading`, `BarcodeType`, `Gs1ElementString`, `Gs1Ai`, `Gs1Amount`, `Gs1DateRange`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
 
-Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`, `InjectPhysChunk`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
+Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
+
+## Values that cannot be encoded
+
+- A character that the symbology cannot encode throws `ArgumentException`, with the character and its position, when the barcode is generated. Until 2026-12-24 it was replaced by a space or removed, which gave a barcode with another value.
+- Code 39 without full ASCII has no lower case: the letters become upper case, in any culture.
+- Interleaved 2 of 5, EAN and UPC ignore spaces and hyphens between the digits.
+- Interleaved 2 of 5 has an even number of digits: when it is odd, with the check digit of `I2of5C` included, a zero is added in front.
+- A value whose bars would be wider than 12000 pixels, with 1 pixel for the thinnest bar, throws `ArgumentException`.
+
+## Target width
+
+- `TargetWidth` is the maximum width of the image, quiet zones included. The X-dimension becomes the largest one that fits.
+- It has priority over `XDimension` and over the minimum of 0.0075 inches for the DPI, so a small target can give bars that are too thin for a scanner. `XDimension` returns the value used.
+- When the barcode does not fit with an X-dimension of 1, it throws `InvalidOperationException` with the width that it needs. The same when the text does not fit with 1 pixel of height.
 
 ## EAN and UPC values
 
@@ -57,7 +71,7 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 
 ## Known problems
 
-Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is recorded as findings ([[07-Audits/README]]), not as design. The findings that are still open do not change the content of a barcode: tests, memory and speed, and unused code.
+Behaviour that [[07-Audits/Audit-Records/AUD-2026-001]] reports as wrong is recorded as findings ([[07-Audits/README]]), not as design. What is still open, from all the audits, is in [[07-Audits/Follow-Up/Open-Findings]].
 
 ## Output formats
 

@@ -1,11 +1,7 @@
-﻿using SkiaSharp;
-using System;
-using System.Collections.Generic;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Net;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace QuietZone
 {
@@ -20,25 +16,12 @@ namespace QuietZone
         /// <returns>Image byte array with DPI metadata injected.</returns>
         public static byte[] InjectDpi(byte[] imageBytes, int dpi, ImageFormat format)
         {
-            // Convert QuietZone.ImageFormat to SKEncodedImageFormat for internal logic
-            SKEncodedImageFormat skFormat = ImageHelpers.ToSkiaImageFormat(format);
-            var result = imageBytes;
-            switch (skFormat)
+            switch (format)
             {
-                case SKEncodedImageFormat.Png:
-                    result = InjectPhysChunk(imageBytes, dpi);
-                    break;
-                case SKEncodedImageFormat.Jpeg:
-                    result = InjectJpegDpi(imageBytes, dpi);
-                    break; // Supported formats
+                case ImageFormat.Png: return InjectPhysChunk(imageBytes, dpi);
+                case ImageFormat.Jpeg: return InjectJpegDpi(imageBytes, dpi);
+                default: throw new ArgumentOutOfRangeException(nameof(format), "Unsupported image format: " + format);
             }
-            return result;
-            //return skFormat switch
-            //{
-            //    SKEncodedImageFormat.Png => InjectPhysChunk(imageBytes, dpi),
-            //    SKEncodedImageFormat.Jpeg => InjectJpegDpi(imageBytes, dpi),
-            //    _ => imageBytes // BMP and WEBP: no change; either unsupported or don't store DPI
-            //};
         }
 
         private static byte[] InjectJpegDpi(byte[] jpegBytes, int dpi)
@@ -84,7 +67,7 @@ namespace QuietZone
             }
         }
 
-        public static byte[] InjectPhysChunk(byte[] pngBytes, int dpi)
+        private static byte[] InjectPhysChunk(byte[] pngBytes, int dpi)
         {
             // Round, not truncate: (int)(96 * 39.3701) = 3779 reads back as 95.99 dpi.
             int pixelsPerMeter = (int)Math.Round(dpi / 0.0254);
