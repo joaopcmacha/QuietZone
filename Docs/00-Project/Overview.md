@@ -42,9 +42,9 @@ GPL-3.0: the licence text is in [LICENSE](../../LICENSE) and `Directory.Build.pr
 
 ## Technology (from the project files)
 
-- `QuietZone/QuietZone.csproj`: SDK-style class library, C#; `TargetFrameworks` = `netframework4.6.2;netstandard2.0;net8.0`; a project reference to `QuietZone.Gs1` and one package reference, `SkiaSharp` 3.119.0. See [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]] for the first target.
-- `QuietZone.Gs1/QuietZone.Gs1.csproj`: class library with the GS1 engine ([[02-Architecture/GS1-Engine]]); same targets, no package or project references.
-- `QuietZone.sln` (root) lists `QuietZone`, `QuietZone.Gs1`, `QuietZone.Tests` and `QuietZone.TestApp`.
+- `QuietZone/QuietZone.csproj`: SDK-style class library, C#; `TargetFrameworks` = `netframework4.6.2;netstandard2.0;net8.0`; a project reference to `QuietZone.BarcodeCore` and one package reference, `SkiaSharp` 3.119.0. See [[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]] for the first target.
+- `QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj`: class library with the GS1 engine ([[02-Architecture/GS1-Engine]]); same targets, no package or project references.
+- `QuietZone.sln` (root) lists `QuietZone`, `QuietZone.BarcodeCore`, `QuietZone.Tests`, `QuietZone.Tests.NetStandard` and `QuietZone.TestApp`.
 - Details and dependencies: [[10-Development/Dependencies]].
 
 ## Stated purpose of the ZPL output (user, 2026-11-16)

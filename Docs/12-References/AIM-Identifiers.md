@@ -26,7 +26,7 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 
 ## Words used
 
-- **CR-006**: `yes`, the identifier is enough; `with type`, read when the caller gives the type; `error`, rejected on purpose; `no`, not planned.
+- **CR-006**: `yes`, the identifier is enough to know the type; `error`, rejected on purpose; `no`, not planned, so it is an error unless the caller gives the type.
 - **FNC1**: a special character that marks GS1 data when it is in the first position.
 - **ECI**: a way to say which character set the data uses. The scanner can then add codes to the text.
 - **Full ASCII**: Code 39 with pairs of characters that stand for the ones it does not have.
@@ -47,10 +47,10 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 
 | Identifier | Meaning | Sources | CR-006 |
 |---|---|---|---|
-| `]C0` | Code 128, no FNC1 at the start | H, Z | with type |
+| `]C0` | Code 128, no FNC1 at the start | H, Z | yes |
 | `]C1` | GS1-128 (FNC1 in the first position). Also GS1 DataBar and Composite when the scanner emulates GS1-128 | G, H, Z | yes |
-| `]C2` | FNC1 in the second position (note 1) | H, Z | with type |
-| `]C4` | ISBT 128, already concatenated by the scanner | H | with type |
+| `]C2` | FNC1 in the second position (note 1) | H, Z | yes |
+| `]C4` | ISBT 128, already concatenated by the scanner | H | yes |
 
 ### GS1 DataBar and GS1 Composite
 
@@ -65,25 +65,25 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 
 | Identifier | Meaning | Sources | CR-006 |
 |---|---|---|---|
-| `]d0` | Old versions, ECC 000 to 140 | H, Z | with type |
+| `]d0` | Old versions, ECC 000 to 140 | H, Z | yes |
 | `]d1` | ECC 200. In GS1, a Digital Link | G, H, Z | yes |
 | `]d2` | GS1 DataMatrix: ECC 200, FNC1 in the first or fifth position | G, H, Z | yes |
-| `]d3` | ECC 200, FNC1 in the second or sixth position | H, Z | with type |
-| `]d4` | ECC 200, with ECI | H, Z | with type |
-| `]d5` | As `]d2`, with ECI | H, Z | with type |
-| `]d6` | As `]d3`, with ECI | H, Z | with type |
+| `]d3` | ECC 200, FNC1 in the second or sixth position | H, Z | yes |
+| `]d4` | ECC 200, with ECI | H, Z | yes |
+| `]d5` | As `]d2`, with ECI | H, Z | error |
+| `]d6` | As `]d3`, with ECI | H, Z | yes |
 
 ### QR Code
 
 | Identifier | Meaning | Sources | CR-006 |
 |---|---|---|---|
-| `]Q0` | Model 1 | H, Z | with type |
+| `]Q0` | Model 1 | H, Z | yes |
 | `]Q1` | Model 2 without ECI; also Micro QR (Z). In GS1, a Digital Link | G, H, Z | yes |
-| `]Q2` | Model 2, with ECI | H, Z | with type |
+| `]Q2` | Model 2, with ECI | H, Z | yes |
 | `]Q3` | GS1 QR Code: model 2, FNC1 in the first position | G, H, Z | yes |
-| `]Q4` | As `]Q3`, with ECI | H, Z | with type |
-| `]Q5` | Model 2, FNC1 in the second position | H, Z | with type |
-| `]Q6` | As `]Q5`, with ECI | H, Z | with type |
+| `]Q4` | As `]Q3`, with ECI | H, Z | error |
+| `]Q5` | Model 2, FNC1 in the second position | H, Z | yes |
+| `]Q6` | As `]Q5`, with ECI | H, Z | yes |
 
 ### GS1 DotCode
 
@@ -97,19 +97,19 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 |---|---|---|---|
 | `]I0` | Check digit not checked | G, H, Z | yes |
 | `]I1` | Check digit checked and sent. In GS1, ITF-14 | G, H, Z | yes |
-| `]I3` | Check digit checked and removed | H, Z | with type |
+| `]I3` | Check digit checked and removed | H, Z | yes |
 
 ### Code 39
 
 | Identifier | Meaning | Sources | CR-006 |
 |---|---|---|---|
-| `]A0` | No check character, no Full ASCII | H, Z | with type |
-| `]A1` | Check character checked and sent | H, Z | with type |
-| `]A2` | Check character checked and removed (note 2) | H | with type |
-| `]A3` | Check character checked and removed (note 2) | Z | with type |
-| `]A4` | Full ASCII | H, Z | with type |
-| `]A5` | Full ASCII, check character checked and sent | H, Z | with type |
-| `]A7` | Full ASCII, check character checked and removed | H, Z | with type |
+| `]A0` | No check character, no Full ASCII | H, Z | yes |
+| `]A1` | Check character checked and sent | H, Z | yes |
+| `]A2` | Check character checked and removed (note 2) | H | yes |
+| `]A3` | Check character checked and removed (note 2) | Z | yes |
+| `]A4` | Full ASCII | H, Z | yes |
+| `]A5` | Full ASCII, check character checked and sent | H, Z | yes |
+| `]A7` | Full ASCII, check character checked and removed | H, Z | yes |
 
 ### PDF417 and MicroPDF417
 

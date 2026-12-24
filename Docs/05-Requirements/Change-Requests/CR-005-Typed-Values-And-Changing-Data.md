@@ -32,7 +32,7 @@ Approval status: Approved by the user on 2026-12-24, with the recommendations in
 
 ## Description (mandatory)
 
-All of this goes in `QuietZone.Gs1`, without dependencies. CR-006 changes the name of that package to `QuietZone.BarcodeCore`.
+All of this goes in `QuietZone.BarcodeCore` (called `QuietZone.Gs1` until phase 1 of CR-006), without dependencies.
 
 1. **Digital Link as element string.** A link gives the same AIs and values as the equivalent element string.
 2. **Typed values.** `Gs1ElementString` gives and accepts `decimal`, `int` and `DateTime` values.
@@ -245,7 +245,7 @@ Each `Get` has its `Set`. AI 8005 (price per unit) stays as text, because the st
 
 | Subject | Decision |
 |---|---|
-| Check digit of EAN and UPC (left for this change by CR-003) | The code in `LinearHelpers` stays in `QuietZone`, because it calculates the digit to draw. To check a number, `QuietZone.Gs1` already has the `csum` rule. No new public method |
+| Check digit of EAN and UPC (left for this change by CR-003) | The code in `LinearHelpers` stays in `QuietZone`, because it calculates the digit to draw. To check a number, `QuietZone.BarcodeCore` already has the `csum` rule. No new public method |
 | Too-long EAN/UPC input when generating | Not touched; it is [[07-Audits/Findings/FIND-001]] |
 | Language and targets | The same three targets, and no `DateOnly` or `TimeOnly`, which only exist in .NET 6 and later |
 
@@ -270,7 +270,7 @@ The typed methods of phases 3 and 4 have both forms, text and enum. Phase 3 uses
 
 ## Acceptance
 
-- `QuietZone.Gs1` still has no dependencies, and a C# and a VB.NET program that reference only it can read, change and write data.
+- `QuietZone.BarcodeCore` still has no dependencies, and a C# and a VB.NET program that reference only it can read, change and write data.
 - The solution builds for all targets with 0 warnings. All existing tests pass; a test changes only if it expects `9999` in 4324 or 4325 to fail, or the old text of the URI error.
 - The same item from an element string and from a Digital Link gives the same AIs and values.
 - For each row of the typed table: read, write and read again gives the same value. A value that does not fit gives an error, and the data does not change.
@@ -308,4 +308,4 @@ The user approved the recommendation of each point.
 - [[05-Requirements/Change-Requests/CR-003-GS1-Package-Split]]: the input for this change.
 - [[05-Requirements/Change-Requests/CR-002-GS1-Syntax-Engine-and-Digital-Link|CR-002]]: the engine.
 - [[02-Architecture/GS1-Engine]], [[02-Architecture/GS1-Rules]], [[04-Applications/GS1-Guide]].
-- Code: [Gs1ElementString.cs](../../../QuietZone.Gs1/Gs1ElementString.cs), [Gs1DigitalLink.cs](../../../QuietZone.Gs1/Gs1DigitalLink.cs), [Gs1Validator.cs](../../../QuietZone.Gs1/Gs1Validator.cs), [LinearHelpers.cs](../../../QuietZone/LinearHelpers.cs).
+- Code: [Gs1ElementString.cs](../../../QuietZone.BarcodeCore/Gs1ElementString.cs), [Gs1DigitalLink.cs](../../../QuietZone.BarcodeCore/Gs1DigitalLink.cs), [Gs1Validator.cs](../../../QuietZone.BarcodeCore/Gs1Validator.cs), [LinearHelpers.cs](../../../QuietZone/LinearHelpers.cs).

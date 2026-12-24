@@ -6,7 +6,7 @@ namespace QuietZone.Tests;
 
 public class ImageOutputTests : IDisposable
 {
-    private readonly string _dir = Directory.CreateTempSubdirectory("barcoded-tests-").FullName;
+    private readonly string _dir = TestHelpers.CreateTempDirectory();
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 

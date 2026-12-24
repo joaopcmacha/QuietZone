@@ -7,6 +7,9 @@ namespace QuietZone.Tests;
 
 internal static class TestHelpers
 {
+    public static string CreateTempDirectory() =>
+        Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "quietzone-tests-" + Guid.NewGuid().ToString("N"))).FullName;
+
     /// <summary>Barcode com parametros que um leitor consegue ler (X-dimension 2, zona de silencio, altura suficiente).</summary>
     public static LinearBarcode Create(string value, Symbology symbology)
     {

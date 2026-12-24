@@ -12,7 +12,7 @@ tags:
 
 Every GS1 rule that the library applies and where it comes from. How they are run: [[02-Architecture/GS1-Engine]].
 
-The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt](../../QuietZone.Gs1/gs1-syntax-dictionary.txt), one line per AI or range of AIs, with the syntax explained at the top. That file is what the library reads, so it is always the correct list. It has 541 AIs.
+The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt](../../QuietZone.BarcodeCore/gs1-syntax-dictionary.txt), one line per AI or range of AIs, with the syntax explained at the top. That file is what the library reads, so it is always the correct list. It has 541 AIs.
 
 ## Format (always applied)
 
@@ -27,7 +27,7 @@ The rules of each AI are not copied here. They are in [gs1-syntax-dictionary.txt
 
 ## Content (always applied)
 
-Error code `Linter`; the message ends with the name of the rule. The code is in [Gs1Linters.cs](../../QuietZone.Gs1/Gs1Linters.cs), ported from the C files in the last column (`src/` of the GS1 dictionary repository, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`). The AIs are the ones that use the rule in the dictionary.
+Error code `Linter`; the message ends with the name of the rule. The code is in [Gs1Linters.cs](../../QuietZone.BarcodeCore/Gs1Linters.cs), ported from the C files in the last column (`src/` of the GS1 dictionary repository, commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`). The AIs are the ones that use the rule in the dictionary.
 
 | Rule | Checks | AIs | C source |
 |---|---|---|---|

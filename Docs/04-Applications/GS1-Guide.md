@@ -10,7 +10,7 @@ tags:
 
 # GS1 usage guide
 
-How to make GS1 barcodes with the library. `using QuietZone;` is assumed. To make barcodes, reference the project `QuietZone`. To only read, check or write GS1 data (`Gs1ElementString`, `Gs1DigitalLink`), the project `QuietZone.Gs1` is enough. The examples were compiled and run on 2026-12-23, and the comment after each `Console.WriteLine` is what it prints.
+How to make GS1 barcodes with the library. `using QuietZone;` is assumed. To make barcodes, reference the project `QuietZone`. To only read, check or write GS1 data (`Gs1ElementString`, `Gs1DigitalLink`), the project `QuietZone.BarcodeCore` is enough. The examples were compiled and run on 2026-12-23, and the comment after each `Console.WriteLine` is what it prints.
 
 ## Which barcode
 

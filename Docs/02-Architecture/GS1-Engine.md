@@ -14,7 +14,7 @@ How the library validates GS1 data. Origin and decisions: [[05-Requirements/Chan
 
 ## Parts
 
-The engine is in the project [QuietZone.Gs1](../../QuietZone.Gs1/QuietZone.Gs1.csproj), which does not depend on the rest of the library. `LinearBarcode` and `QrCodeBarcode` are in `QuietZone`, which references it.
+The engine is in the project [QuietZone.BarcodeCore](../../QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj), which does not depend on the rest of the library. `LinearBarcode` and `QrCodeBarcode` are in `QuietZone`, which references it.
 
 ```mermaid
 flowchart LR
@@ -30,12 +30,12 @@ flowchart LR
     DL --> QN[QrCodeBarcode normal QR]
 ```
 
-- [Gs1SyntaxDictionary.cs](../../QuietZone.Gs1/Gs1SyntaxDictionary.cs) (internal): reads the official GS1 dictionary, embedded in `QuietZone.Gs1.dll` without changes, on first use. Syntax or a linter that it does not know throws, so a new dictionary cannot lose a rule without notice.
-- [Gs1Linters.cs](../../QuietZone.Gs1/Gs1Linters.cs) (internal): the content rules, such as check digits and dates.
-- [Gs1Validator.cs](../../QuietZone.Gs1/Gs1Validator.cs) (internal): runs the rules on a list of AIs and values, and reports all the errors.
-- [Gs1Validation.cs](../../QuietZone.Gs1/Gs1Validation.cs) (public): the rule flags, the result and the error codes.
-- [Gs1ElementString.cs](../../QuietZone.Gs1/Gs1ElementString.cs) (public): reads and writes text with parentheses and raw data. `Gs` (the separator character) and `ToValidData` (checks a text and returns the raw data to encode) are public, because `QuietZone` uses them.
-- [Gs1DigitalLink.cs](../../QuietZone.Gs1/Gs1DigitalLink.cs) (public): reads and writes URIs, and applies the URI rules.
+- [Gs1SyntaxDictionary.cs](../../QuietZone.BarcodeCore/Gs1SyntaxDictionary.cs) (internal): reads the official GS1 dictionary, embedded in `QuietZone.BarcodeCore.dll` without changes, on first use. Syntax or a linter that it does not know throws, so a new dictionary cannot lose a rule without notice.
+- [Gs1Linters.cs](../../QuietZone.BarcodeCore/Gs1Linters.cs) (internal): the content rules, such as check digits and dates.
+- [Gs1Validator.cs](../../QuietZone.BarcodeCore/Gs1Validator.cs) (internal): runs the rules on a list of AIs and values, and reports all the errors.
+- [Gs1Validation.cs](../../QuietZone.BarcodeCore/Gs1Validation.cs) (public): the rule flags, the result and the error codes.
+- [Gs1ElementString.cs](../../QuietZone.BarcodeCore/Gs1ElementString.cs) (public): reads and writes text with parentheses and raw data. `Gs` (the separator character) and `ToValidData` (checks a text and returns the raw data to encode) are public, because `QuietZone` uses them.
+- [Gs1DigitalLink.cs](../../QuietZone.BarcodeCore/Gs1DigitalLink.cs) (public): reads and writes URIs, and applies the URI rules.
 
 ## When the data is checked
 
@@ -46,7 +46,7 @@ flowchart LR
 
 ## Updating the GS1 rules
 
-1. Replace `QuietZone.Gs1/gs1-syntax-dictionary.txt` with the new file. The current one is commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`.
+1. Replace `QuietZone.BarcodeCore/gs1-syntax-dictionary.txt` with the new file. The current one is commit `d8d212a56f1c11d50fdd1a43ed6bb5176f64554e`.
 2. Run the tests. If a linter is missing, port it to `Gs1Linters.cs`.
 3. The comparison with the GS1 vocabulary (`gs1-ai-turtle.tsv`) and the number of AIs in the tests may need the new data.
 4. Update the commit in `THIRD-PARTY-NOTICES.txt` and in [[12-References/External-Documentation]], and [[02-Architecture/GS1-Rules]].

@@ -17,11 +17,11 @@ public class Gs1LintersTests
     [Fact]
     public void Every_linter_of_the_dictionary_has_valid_and_invalid_vectors()
     {
-        string[] used = Gs1SyntaxDictionary.All.SelectMany(d => d.Components).SelectMany(c => c.Linters).Distinct().Order(StringComparer.Ordinal).ToArray();
+        string[] used = Gs1SyntaxDictionary.All.SelectMany(d => d.Components).SelectMany(c => c.Linters).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
         Assert.Equal(34, used.Length);
-        used = used.Concat(["cset39", "cset64", "cset82", "csetnumeric"]).Order(StringComparer.Ordinal).ToArray();   // tipos Y, Z, X e N
-        Assert.Equal(used, Vectors.Where(v => v[2] == "").Select(v => v[0]).Distinct().Order(StringComparer.Ordinal));
-        Assert.Equal(used, Vectors.Where(v => v[2] != "").Select(v => v[0]).Distinct().Order(StringComparer.Ordinal));
+        used = used.Concat(["cset39", "cset64", "cset82", "csetnumeric"]).OrderBy(x => x, StringComparer.Ordinal).ToArray();   // tipos Y, Z, X e N
+        Assert.Equal(used, Vectors.Where(v => v[2] == "").Select(v => v[0]).Distinct().OrderBy(x => x, StringComparer.Ordinal));
+        Assert.Equal(used, Vectors.Where(v => v[2] != "").Select(v => v[0]).Distinct().OrderBy(x => x, StringComparer.Ordinal));
     }
 
     [Theory]

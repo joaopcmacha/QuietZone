@@ -11,11 +11,12 @@ tags:
 
 From the project files (read on 2026-11-16; the split into two projects added on 2026-12-24):
 
-- `QuietZone/QuietZone.csproj`: `SkiaSharp` 3.119.0 (the only package reference) and a project reference to `QuietZone.Gs1`; targets `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]), `netstandard2.0` and `net8.0`; Release builds use `DebugType` none.
-- `QuietZone.Gs1/QuietZone.Gs1.csproj`: no package or project references (the build stops with an error if one is added); the same three targets; Release builds use `DebugType` none.
+- `QuietZone/QuietZone.csproj`: `SkiaSharp` 3.119.0 (the only package reference) and a project reference to `QuietZone.BarcodeCore`; targets `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]), `netstandard2.0` and `net8.0`; Release builds use `DebugType` none.
+- `QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj`: no package or project references (the build stops with an error if one is added); the same three targets; Release builds use `DebugType` none.
 - `Directory.Build.props`: the data that both packages share (version, authors, licence `GPL-3.0-only`, address and README). The description and the tags are in each project.
-- `QuietZone.Tests` (net8.0, xUnit, ZXing.Net) was added after this list was made.
-- Embedded in `QuietZone.Gs1.dll` (in the main DLL from CR-002 until CR-003): the GS1 Barcode Syntax Dictionary (Apache-2.0). Licences of third-party material: [THIRD-PARTY-NOTICES.txt](../../THIRD-PARTY-NOTICES.txt), which `dotnet pack` puts, with `LICENSE`, in both packages (`QuietZone` and `QuietZone.Gs1`).
+- `QuietZone.Tests` (xUnit, ZXing.Net; the shared settings are in `QuietZone.Tests/Tests.props`) runs the tests against two builds of the library: on `net48`, the .NET Framework 4.6.2 build; on `net8.0`, the .NET 8 one. `QuietZone.Tests.NetStandard` has no tests of its own: it runs the same files on .NET 8 against the .NET Standard 2.0 build. A test checks that each run loads the build that it is meant to test. All of them: `dotnet test QuietZone.sln`.
+- The .NET Framework run needs Windows. `QuietZone.Tests/net48.config` stops the tests from getting the binding redirects of the test runner, which make SkiaSharp fail to load.
+- Embedded in `QuietZone.BarcodeCore.dll` (in the main DLL from CR-002 until CR-003): the GS1 Barcode Syntax Dictionary (Apache-2.0). Licences of third-party material: [THIRD-PARTY-NOTICES.txt](../../THIRD-PARTY-NOTICES.txt), which `dotnet pack` puts, with `LICENSE`, in both packages (`QuietZone` and `QuietZone.BarcodeCore`).
 
 Build status: the solution was not built with its own configuration during the documentation set-up. Only a copy targeting `net8.0` was compiled and run for observation ([[00-Project/Scope]]).
 

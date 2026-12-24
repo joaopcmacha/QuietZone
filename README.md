@@ -26,11 +26,11 @@ The library has two projects. Add a reference to the one you need:
 
 | A program that needs to | References | Receives |
 |---|---|---|
-| Read, check or write GS1 data | `QuietZone.Gs1/QuietZone.Gs1.csproj` | `QuietZone.Gs1.dll` |
-| Generate images or ZPL | `QuietZone/QuietZone.csproj` | `QuietZone.dll`, `QuietZone.Gs1.dll`, SkiaSharp |
+| Read, check or write GS1 data | `QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj` | `QuietZone.BarcodeCore.dll` |
+| Generate images or ZPL | `QuietZone/QuietZone.csproj` | `QuietZone.dll`, `QuietZone.BarcodeCore.dll`, SkiaSharp |
 | Do both | `QuietZone/QuietZone.csproj` | The same as the row above |
 
-Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.Gs1` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.Gs1.dll`.
+Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.BarcodeCore` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.BarcodeCore.dll`.
 
 ## Usage
 
@@ -99,9 +99,9 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 ## Repository
 
 - `QuietZone`: barcode images, vectors and ZPL.
-- `QuietZone.Gs1`: reading, checking and writing GS1 data.
+- `QuietZone.BarcodeCore`: reading, checking and writing GS1 data.
 - `QuietZone.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
-- `QuietZone.Tests`: the tests. Run them with `dotnet test QuietZone.Tests`.
+- `QuietZone.Tests`: the tests, for .NET Framework and .NET 8. `QuietZone.Tests.NetStandard` runs the same tests with the .NET Standard version of the library. Run all with `dotnet test QuietZone.sln`, on Windows.
 - `Icons`: the icon, in one colour (black or white) and in two colour versions. The `small` files are for 64 pixels or less. Edit the SVG files; each PNG is exported from the SVG with the same name.
 - [`Docs`](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/README.md): documentation of the project.
 

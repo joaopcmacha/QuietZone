@@ -9,7 +9,9 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuietZone.Tests", "QuietZon
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuietZone.TestApp", "QuietZone.TestApp\QuietZone.TestApp.csproj", "{A3477882-5A88-4139-B8A1-B554F771A0E9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuietZone.Gs1", "QuietZone.Gs1\QuietZone.Gs1.csproj", "{FCEDE1EB-2046-43EC-BA8A-504447E982AC}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuietZone.BarcodeCore", "QuietZone.BarcodeCore\QuietZone.BarcodeCore.csproj", "{FCEDE1EB-2046-43EC-BA8A-504447E982AC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "QuietZone.Tests.NetStandard", "QuietZone.Tests.NetStandard\QuietZone.Tests.NetStandard.csproj", "{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -69,6 +71,18 @@ Global
 		{FCEDE1EB-2046-43EC-BA8A-504447E982AC}.Release|x64.Build.0 = Release|Any CPU
 		{FCEDE1EB-2046-43EC-BA8A-504447E982AC}.Release|x86.ActiveCfg = Release|Any CPU
 		{FCEDE1EB-2046-43EC-BA8A-504447E982AC}.Release|x86.Build.0 = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|x64.Build.0 = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Debug|x86.Build.0 = Debug|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|x64.ActiveCfg = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|x64.Build.0 = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|x86.ActiveCfg = Release|Any CPU
+		{D27FD226-3F89-40B9-BFCD-4AFCBEE5D0CF}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -50,7 +50,7 @@ public class Gs1ValidatorTests
     private const string Gtin = "(01)09506000134352";
 
     private static Gs1ValidationResult Validate(string elements, Gs1Validation rules = Gs1Validation.All) => Gs1Validator.Validate(
-        Regex.Matches(elements, @"\(([^)]*)\)([^(]*)").Select(m => new KeyValuePair<string, string>(m.Groups[1].Value, m.Groups[2].Value)), rules);
+        Regex.Matches(elements, @"\(([^)]*)\)([^(]*)").Cast<Match>().Select(m => new KeyValuePair<string, string>(m.Groups[1].Value, m.Groups[2].Value)), rules);
 
     private static string Summary(Gs1ValidationResult result) => string.Join(" ", result.Errors.Select(e => e.Ai + ":" + e.Code));
 

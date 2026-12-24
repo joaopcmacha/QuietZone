@@ -12,7 +12,7 @@ tags:
 
 ## Covered
 
-- The library [[04-Applications/QuietZone]] (folders `QuietZone/` and `QuietZone.Gs1/`).
+- The library [[04-Applications/QuietZone]] (folders `QuietZone/` and `QuietZone.BarcodeCore/`).
 - The ZPL output of the library and the Zebra ZPL language as described by the manual stored in `Manuals/` ([[02-Architecture/ZPL-Output]], [[02-Architecture/ZPL-Language-Reference]]).
 - The two existing assistant reports, imported as [[07-Audits/Audit-Records/AUD-2026-001]] and [[05-Requirements/Change-Requests/CR-001-2D-Barcode-Support]].
 

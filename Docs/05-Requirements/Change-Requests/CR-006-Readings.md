@@ -7,7 +7,7 @@ request_origin: "Requested by the user"
 request_note: "The user asked to read the text that a scanner sends, for several symbologies and not only GS1, and to deduce the symbology when it is not known."
 approval_status: "Approved by the user"
 approval_date: 2026-12-24
-implementation_state: "Not implemented"
+implementation_state: "Phase 1 implemented (2026-12-24)"
 report_date: 2026-12-24
 tags:
   - change-request
@@ -146,7 +146,19 @@ From the General Specifications 26.0, Table 5-2 (p. 323), except where noted. Th
 | `]E1`, `]E2`, `]E3`, `]e1`, `]e2` | None | Error: add-on symbols, or kept for future use (p. 398) |
 
 - `]E0` does not say which of the three it is, so the result is `Ean13` unless the caller says another. This is not a deduction: the number is the same.
-- **Missing information:** the identifiers of Code 128, Code 39, Interleaved 2 of 5, and the other values of `]Q`, `]d` and `]I`. They are in ISO/IEC 15424, which is not in the project. The user will look for a source, such as the manual of a scanner. Until then, these types can be read when the caller gives the type: `]C0ABC123` with `BarcodeType.Code128` gives `ABC123`. The library cannot check then that the identifier and the type agree.
+- The identifiers that GS1 does not use come from the pages of two scanner manufacturers. The full list, the sources and their differences are in [[12-References/AIM-Identifiers]]. These are the ones that the library reads:
+
+| Identifier | Type | Note |
+|---|---|---|
+| `]C0`, `]C2`, `]C4` | `Code128` | |
+| `]A0` to `]A5`, `]A7` | `Code39` | The sources disagree about `]A2` and `]A3`; both are Code 39 |
+| `]I3` | `Interleaved2of5` | The scanner removed the check digit. The library does not add it again, so it is not read as `Itf14` |
+| `]Q0`, `]Q2`, `]Q5`, `]Q6` | `QrCode` | |
+| `]d0`, `]d3`, `]d4`, `]d6` | `DataMatrix` | |
+| `]Q4`, `]d5` | None | Error: GS1 data with ECI (codes for the character set). GS1 does not list these identifiers, and there is no real example |
+
+- After an identifier with ECI, such as `]Q2` or `]d4`, `Text` can have ECI codes in the middle. The library does not interpret them.
+- Any other identifier is an error, unless the caller gives the type.
 
 ### Deducing
 
@@ -200,7 +212,7 @@ So the documentation must recommend that the scanner sends the identifier, and `
 
 ## Tests in the three frameworks
 
-Today `QuietZone.Tests` runs only on .NET 8, so the other two builds are compiled but never run. This change makes the whole suite run against each build, on the computer of the developer and in CI:
+Before phase 1, `QuietZone.Tests` ran only on .NET 8, so the other two builds were compiled but never run. Phase 1 makes the whole suite run against each build, on the computer of the developer and in CI:
 
 | Build of the library | Runs on |
 |---|---|
@@ -208,11 +220,13 @@ Today `QuietZone.Tests` runs only on .NET 8, so the other two builds are compile
 | .NET Standard 2.0 | .NET 8 |
 | .NET 8 | .NET 8 |
 
-Observed by execution of a copy (2026-12-24, commit `6ecf45a`, existing suite of 237 tests):
+Observed by execution of a copy, before phase 1 (2026-12-24, commit `6ecf45a`, existing suite of 237 tests):
 
 - **.NET Standard 2.0:** 236 passed, 0 failed, 1 skipped.
 - **.NET Framework:** 235 passed, 1 failed, 1 skipped, in separate runs that cover the suite. The code of the tests needed small changes to compile. The failure is in the test, not in the library: `Gs1_project_has_no_dependencies_not_even_unused_ones` reads a `deps.json` file, which .NET Framework does not create.
 - **Not explained:** in the first .NET Framework run, the test process stopped in the middle of the GS1 tests. Three more runs of the same tests were complete. If it happens again, find the cause before merging.
+
+Observed after phase 1 (2026-12-24, Release, `dotnet test QuietZone.sln`): 0 failed and 1 skipped in each of the three builds; 236 passed with .NET Framework, 237 with .NET Standard and 237 with .NET 8. .NET Framework has one test less, because the test of the `deps.json` file does not run there. It ran four times in full, and the process never stopped.
 
 ## Approaches considered
 
@@ -230,9 +244,8 @@ Observed by execution of a copy (2026-12-24, commit `6ecf45a`, existing suite of
 | Phase | Content |
 |---|---|
 | 1. New name and tests | Project, DLL, package, CI and documentation; the suite runs against the three builds |
-| 2. Readings with identifier or type | `BarcodeReading`, the table of identifiers, `ToElementString`. Needs `Gs1DigitalLink.ToElementString` from CR-005 |
+| 2. Readings with identifier or type | `BarcodeReading`, the two tables of identifiers, `ToElementString`. Needs `Gs1DigitalLink.ToElementString` from CR-005 |
 | 3. Deducing | The rules above and `IsDeduced` |
-| 4. Other identifiers | When the information is available |
 
 Recommended order with CR-005: phase 1 of this change, then CR-005, then the other phases of this change.
 
