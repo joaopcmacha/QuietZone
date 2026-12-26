@@ -39,7 +39,9 @@ public class Gs1LintersTests
             {
                 string data = Regex.Replace(v[1], @"\\x([0-9A-F]{2})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
                 string actual = (CharacterSets.TryGetValue(v[0], out char type) ? Gs1Linters.CharacterSet(type) : Gs1Linters.Find(v[0]))(data)?.ToString() ?? "";
-                if (actual != v[2]) differences.Add($"{v[0]} '{v[1]}': esperado '{v[2]}', obtido '{actual}'");
+                // The reference writes MI for minutes; our messages write MM, as the GS1 General Specifications.
+                string expected = v[2].Replace("MI format", "MM format");
+                if (actual != expected) differences.Add($"{v[0]} '{v[1]}': esperado '{expected}', obtido '{actual}'");
             }
             Assert.Empty(differences);
         }

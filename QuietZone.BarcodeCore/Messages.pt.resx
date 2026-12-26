@@ -161,7 +161,7 @@
     <comment>A valid AIDC media type is required.</comment>
   </data>
   <data name="PercentEncoding" xml:space="preserve">
-    <value>Os dados têm uma sequência "%hh" inválida na codificação com percentagem.</value>
+    <value>Os dados contêm uma sequência de codificação hexadecimal "%hh" inválida.</value>
     <comment>The input contains an invalid percent hex-encoding "%hh" sequence.</comment>
   </data>
   <data name="PieceLength" xml:space="preserve">
@@ -205,12 +205,12 @@
     <comment>The time contains an illegal hour.</comment>
   </data>
   <data name="MinuteTooShort" xml:space="preserve">
-    <value>O minuto é curto demais para o formato MI.</value>
-    <comment>The minute is too short for MI format.</comment>
+    <value>O minuto é curto demais para o formato MM.</value>
+    <comment>The minute is too short for MM format.</comment>
   </data>
   <data name="MinuteTooLong" xml:space="preserve">
-    <value>O minuto é comprido demais para o formato MI.</value>
-    <comment>The minute is too long for MI format.</comment>
+    <value>O minuto é comprido demais para o formato MM.</value>
+    <comment>The minute is too long for MM format.</comment>
   </data>
   <data name="MinuteInvalid" xml:space="preserve">
     <value>O tempo tem um minuto inválido.</value>
@@ -229,12 +229,12 @@
     <comment>The time contains an illegal seconds.</comment>
   </data>
   <data name="HourMinuteTooShort" xml:space="preserve">
-    <value>A hora com minutos é curta demais para o formato HHMI.</value>
-    <comment>The hour with minute is too short for HHMI format.</comment>
+    <value>A hora com minutos é curta demais para o formato HHMM.</value>
+    <comment>The hour with minute is too short for HHMM format.</comment>
   </data>
   <data name="HourMinuteTooLong" xml:space="preserve">
-    <value>A hora com minutos é comprida demais para o formato HHMI.</value>
-    <comment>The hour with minute is too long for HHMI format.</comment>
+    <value>A hora com minutos é comprida demais para o formato HHMM.</value>
+    <comment>The hour with minute is too long for HHMM format.</comment>
   </data>
   <data name="DateTooShort" xml:space="preserve">
     <value>A data é curta demais.</value>
@@ -461,7 +461,7 @@
     <comment>There is no GS1 AI at position {0} of the data: '{1}'.</comment>
   </data>
   <data name="DomainInvalid" xml:space="preserve">
-    <value>Domain tem de ser um endereço http ou https sem query nem fragmento, por exemplo https://id.gs1.org.</value>
+    <value>Dominío tem de ser um endereço http(s) query nem fragmento, por exemplo https://id.gs1.org.</value>
     <comment>Domain must be an http or https address without query or fragment, for example https://id.gs1.org.</comment>
   </data>
   <data name="AiIsTheKey" xml:space="preserve">
@@ -501,7 +501,7 @@
     <comment>The URI is a compressed GS1 Digital Link, which is not supported. Use the uncompressed URI.</comment>
   </data>
   <data name="UriNotDigitalLink" xml:space="preserve">
-    <value>O URI não é um GS1 Digital Link, ou é um comprimido, que não é suportado. O caminho tem de acabar com uma chave GS1, o seu valor e pares de qualificador e valor.</value>
+    <value>O URI não é um GS1 Digital Link, ou está comprimido, que não é suportado. O caminho tem de acabar com uma chave GS1, o seu valor e pares de qualificador e valor.</value>
     <comment>The URI is not a GS1 Digital Link, or it is a compressed one, which is not supported. The path must end with a GS1 key, its value and pairs of qualifier and value.</comment>
   </data>
   <data name="UriQualifiersOrder" xml:space="preserve">
@@ -521,7 +521,7 @@
     <comment>Emojis are not valid in a GS1 Digital Link: '{0}'.</comment>
   </data>
   <data name="PercentEncodingInUri" xml:space="preserve">
-    <value>A codificação com percentagem está errada em '{0}'.</value>
+    <value>A codificação hexadecimal está errada em '{0}'.</value>
     <comment>Bad percent-encoding in '{0}'.</comment>
   </data>
   <data name="NotUtf8" xml:space="preserve">
@@ -607,6 +607,10 @@
   <data name="DataWithoutGs1Equivalent" xml:space="preserve">
     <value>Os dados não têm equivalente GS1. {0}</value>
     <comment>The data has no GS1 equivalent. {0}</comment>
+  </data>
+  <data name="NotMarkedAsGs1" xml:space="preserve">
+    <value>Os dados não têm equivalente GS1: o código não está marcado como GS1 e o texto não é um GS1 Digital Link.</value>
+    <comment>The data has no GS1 equivalent: the barcode is not marked as GS1 and the text is not a GS1 Digital Link.</comment>
   </data>
   <data name="NoGs1Equivalent" xml:space="preserve">
     <value>Um {0} não tem equivalente GS1.</value>

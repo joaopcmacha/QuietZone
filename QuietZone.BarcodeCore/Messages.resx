@@ -157,10 +157,10 @@
     <value>The time contains an illegal hour.</value>
   </data>
   <data name="MinuteTooShort" xml:space="preserve">
-    <value>The minute is too short for MI format.</value>
+    <value>The minute is too short for MM format.</value>
   </data>
   <data name="MinuteTooLong" xml:space="preserve">
-    <value>The minute is too long for MI format.</value>
+    <value>The minute is too long for MM format.</value>
   </data>
   <data name="MinuteInvalid" xml:space="preserve">
     <value>The time contains an illegal minute.</value>
@@ -175,10 +175,10 @@
     <value>The time contains an illegal seconds.</value>
   </data>
   <data name="HourMinuteTooShort" xml:space="preserve">
-    <value>The hour with minute is too short for HHMI format.</value>
+    <value>The hour with minute is too short for HHMM format.</value>
   </data>
   <data name="HourMinuteTooLong" xml:space="preserve">
-    <value>The hour with minute is too long for HHMI format.</value>
+    <value>The hour with minute is too long for HHMM format.</value>
   </data>
   <data name="DateTooShort" xml:space="preserve">
     <value>The date is too short.</value>
@@ -458,6 +458,9 @@
   </data>
   <data name="DataWithoutGs1Equivalent" xml:space="preserve">
     <value>The data has no GS1 equivalent. {0}</value>
+  </data>
+  <data name="NotMarkedAsGs1" xml:space="preserve">
+    <value>The data has no GS1 equivalent: the barcode is not marked as GS1 and the text is not a GS1 Digital Link.</value>
   </data>
   <data name="NoGs1Equivalent" xml:space="preserve">
     <value>A {0} has no GS1 equivalent.</value>

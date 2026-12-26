@@ -242,7 +242,8 @@ public class BarcodeReadingTests
     }
 
     [Theory]
-    [InlineData("]Q1Hello", "not a GS1 Digital Link|must start with")]
+    [InlineData("]Q1Hello", "not marked as GS1")]
+    [InlineData("]d1010950600013435210ABC", "not marked as GS1")]     // GS1 data in a barcode that is not GS1
     [InlineData("]Q1https://example.com/page", "not a GS1 Digital Link")]
     [InlineData("]Q1http://example.org/gtin/05412345000013/EIiDChplbFkzcAMcW5qmg", "compressed")]
     [InlineData("]Q1https://example.com/01/09506000134353", "check digit")]
@@ -257,7 +258,7 @@ public class BarcodeReadingTests
         Assert.Null(reading.GetValue("01"));
         Assert.Null(reading.GetDecimal("310n"));
         string error = ErrorOf(() => reading.ToElementString());
-        Assert.True(expected.Split('|').Any(error.Contains), error);
+        Assert.Contains(expected, error);
     }
 
     [Theory]

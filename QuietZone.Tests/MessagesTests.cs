@@ -180,10 +180,15 @@ public class MessagesTests
         Assert.Equal("A Code128 has no GS1 equivalent.", ErrorIn("en-US", () => reading.ToElementString()).Message);
         Assert.Equal("Um Code128 não tem equivalente GS1.", ErrorIn("pt-PT", () => reading.ToElementString()).Message);
 
-        reading = In("en-US", () => BarcodeReading.Parse("ABC", BarcodeType.QrCode));
+        reading = In("en-US", () => BarcodeReading.Parse("https://example.com/01/09506000134353", BarcodeType.QrCode));
         Exception error = ErrorIn("pt-PT", () => reading.ToElementString());
-        Assert.StartsWith("Os dados não têm equivalente GS1. O URI tem de começar por http:// ou https://.", error.Message);
+        Assert.StartsWith("Os dados não têm equivalente GS1. ", error.Message);
+        Assert.Contains("O dígito de controlo está errado.", error.Message);
         Assert.Equal("DataWithoutGs1Equivalent", error.Data["QuietZone.Error"]);
+
+        error = ErrorIn("pt-PT", () => BarcodeReading.Parse("ABC", BarcodeType.QrCode).ToElementString());
+        Assert.Equal("Os dados não têm equivalente GS1: o código não está marcado como GS1 e o texto não é um GS1 Digital Link.", error.Message);
+        Assert.Equal("NotMarkedAsGs1", error.Data["QuietZone.Error"]);
     }
 
     [Fact]

@@ -182,7 +182,7 @@ namespace QuietZone
         /// <summary>The most likely type of data that nothing identifies, or null. The first rule that fits gives the type.</summary>
         private static BarcodeType? Deduce(string data)
         {
-            if (data.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || data.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return BarcodeType.QrCode;
+            if (IsWebAddress(data)) return BarcodeType.QrCode;
             if (data.Length == 13 && HasCheckDigit(data)) return BarcodeType.Ean13;
             if (data.Length == 12 && HasCheckDigit(data)) return BarcodeType.UpcA;
             if (data.Length == 14 && HasCheckDigit(data)) return BarcodeType.Itf14;
@@ -235,6 +235,7 @@ namespace QuietZone
                     if (TryParseLink(out Gs1DigitalLink link, out _)) return link.ToElementString();
                     noElements = () =>
                     {
+                        if (!IsWebAddress(Text)) return new Message("NotMarkedAsGs1");
                         TryParseLink(out _, out string error);
                         return new Message("DataWithoutGs1Equivalent", error);
                     };
@@ -261,6 +262,9 @@ namespace QuietZone
             if (Type <= BarcodeType.Itf14 && !IsGtin()) noElements = () => new Message("NotAGtin", Text);
             return new Gs1ElementString();
         }
+
+        private static bool IsWebAddress(string data) =>
+            data.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || data.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
         private bool TryParseLink(out Gs1DigitalLink link, out string error) =>
             Gs1DigitalLink.TryParse(Text, out link, out error, Gs1Validation.All & ~Gs1Validation.Associations);
