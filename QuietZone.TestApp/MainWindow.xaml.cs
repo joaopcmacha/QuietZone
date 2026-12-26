@@ -73,7 +73,11 @@ namespace QuietZone.TestApp
             ZDpiBox.SelectedIndex = 0;
             _ready = true;
             FormatBox.SelectedIndex = 0;
+            AddLocalTabs();
         }
+
+        // Optional tabs in files that are not in the repository. Without them, the compiler removes the call.
+        partial void AddLocalTabs();
 
         private bool IsQr => (string)FormatBox.SelectedItem == QrName;
 
