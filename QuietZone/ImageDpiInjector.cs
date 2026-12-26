@@ -23,7 +23,7 @@ namespace QuietZone
             {
                 case ImageFormat.Png: return InjectPhysChunk(imageBytes, dpi);
                 case ImageFormat.Jpeg: return InjectJpegDpi(imageBytes, dpi);
-                default: throw new ArgumentOutOfRangeException(nameof(format), "Unsupported image format: " + format);
+                default: throw new Message("UnsupportedFormat", format).OutOfRange(nameof(format));
             }
         }
 

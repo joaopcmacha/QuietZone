@@ -114,7 +114,7 @@ namespace QuietZone
             set
             {
                 if (!Enum.IsDefined(typeof(Rotation), value))
-                    throw new ArgumentOutOfRangeException(nameof(value), value, "Rotation must be None, Rotate90, Rotate180 or Rotate270.");
+                    throw new Message("UnknownRotation").OutOfRange(nameof(value), value);
                 _rotation = value;
             }
         }
@@ -141,9 +141,9 @@ namespace QuietZone
             {
                 string data = DataToEncode();
                 if (data.IndexOfAny(new[] { '^', '~' }) >= 0)
-                    throw new InvalidOperationException("The data contains \"^\" or \"~\", which the printer would read as a command. Print the image instead.");
+                    throw new Message("ZplCommandInData").InvalidOperation();
                 if (!Gs1) return ErrorCorrection + "A," + data;
-                if (data.Contains(">8")) throw new InvalidOperationException("The data contains \">8\", which the printer would read as a GS1 separator. Print the image instead.");
+                if (data.Contains(">8")) throw new Message("ZplSeparatorInData").InvalidOperation();
                 return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
             }
         }
@@ -165,10 +165,10 @@ namespace QuietZone
         private string DataToEncode()
         {
             if (string.IsNullOrEmpty(ValueToEncode))
-                throw new InvalidOperationException("No BarcodeValue set");
+                throw new Message("NoValue").InvalidOperation();
             if (Gs1) return Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules);
             try { new UTF8Encoding(false, true).GetByteCount(ValueToEncode); }
-            catch (EncoderFallbackException ex) { throw new ArgumentException("The value has half of a Unicode character, at position " + (ex.Index + 1) + ".", ex); }
+            catch (EncoderFallbackException ex) { throw new Message("HalfCharacter", ex.Index + 1).Argument(null, ex); }
             return ValueToEncode;
         }
 
@@ -180,8 +180,7 @@ namespace QuietZone
                 int modules = qr.GetLength(0);
                 int largest = LinearRenderer.MaximumPixelWidth / (modules + 2 * quiet);
                 if (ModuleSize > largest)
-                    throw new InvalidOperationException("The image would be wider than " + LinearRenderer.MaximumPixelWidth
-                        + " pixels, the maximum. The largest ModuleSize for this value is " + largest + ".");
+                    throw new Message("ModuleSizeTooLarge", LinearRenderer.MaximumPixelWidth, largest).InvalidOperation();
                 int size = (modules + 2 * quiet) * ModuleSize;
 
                 var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);

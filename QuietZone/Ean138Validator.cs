@@ -21,14 +21,14 @@ namespace QuietZone
             }
 
             if (digits.Length > length + 1)
-                throw new ArgumentException("\"" + text + "\" has too many digits: " + symbology + " holds " + (length + 1) + ", with the check digit.");
+                throw new Message("TooManyDigits", text, symbology, length + 1).Argument();
 
             if (digits.Length <= length) return digits.PadLeft(length, '0');
 
             string data = digits.Substring(0, length);
             int checkDigit = LinearHelpers.GetUpcCheckDigit(data);
             if (digits[length] - '0' != checkDigit)
-                throw new ArgumentException("The check digit of \"" + text + "\" is wrong: it should be " + checkDigit + ".");
+                throw new Message("CheckDigitWrong", text, checkDigit).Argument();
             return data;
         }
     }

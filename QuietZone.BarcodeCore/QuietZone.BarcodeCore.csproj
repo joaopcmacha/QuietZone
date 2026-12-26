@@ -21,6 +21,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="gs1-syntax-dictionary.txt" LogicalName="QuietZone.gs1-syntax-dictionary.txt" />
+    <!-- WithCulture: without it, .NET puts each translation in its own DLL. See Message.cs. -->
+    <EmbeddedResource Update="Messages.*.resx" WithCulture="false" LogicalName="QuietZone.%(Filename).resources" />
     <InternalsVisibleTo Include="QuietZone.Tests" />
     <InternalsVisibleTo Include="QuietZone.Tests.NetStandard" />
   </ItemGroup>

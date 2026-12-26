@@ -116,6 +116,16 @@ A character that the barcode cannot encode is an `ArgumentException` that says w
 
 GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error, and so is a `ModuleSize` that makes a QR Code wider than that.
 
+### Language of the messages
+
+The messages of the errors are in English and in Portuguese. The language is `CultureInfo.CurrentUICulture`; any other language gives English. In code, use the name of the message, which is the same in every language, and not the text:
+
+```C#
+catch (InvalidOperationException e) when ((string)e.Data["QuietZone.Error"] == "TargetWidthTooSmall")
+```
+
+The names are in `Messages.resx` of [QuietZone](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone/Messages.resx) and of [QuietZone.BarcodeCore](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone.BarcodeCore/Messages.resx). For invalid GS1 data, the name is the one of the first problem. To add a language, add one file `Messages.<language>.resx` to each of the two projects. Each translation has the English text as its `<comment>`.
+
 ### Colours
 
 `BarColor` is the colour of the bars and the text, and `BackgroundColor` the colour of the rest, blank margin included. The defaults are black and white.

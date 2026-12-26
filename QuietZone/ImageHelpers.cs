@@ -57,7 +57,7 @@ namespace QuietZone
         internal static byte[] Encode(SKBitmap bitmap, ImageFormat format, int dpi, SKColor barColor, SKColor backgroundColor)
         {
             if (format == ImageFormat.Jpeg && (barColor.Alpha < 255 || backgroundColor.Alpha < 255))
-                throw new InvalidOperationException("JPEG has no transparency. Use PNG, or a BarColor and a BackgroundColor without transparency.");
+                throw new Message("JpegTransparency").InvalidOperation();
 
             using (SKImage image = SKImage.FromBitmap(bitmap))
             using (SKData data = image.Encode(ToSkiaImageFormat(format), 100))
@@ -84,7 +84,7 @@ namespace QuietZone
                     skFormat = SKEncodedImageFormat.Png;
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(format), $"Unsupported image format: {format}");
+                    throw new Message("UnsupportedFormat", format).OutOfRange(nameof(format));
             }
             return skFormat;
         }

@@ -72,7 +72,7 @@ namespace QuietZone
                 string rest = d.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? d.Substring(8)
                     : d.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? d.Substring(7) : null;
                 if (string.IsNullOrEmpty(rest) || rest[0] == '/' || rest.IndexOfAny(new[] { '?', '#', ' ' }) >= 0)
-                    throw new ArgumentException("Domain must be an http or https address without query or fragment, for example https://id.gs1.org.", nameof(value));
+                    throw new Message("DomainInvalid").Argument(nameof(value));
                 CheckText(Uri.UnescapeDataString(d), nameof(value));
                 _domain = d;
             }
@@ -93,7 +93,7 @@ namespace QuietZone
         {
             ai = Resolve(ai, OtherNames);
             value = CheckedValue(ai, value);
-            if (ai == KeyAi) throw new ArgumentException("AI " + ai + " is already the key of this link.", nameof(ai));
+            if (ai == KeyAi) throw new Message("AiIsTheKey", ai).Argument(nameof(ai));
             if (HasUriRules && !IsQualifier(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute) Fail(NotAllowed(ai));
             _others[ai] = value;
             return this;
@@ -108,7 +108,7 @@ namespace QuietZone
             if (HasUriRules)
             {
                 if (Gs1SyntaxDictionary.Find(KeyAi).KeyQualifiers == null)
-                    errors.Add(new Gs1Error(KeyAi, Gs1ErrorCode.UriKey, "This AI cannot be the key of a GS1 Digital Link URI."));
+                    errors.Add(new Gs1Error(KeyAi, Gs1ErrorCode.UriKey, new Message("NotAUriKey")));
                 string[] path = PathOrder();
                 errors.AddRange(_others.Keys.Where(ai => !path.Contains(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute).Select(NotAllowed));
             }
@@ -129,8 +129,8 @@ namespace QuietZone
             .FirstOrDefault() ?? new string[0];
 
         private Gs1Error NotAllowed(string ai) => IsQualifier(ai)
-            ? new Gs1Error(ai, Gs1ErrorCode.UriQualifierOrder, "This qualifier of key " + KeyAi + " cannot be used together with the others in the URI.")
-            : new Gs1Error(ai, Gs1ErrorCode.UriAttributeNotAllowed, "This AI cannot be used in the URI of key " + KeyAi + ".");
+            ? new Gs1Error(ai, Gs1ErrorCode.UriQualifierOrder, new Message("UriQualifierNotAllowed", KeyAi))
+            : new Gs1Error(ai, Gs1ErrorCode.UriAttributeNotAllowed, new Message("UriAiNotAllowed", KeyAi));
 
         /// <summary>
         /// Adds a free query parameter. The name cannot be numeric, nor lot, exp, expdt, linkType or context (5.9.1);
@@ -141,7 +141,7 @@ namespace QuietZone
         {
             if (string.IsNullOrEmpty(name) || name.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length == 0
                 || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
-                throw new ArgumentException("'" + name + "' cannot be used as an extension parameter name.", nameof(name));
+                throw new Message("ExtensionName", name).Argument(nameof(name));
             CheckText(name, nameof(name));
             CheckText(value ?? "", nameof(value));
             _extensions.Add(new KeyValuePair<string, string>(name, value ?? ""));
@@ -194,15 +194,15 @@ namespace QuietZone
         /// <exception cref="ArgumentException">The URI is not valid.</exception>
         public static Gs1DigitalLink Parse(string uri, Gs1Validation validation = Gs1Validation.All)
         {
-            if (string.IsNullOrEmpty(uri)) throw new ArgumentException("URI is empty.", nameof(uri));
-            if (uri.IndexOf('#') >= 0) throw new ArgumentException("A GS1 Digital Link URI for a QR Code has no fragment.", nameof(uri));
+            if (string.IsNullOrEmpty(uri)) throw new Message("UriEmpty").Argument(nameof(uri));
+            if (uri.IndexOf('#') >= 0) throw new Message("UriFragment").Argument(nameof(uri));
 
             int q = uri.IndexOf('?');
             string path = q < 0 ? uri : uri.Substring(0, q);
             string query = q < 0 ? null : uri.Substring(q + 1);
 
             int schemeEnd = path.IndexOf("://", StringComparison.Ordinal);
-            if (schemeEnd < 0) throw new ArgumentException("URI must start with http:// or https://.", nameof(uri));
+            if (schemeEnd < 0) throw new Message("UriScheme").Argument(nameof(uri));
             string[] seg = path.Substring(schemeEnd + 3).Split('/');
 
             int end = seg.Length;
@@ -218,9 +218,7 @@ namespace QuietZone
                 if (isKey && uriRules) break;
             }
             if (k == 0)
-                throw new ArgumentException(IsPartlyCompressed(seg, end)
-                    ? "The URI is a compressed GS1 Digital Link, which is not supported. Use the uncompressed URI."
-                    : "The URI is not a GS1 Digital Link, or it is a compressed one, which is not supported. The path must end with a GS1 key, its value and pairs of qualifier and value.", nameof(uri));
+                throw (IsPartlyCompressed(seg, end) ? new Message("UriCompressed") : new Message("UriNotDigitalLink")).Argument(nameof(uri));
 
             string domain = path.Substring(0, schemeEnd + 3) + string.Join("/", seg, 0, k);
             var link = new Gs1DigitalLink(PathAi(seg[k]), Decode(seg[k + 1], false), domain) { Validation = validation };
@@ -232,13 +230,13 @@ namespace QuietZone
                 link.SetOnce(PathAi(seg[i]), Decode(seg[i + 1], false));
             }
             if (uriRules && qualifiers.Count > 0 && !link.QualifierSequences.Any(sequence => sequence.Where(qualifiers.Contains).SequenceEqual(qualifiers)))
-                Fail(new Gs1Error(link.KeyAi, Gs1ErrorCode.UriQualifierOrder, "The qualifiers " + string.Join(", ", qualifiers) + " are not valid for this key, or not in this order."));
+                Fail(new Gs1Error(link.KeyAi, Gs1ErrorCode.UriQualifierOrder, new Message("UriQualifiersOrder", string.Join(", ", qualifiers))));
 
             foreach (string pair in (query ?? "").Split('&', ';'))
             {
                 if (pair.Length == 0) continue;
                 int eq = pair.IndexOf('=');
-                if (eq <= 0) throw new ArgumentException("Query parameter '" + pair + "' is not name=value.", nameof(uri));
+                if (eq <= 0) throw new Message("QueryParameter", pair).Argument(nameof(uri));
                 string name = Decode(pair.Substring(0, eq), true), value = Decode(pair.Substring(eq + 1), true);
                 if (OtherNames.ContainsKey(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetOnce(name, value);
                 else link.SetExtension(name, value);
@@ -270,7 +268,7 @@ namespace QuietZone
             ai = Resolve(ai, OtherNames);
             string present = ai == KeyAi ? KeyValue : _others.TryGetValue(ai, out string other) ? other : null;
             if (present == null) Set(ai, value);
-            else if (present != CheckedValue(ai, value)) Fail(new Gs1Error(ai, Gs1ErrorCode.DuplicateAi, "This AI is repeated with different values."));
+            else if (present != CheckedValue(ai, value)) Fail(new Gs1Error(ai, Gs1ErrorCode.DuplicateAi, new Message("AiRepeated")));
         }
 
         private static string Resolve(string aiOrName, Dictionary<string, string> names)
@@ -310,9 +308,9 @@ namespace QuietZone
         private static void CheckText(string text, string parameter)
         {
             try { StrictUtf8.GetByteCount(text); }
-            catch (EncoderFallbackException ex) { throw new ArgumentException("The text has half of a Unicode character, at position " + (ex.Index + 1) + ".", parameter, ex); }
+            catch (EncoderFallbackException ex) { throw new Message("HalfCharacter", ex.Index + 1).Argument(parameter, ex); }
             if (Emoji.IsMatch(text))
-                throw new ArgumentException("Emojis are not valid in a GS1 Digital Link: '" + text + "'.", parameter);
+                throw new Message("Emoji", text).Argument(parameter);
         }
 
         // Everything but the RFC 3986 unreserved characters is percent-encoded (the standard lists / # % & + , ! ( ) * ' : ; < = > ?).
@@ -337,7 +335,7 @@ namespace QuietZone
                 if (c == '%')
                 {
                     if (i + 2 >= s.Length || !Uri.IsHexDigit(s[i + 1]) || !Uri.IsHexDigit(s[i + 2]))
-                        throw new ArgumentException("Bad percent-encoding in '" + s + "'.");
+                        throw new Message("PercentEncodingInUri", s).Argument();
                     bytes.Add(Convert.ToByte(s.Substring(i + 1, 2), 16));
                     i += 2;
                 }
@@ -345,13 +343,13 @@ namespace QuietZone
                 else
                 {
                     int length = char.IsSurrogatePair(s, i) ? 2 : 1; // one character can take two chars
-                    if (length == 1 && char.IsSurrogate(c)) throw new ArgumentException("The text has half of a Unicode character, at position " + (i + 1) + ".");
+                    if (length == 1 && char.IsSurrogate(c)) throw new Message("HalfCharacter", i + 1).Argument();
                     bytes.AddRange(Encoding.UTF8.GetBytes(s.Substring(i, length)));
                     i += length - 1;
                 }
             }
             try { return StrictUtf8.GetString(bytes.ToArray()); }
-            catch (DecoderFallbackException ex) { throw new ArgumentException("The percent-encoded bytes in '" + s + "' are not UTF-8 text.", ex); }
+            catch (DecoderFallbackException ex) { throw new Message("NotUtf8", s).Argument(null, ex); }
         }
     }
 }

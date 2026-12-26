@@ -81,7 +81,7 @@ namespace QuietZone
                 }
                 catch (Exception ex) when (ex is FormatException || ex is ArgumentException)
                 {
-                    throw new FormatException("GS1 syntax dictionary, line " + number + ": " + ex.Message, ex);
+                    throw new Message("DictionaryLine", number, ex.Message).Format(ex);
                 }
             }
             return result;
@@ -96,7 +96,7 @@ namespace QuietZone
             int next = 1;
             string flags = "";
             if (tokens.Length > 1 && !char.IsLetter(tokens[1][0]) && tokens[1][0] != '[') flags = tokens[next++];
-            if (flags.Trim('*', '?').Length > 0) throw new FormatException("unknown flag in '" + flags + "'.");
+            if (flags.Trim('*', '?').Length > 0) throw new Message("DictionaryFlag", flags).Format();
 
             var components = new List<Gs1Component>();
             Match match;
@@ -106,13 +106,13 @@ namespace QuietZone
                 if (components.Count > 0)
                 {
                     Gs1Component previous = components[components.Count - 1];
-                    if (previous.Min != previous.Max) throw new FormatException("only the last component can vary in length.");
-                    if (previous.Optional && !component.Optional) throw new FormatException("a mandatory component follows an optional one.");
+                    if (previous.Min != previous.Max) throw new Message("DictionaryVariableLength").Format();
+                    if (previous.Optional && !component.Optional) throw new Message("DictionaryMandatory").Format();
                 }
                 components.Add(component);
                 next++;
             }
-            if (components.Count == 0) throw new FormatException("no component specification.");
+            if (components.Count == 0) throw new Message("DictionaryNoComponent").Format();
 
             var requires = new List<string[][]>();
             var excludes = new List<string>();
@@ -124,7 +124,7 @@ namespace QuietZone
                     keyQualifiers = pair.Length == 1 ? new string[0][] : pair[1].Split('|').Select(sequence => sequence.Split(',')).ToArray();
                 else if (pair[0] == "req" && pair.Length == 2) requires.Add(pair[1].Split(',').Select(group => group.Split('+')).ToArray());
                 else if (pair[0] == "ex" && pair.Length == 2) excludes.AddRange(pair[1].Split(','));
-                else throw new FormatException("'" + tokens[next] + "' is not a known component or attribute.");
+                else throw new Message("DictionaryToken", tokens[next]).Format();
             }
 
             foreach (string ai in ExpandRange(tokens[0]))
@@ -148,7 +148,7 @@ namespace QuietZone
             int max = int.Parse(match.Groups[3 + offset].Value, CultureInfo.InvariantCulture);
             string[] linters = match.Groups[7].Value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
             string unknown = linters.FirstOrDefault(name => Gs1Linters.Find(name) == null);
-            if (unknown != null) throw new FormatException("linter '" + unknown + "' is not implemented.");
+            if (unknown != null) throw new Message("DictionaryLinter", unknown).Format();
             return new Gs1Component
             {
                 Type = match.Groups[1 + offset].Value[0],
@@ -165,7 +165,7 @@ namespace QuietZone
             Match match = Regex.Match(ais, "^([0-9]{2,4})(?:-([0-9]{2,4}))?$");
             string first = match.Groups[1].Value, last = match.Groups[2].Success ? match.Groups[2].Value : first;
             if (!match.Success || first.Length != last.Length || string.CompareOrdinal(first, last) > 0)
-                throw new FormatException("'" + ais + "' is not an AI or a range of AIs.");
+                throw new Message("DictionaryRange", ais).Format();
             for (int ai = int.Parse(first, CultureInfo.InvariantCulture); ai <= int.Parse(last, CultureInfo.InvariantCulture); ai++)
                 yield return ai.ToString("D" + first.Length, CultureInfo.InvariantCulture);
         }

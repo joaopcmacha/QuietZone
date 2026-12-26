@@ -393,7 +393,7 @@ namespace QuietZone
                     return "";
             }
 
-            throw new ArgumentException(subset + " is not a recognised Code128 subset", nameof(subset));
+            throw new Message("UnknownSubset", subset).Argument(nameof(subset));
         }
 
         /// <summary>

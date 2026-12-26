@@ -46,7 +46,8 @@ flowchart LR
 - `Gs1ElementString`: `Validate()`. The `Get` and `Set` methods with a .NET type check their own value. `ToFnc1String()` also throws when a value is not valid.
 - `Gs1DigitalLink`: each value in the constructor and in `Set`; the rules between AIs in `ToString()` and `Parse`.
 - `BarcodeReading`: in `Parse`, with the rules of the type. The rules between AIs are not checked.
-- Every failure is an `ArgumentException` whose message lists the errors.
+- Every failure is an `ArgumentException` whose message lists the errors. `Exception.Data["QuietZone.Error"]` has the name of the first one.
+- The texts are in `Messages.resx` and `Messages.pt.resx`. [Message.cs](../../QuietZone.BarcodeCore/Message.cs) chooses the language and creates the exceptions; `QuietZone` compiles the same file with its own texts.
 
 ## Updating the GS1 rules
 
