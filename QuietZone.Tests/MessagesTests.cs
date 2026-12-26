@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Resources;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using QuietZone;
 
 namespace QuietZone.Tests;
@@ -17,6 +18,14 @@ public class MessagesTests
     public static TheoryData<string> Packages => new() { "QuietZone.BarcodeCore", "QuietZone" };
 
     private static Assembly Package(string name) => name == "QuietZone" ? Images : Core;
+
+    /// <summary>The folder with the source of a package.</summary>
+    private static string Folder(string package)
+    {
+        string root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "QuietZone.sln"))) root = Path.GetDirectoryName(root);
+        return Path.Combine(root, package);
+    }
 
     /// <summary>The texts of each language inside the DLL. The name of English is empty.</summary>
     private static Dictionary<string, Dictionary<string, string>> Languages(Assembly assembly) => assembly.GetManifestResourceNames()
@@ -62,6 +71,22 @@ public class MessagesTests
         Assert.Empty(languages[""].Keys.Except(languages["pt"].Keys));
     }
 
+    // The comment lets a translator see the English text beside the translation. The DLL does not have it, so this reads the source.
+    [Theory]
+    [MemberData(nameof(Packages))]
+    public void Every_translation_has_the_English_text_as_its_comment(string package)
+    {
+        Dictionary<string, string> english = Languages(Package(package))[""];
+        string[] files = Directory.GetFiles(Folder(package), "Messages.*.resx");
+        Assert.NotEmpty(files);
+        foreach (string file in files)
+            Assert.All(XDocument.Load(file).Root.Elements("data"), message =>
+            {
+                string name = (string)message.Attribute("name");
+                Assert.Equal(name + ": " + english[name], name + ": " + (string)message.Element("comment"));
+            });
+    }
+
     [Fact]
     public void There_is_no_dll_for_each_language() =>
         Assert.Empty(Directory.GetFiles(AppContext.BaseDirectory, "QuietZone*.resources.dll", SearchOption.AllDirectories));
@@ -71,9 +96,7 @@ public class MessagesTests
     [MemberData(nameof(Packages))]
     public void The_code_uses_every_message_with_its_parameters(string package)
     {
-        string root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "QuietZone.sln"))) root = Path.GetDirectoryName(root);
-        string code = string.Join("\n", Directory.GetFiles(Path.Combine(root, package), "*.cs").Select(File.ReadAllText));
+        string code = string.Join("\n", Directory.GetFiles(Folder(package), "*.cs").Select(File.ReadAllText));
         Dictionary<string, string> english = Languages(Package(package))[""];
 
         MatchCollection uses = Regex.Matches(code, "new Message\\(\"([^\"]*)\"");

@@ -124,7 +124,7 @@ The messages of the errors are in English and in Portuguese. The language is `Cu
 catch (InvalidOperationException e) when ((string)e.Data["QuietZone.Error"] == "TargetWidthTooSmall")
 ```
 
-The names are in `Messages.resx` of [QuietZone](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone/Messages.resx) and of [QuietZone.BarcodeCore](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone.BarcodeCore/Messages.resx). For invalid GS1 data, the name is the one of the first problem. To add a language, add one file `Messages.<language>.resx` to each of the two projects.
+The names are in `Messages.resx` of [QuietZone](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone/Messages.resx) and of [QuietZone.BarcodeCore](https://github.com/joaopcmacha/QuietZone/blob/master/QuietZone.BarcodeCore/Messages.resx). For invalid GS1 data, the name is the one of the first problem. To add a language, add one file `Messages.<language>.resx` to each of the two projects. Each translation has the English text as its `<comment>`.
 
 ### Colours
 
