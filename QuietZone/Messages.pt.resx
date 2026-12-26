@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnknownSubset" xml:space="preserve">
+    <value>{0} não é um subconjunto conhecido do Code128</value>
+  </data>
+  <data name="TooManyDigits" xml:space="preserve">
+    <value>"{0}" tem algarismos a mais: {1} leva {2}, com o dígito de controlo.</value>
+  </data>
+  <data name="CheckDigitWrong" xml:space="preserve">
+    <value>O dígito de controlo de "{0}" está errado: devia ser {1}.</value>
+  </data>
+  <data name="UnsupportedFormat" xml:space="preserve">
+    <value>Formato de imagem não suportado: {0}</value>
+  </data>
+  <data name="JpegTransparency" xml:space="preserve">
+    <value>O JPEG não tem transparência. Use PNG, ou BarColor e BackgroundColor sem transparência.</value>
+  </data>
+  <data name="Gs1128TooLong" xml:space="preserve">
+    <value>Os dados têm {0} caracteres; um código de barras GS1-128 leva no máximo {1}, a contar com os AIs e os separadores. Divida-os por dois códigos de barras ou use um GS1 QR Code.</value>
+  </data>
+  <data name="NoValue" xml:space="preserve">
+    <value>O código de barras não tem valor</value>
+  </data>
+  <data name="UnknownSymbology" xml:space="preserve">
+    <value>Simbologia desconhecida.</value>
+  </data>
+  <data name="NothingToEncode" xml:space="preserve">
+    <value>"{0}" não tem caracteres que {1} possa codificar.</value>
+  </data>
+  <data name="TargetWidthTooSmall" xml:space="preserve">
+    <value>O código de barras não cabe num TargetWidth de {0}: precisa de pelo menos {1} píxeis.</value>
+  </data>
+  <data name="UnknownPosition" xml:space="preserve">
+    <value>A posição tem de ser Hidden, Above, Below ou Embedded.</value>
+  </data>
+  <data name="UnknownRotation" xml:space="preserve">
+    <value>Rotation tem de ser None, Rotate90, Rotate180 ou Rotate270.</value>
+  </data>
+  <data name="ValueTooLong" xml:space="preserve">
+    <value>O valor é comprido demais: as barras teriam mais do que {0} píxeis de largura, o máximo, mesmo com as barras mais finas.</value>
+  </data>
+  <data name="UnknownName" xml:space="preserve">
+    <value>"{0}" não existe em {1}. Use um destes: {2}.</value>
+  </data>
+  <data name="InvisibleCharacter" xml:space="preserve">
+    <value>{0} não pode codificar o carácter (U+{1}), na posição {2} do valor.</value>
+  </data>
+  <data name="Character" xml:space="preserve">
+    <value>{0} não pode codificar o carácter "{3}" (U+{1}), na posição {2} do valor.</value>
+  </data>
+  <data name="HumanReadableValueNotAllowed" xml:space="preserve">
+    <value>HumanReadableValue não pode ser usado aqui: cada carácter do texto fica debaixo das suas barras, como em EAN e UPC, por isso o texto mostra o valor do código de barras.</value>
+  </data>
+  <data name="TextDoesNotFit" xml:space="preserve">
+    <value>O texto legível não cabe num TargetWidth de {0}.</value>
+  </data>
+  <data name="ZplCommandInData" xml:space="preserve">
+    <value>Os dados têm "^" ou "~", que a impressora leria como um comando. Imprima antes a imagem.</value>
+  </data>
+  <data name="ZplSeparatorInData" xml:space="preserve">
+    <value>Os dados têm "&gt;8", que a impressora leria como um separador GS1. Imprima antes a imagem.</value>
+  </data>
+  <data name="HalfCharacter" xml:space="preserve">
+    <value>O valor tem metade de um carácter Unicode, na posição {0}.</value>
+  </data>
+  <data name="ModuleSizeTooLarge" xml:space="preserve">
+    <value>A imagem teria mais do que {0} píxeis de largura, o máximo. O maior ModuleSize para este valor é {1}.</value>
+  </data>
+  <data name="Gs1QrAsciiOnly" xml:space="preserve">
+    <value>O GS1 QR Code só aceita ASCII.</value>
+  </data>
+  <data name="QrDataTooLong" xml:space="preserve">
+    <value>Os dados são compridos demais para um QR Code com este nível de correção de erros.</value>
+  </data>
+</root>

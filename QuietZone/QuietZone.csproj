@@ -19,6 +19,9 @@
     <None Include="..\Icons\package-icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
   <ItemGroup>
+    <!-- WithCulture: without it, .NET puts each translation in its own DLL. See Message.cs. -->
+    <EmbeddedResource Update="Messages.*.resx" WithCulture="false" LogicalName="QuietZone.%(Filename).resources" />
+    <Compile Include="..\QuietZone.BarcodeCore\Message.cs" Link="Message.cs" />
     <InternalsVisibleTo Include="QuietZone.Tests" />
     <InternalsVisibleTo Include="QuietZone.Tests.NetStandard" />
   </ItemGroup>

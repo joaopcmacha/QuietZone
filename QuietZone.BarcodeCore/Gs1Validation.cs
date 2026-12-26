@@ -50,11 +50,12 @@ namespace QuietZone
     /// <summary>One problem found in the data.</summary>
     public sealed class Gs1Error
     {
-        internal Gs1Error(string ai, Gs1ErrorCode code, string reason)
+        internal Gs1Error(string ai, Gs1ErrorCode code, Message reason, string rule = null)
         {
             Ai = ai;
             Code = code;
-            Message = "AI " + ai + ": " + reason;
+            Name = reason.ErrorName;
+            Message = (rule == null ? new Message("Gs1Error", ai, reason) : new Message("Gs1ErrorWithRule", ai, reason, rule)).ToString();
         }
 
         /// <summary>The AI with the problem.</summary>
@@ -63,7 +64,10 @@ namespace QuietZone
         /// <summary>The kind of problem.</summary>
         public Gs1ErrorCode Code { get; }
 
-        /// <summary>What is wrong, in English, starting with the AI.</summary>
+        /// <summary>The name of the reason in the resource files, the same in every language.</summary>
+        internal string Name { get; }
+
+        /// <summary>What is wrong, starting with the AI, in the language of the program (CurrentUICulture). Use <see cref="Code"/> in code.</summary>
         public string Message { get; }
 
         /// <summary>The same as <see cref="Message"/>.</summary>
@@ -84,7 +88,7 @@ namespace QuietZone
         /// <exception cref="ArgumentException">The data is not valid. The message lists all the errors.</exception>
         public void ThrowIfInvalid()
         {
-            if (!IsValid) throw new ArgumentException("Invalid GS1 data. " + string.Join(" ", Errors.Select(e => e.Message)));
+            if (!IsValid) throw new Message("InvalidGs1Data", string.Join(" ", Errors.Select(e => e.Message))) { ErrorName = Errors[0].Name }.Argument();
         }
     }
 }

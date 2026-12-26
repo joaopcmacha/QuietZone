@@ -45,14 +45,14 @@ namespace QuietZone
         private static readonly string[] StrongLinters = { "csum", "csumalpha", "yymmd0", "yymmdd", "yyyymmdd" };
 
         private readonly Gs1ElementString _elements;
-        private readonly string _noElements;   // why there are no AIs, or null
+        private readonly Func<Message> _noElements;   // why there are no AIs, or null. Called when the error happens, to have its language.
 
         private BarcodeReading(BarcodeType type, string text, string identifier, bool isDeduced)
         {
             Type = type;
             IsDeduced = isDeduced;
             Text = text;
-            if (text.Length == 0) throw new ArgumentException("The reading has no data.", nameof(text));
+            if (text.Length == 0) throw new Message("ReadingEmpty").Argument(nameof(text));
             _elements = Check(identifier, out _noElements);
         }
 
@@ -85,16 +85,16 @@ namespace QuietZone
                 data = data.Substring(3);
                 if (Identifiers.TryGetValue(identifier, out BarcodeType[] types))
                 {
-                    if (types.Length == 0) throw new ArgumentException("The barcodes with the identifier " + identifier + " are not supported.", nameof(text));
+                    if (types.Length == 0) throw new Message("IdentifierNotSupported", identifier).Argument(nameof(text));
                     if (type != null && !types.Contains(type.Value))
-                        throw new ArgumentException("The identifier " + identifier + " is not of the type " + type + ". It is " + string.Join(" or ", types) + ".", nameof(type));
+                        throw new Message("IdentifierOfOtherType", identifier, type, types.Select(t => t.ToString()).Aggregate((list, item) => new Message("ListOr", list, item).ToString())).Argument(nameof(type));
                     type = type ?? types[0];
                 }
-                else if (type == null) throw new ArgumentException("The identifier " + identifier + " is not known. Give the type of the barcode.", nameof(text));
+                else if (type == null) throw new Message("IdentifierUnknown", identifier).Argument(nameof(text));
             }
             bool isDeduced = type == null;
             type = type ?? Deduce(data);
-            if (type == null) throw new ArgumentException("The symbology could not be identified. Give the type of the barcode, or set the scanner to send the AIM identifier.", nameof(text));
+            if (type == null) throw new Message("SymbologyNotIdentified").Argument(nameof(text));
             return new BarcodeReading(type.Value, data, identifier, isDeduced);
         }
 
@@ -172,7 +172,7 @@ namespace QuietZone
         /// </exception>
         public Gs1ElementString ToElementString()
         {
-            if (_noElements != null) throw new ArgumentException(_noElements);
+            if (_noElements != null) throw _noElements().Argument();
             if (Type <= BarcodeType.Itf14) return new Gs1ElementString().Add("01", ToGtin());
             var copy = new Gs1ElementString();
             foreach (KeyValuePair<string, string> element in _elements.Elements) copy.Add(element.Key, element.Value);
@@ -206,18 +206,18 @@ namespace QuietZone
             && (data[2] >= '0' && data[2] <= '9' || data[2] >= 'A' && data[2] <= 'F');
 
         /// <summary>Checks the data with the rules of the type, and gives its AIs. An EAN, UPC or ITF-14 has none.</summary>
-        private Gs1ElementString Check(string identifier, out string noElements)
+        private Gs1ElementString Check(string identifier, out Func<Message> noElements)
         {
             noElements = null;
             switch (Type)
             {
-                case BarcodeType.Ean13: RequireDigits(Text.Length == 13, "13 digits"); break;
-                case BarcodeType.Ean8: RequireDigits(Text.Length == 8, "8 digits"); break;
-                case BarcodeType.UpcA: RequireDigits(Text.Length == 12 || Text.Length == 13 && Text[0] == '0', "12 digits, or 13 that start with 0"); break;
+                case BarcodeType.Ean13: RequireDigits(Text.Length == 13, new Message("DataDigits", 13)); break;
+                case BarcodeType.Ean8: RequireDigits(Text.Length == 8, new Message("DataDigits", 8)); break;
+                case BarcodeType.UpcA: RequireDigits(Text.Length == 12 || Text.Length == 13 && Text[0] == '0', new Message("UpcADigits")); break;
                 case BarcodeType.UpcE:
-                    RequireDigits(Text[0] == '0' && (Text.Length == 8 || Text.Length == 12 || Text.Length == 13 && Text[1] == '0'), "8 digits that start with 0, or the 12 or 13 digits of the UPC-A");
+                    RequireDigits(Text[0] == '0' && (Text.Length == 8 || Text.Length == 12 || Text.Length == 13 && Text[1] == '0'), new Message("UpcEDigits"));
                     break;
-                case BarcodeType.Itf14: RequireDigits(Text.Length == 14, "14 digits"); break;
+                case BarcodeType.Itf14: RequireDigits(Text.Length == 14, new Message("Itf14Digits", BarcodeType.Interleaved2of5)); break;
 
                 case BarcodeType.Gs1128:
                 case BarcodeType.Gs1DataBar:
@@ -225,48 +225,54 @@ namespace QuietZone
                 case BarcodeType.Gs1DataMatrix:
                 case BarcodeType.Gs1QrCode:
                 case BarcodeType.Gs1DotCode:
-                    if (Text[0] == '(') Fail("The AIs in a barcode have no parentheses. Read this text with Gs1ElementString.Parse.");
+                    if (Text[0] == '(') Fail(new Message("ParenthesesInBarcode"));
                     Gs1ElementString elements = Gs1ElementString.Parse(Text);
                     elements.Validate(Gs1Validation.Relaxed).ThrowIfInvalid();
                     return elements;
 
                 case BarcodeType.DataMatrix:
                 case BarcodeType.QrCode:
-                    if (Gs1DigitalLink.TryParse(Text, out Gs1DigitalLink link, out string error, Gs1Validation.All & ~Gs1Validation.Associations)) return link.ToElementString();
-                    noElements = "The data has no GS1 equivalent. " + error;
+                    if (TryParseLink(out Gs1DigitalLink link, out _)) return link.ToElementString();
+                    noElements = () =>
+                    {
+                        TryParseLink(out _, out string error);
+                        return new Message("DataWithoutGs1Equivalent", error);
+                    };
                     break;
 
                 case BarcodeType.Code128:
-                    if (Text.Any(c => c > 255)) Fail("A character does not exist in this symbology.");
-                    noElements = "A " + Type + " has no GS1 equivalent.";
+                    if (Text.Any(c => c > 255)) Fail(new Message("CharacterNotInSymbology"));
+                    noElements = () => new Message("NoGs1Equivalent", Type);
                     break;
                 case BarcodeType.Code39:
                     // ]A0 to ]A3: without Full ASCII, which has the other ASCII characters.
                     bool isFullAscii = identifier == null || !Identifiers.ContainsKey(identifier) || identifier[2] >= '4';
-                    if (Text.Any(c => isFullAscii ? c > 127 : Code39Characters.IndexOf(c) < 0)) Fail("A character does not exist in this symbology.");
-                    noElements = "A " + Type + " has no GS1 equivalent.";
+                    if (Text.Any(c => isFullAscii ? c > 127 : Code39Characters.IndexOf(c) < 0)) Fail(new Message("CharacterNotInSymbology"));
+                    noElements = () => new Message("NoGs1Equivalent", Type);
                     break;
                 case BarcodeType.Interleaved2of5:
-                    if (!Text.All(c => c >= '0' && c <= '9')) Fail("Only digits exist in this symbology.");
+                    if (!Text.All(c => c >= '0' && c <= '9')) Fail(new Message("OnlyDigits"));
                     // Without these identifiers, the scanner can have removed the check digit.
-                    if ((identifier == "]I0" || identifier == "]I1") && Text.Length % 2 != 0) Fail("The number of digits must be even.");
-                    noElements = "A " + Type + " has no GS1 equivalent.";
+                    if ((identifier == "]I0" || identifier == "]I1") && Text.Length % 2 != 0) Fail(new Message("EvenDigits"));
+                    noElements = () => new Message("NoGs1Equivalent", Type);
                     break;
-                default: throw new ArgumentOutOfRangeException("type", "The type " + (int)Type + " does not exist.");
+                default: throw new Message("UnknownType", (int)Type).OutOfRange("type");
             }
-            if (Type <= BarcodeType.Itf14 && !IsGtin()) noElements = "The number " + Text + " is not a GTIN: it is for internal use, a refund or a coupon. It has no GS1 equivalent.";
+            if (Type <= BarcodeType.Itf14 && !IsGtin()) noElements = () => new Message("NotAGtin", Text);
             return new Gs1ElementString();
         }
 
-        private void RequireDigits(bool hasLength, string expected)
+        private bool TryParseLink(out Gs1DigitalLink link, out string error) =>
+            Gs1DigitalLink.TryParse(Text, out link, out error, Gs1Validation.All & ~Gs1Validation.Associations);
+
+        private void RequireDigits(bool hasLength, Message expected)
         {
-            if (!hasLength || !Text.All(c => c >= '0' && c <= '9'))
-                Fail("The data must have " + expected + "." + (Type == BarcodeType.Itf14 ? " If it is not a GTIN, give the type " + BarcodeType.Interleaved2of5 + "." : ""));
-            string reason = Gs1Linters.Find("csum")(ToGtin());
+            if (!hasLength || !Text.All(c => c >= '0' && c <= '9')) Fail(expected);
+            Message reason = Gs1Linters.Find("csum")(ToGtin());
             if (reason != null) Fail(reason);
         }
 
-        private void Fail(string reason) => throw new ArgumentException("Invalid " + Type + ". " + reason);
+        private void Fail(Message reason) => throw new Message("InvalidBarcode", Type, reason).Argument();
 
         private string ToGtin() => (Type == BarcodeType.UpcE && Text.Length == 8 ? ExpandUpcE(Text) : Text).PadLeft(14, '0');
 

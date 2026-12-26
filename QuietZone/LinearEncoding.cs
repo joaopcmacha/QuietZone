@@ -27,7 +27,7 @@ namespace QuietZone
             MinimumWidth += width;
             // Here, to stop before a very long value uses all the stack or the memory.
             if (MinimumWidth > LinearRenderer.MaximumPixelWidth)
-                throw new ArgumentException("The value is too long: the bars would be wider than " + LinearRenderer.MaximumPixelWidth + " pixels, the maximum, even with the thinnest bars.");
+                throw new Message("ValueTooLong", LinearRenderer.MaximumPixelWidth).Argument();
         }
 
         public void Clear()

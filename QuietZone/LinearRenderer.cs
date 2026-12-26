@@ -92,8 +92,7 @@ namespace QuietZone
 
             if (linearEncoder.HumanReadableSymbolAligned && linearEncoder.HumanReadablePosition != HumanReadablePosition.Hidden
                 && !string.IsNullOrWhiteSpace(linearEncoder.HumanReadableValue))
-                throw new InvalidOperationException("HumanReadableValue cannot be used here: each character of the label is under its own bars, as in EAN and UPC,"
-                    + " so the label shows the value of the barcode.");
+                throw new Message("HumanReadableValueNotAllowed").InvalidOperation();
 
             // Extra height, in pixels, of the bars that go further down than the others (GS1 General Specifications 5.2.3.2).
             int longBars = IsEan(linearEncoder) ? 5 * linearEncoder.XDimension : 0;
@@ -234,7 +233,7 @@ namespace QuietZone
 
             // The bars already fit, but the text does not get smaller than 1 pixel.
             if (linearEncoder.TargetWidth > 0 && labelTextSize.Width > linearEncoder.TargetWidth)
-                throw new InvalidOperationException("The human readable text does not fit a TargetWidth of " + linearEncoder.TargetWidth + ".");
+                throw new Message("TextDoesNotFit", linearEncoder.TargetWidth).InvalidOperation();
 
             // Create a new bitmap image for the label value text based on the calculated dimensions
             humanReadableElement.UpdateImage(

@@ -13,6 +13,7 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
 
    - QuietZone.BarcodeCore/gs1-syntax-dictionary.txt: unchanged; embedded in QuietZone.BarcodeCore.dll.
    - QuietZone.BarcodeCore/Gs1Linters.cs: MODIFIED. The linters of src/lint_*.c rewritten in C#.
+   - QuietZone.BarcodeCore/Messages.resx and Messages.pt.resx: MODIFIED. The messages of the linters, and their translation.
    - QuietZone.Tests/Resources/gs1-linter-vectors.tsv: MODIFIED. Unit tests of the linters, converted to data.
      Used only by the tests, in no package.
 

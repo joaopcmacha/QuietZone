@@ -16,7 +16,7 @@ namespace QuietZone
             {
                 if (string.Equals(candidate, name, StringComparison.OrdinalIgnoreCase)) return (T)Enum.Parse(typeof(T), candidate);
             }
-            throw new ArgumentException("\"" + name + "\" is not a " + typeof(T).Name + ". Use one of: " + string.Join(", ", names) + ".");
+            throw new Message("UnknownName", name, typeof(T).Name, string.Join(", ", names)).Argument();
         }
 
         /// <exception cref="ArgumentException">The text has a character that the symbology cannot encode. Changing it would give a barcode with another value.</exception>
@@ -26,8 +26,9 @@ namespace QuietZone
             {
                 char character = text[position];
                 if (isAllowed(character)) continue;
-                string shown = char.IsControl(character) || char.IsSurrogate(character) ? "" : "\"" + character + "\" ";
-                throw new ArgumentException(symbology + " cannot encode the character " + shown + "(U+" + ((int)character).ToString("X4") + "), at position " + (position + 1) + " of the value.");
+                string code = ((int)character).ToString("X4");
+                throw (char.IsControl(character) || char.IsSurrogate(character) ? new Message("InvisibleCharacter", symbology, code, position + 1)
+                    : new Message("Character", symbology, code, position + 1, character)).Argument();
             }
         }
 

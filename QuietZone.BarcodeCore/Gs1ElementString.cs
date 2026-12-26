@@ -48,10 +48,9 @@ namespace QuietZone
         public string GetValue(string ai)
         {
             if (ai == null) throw new ArgumentNullException(nameof(ai));
-            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places as the last digit to be read as text. Use "
-                + (IsAmountFamily(ai) ? "GetAmount" : "GetDecimal") + " to read the number.", nameof(ai));
+            if (IsFamily(ai)) throw new Message("DecimalPlacesToRead", ai, IsAmountFamily(ai) ? "GetAmount" : "GetDecimal").Argument(nameof(ai));
             string[] values = _elements.Where(e => e.Key == ai).Select(e => e.Value).Distinct().ToArray();
-            if (values.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
+            if (values.Length > 1) throw new Message("AiRepeatedInData", ai).Argument(nameof(ai));
             return values.Length == 0 ? null : values[0];
         }
 
@@ -125,9 +124,9 @@ namespace QuietZone
         /// <summary>Finds the only value of an AI that has the type asked for, and checks it.</summary>
         private bool Find(string ai, Gs1ValueKind asked, out string exact, out string value)
         {
-            Definition(ai, asked, "read", "Get");
+            Definition(ai, asked, "Get");
             KeyValuePair<string, string>[] found = _elements.Where(e => Matches(e.Key, ai)).Distinct().ToArray();
-            if (found.Length > 1) throw new ArgumentException("AI " + ai + " is repeated with different values.", nameof(ai));
+            if (found.Length > 1) throw new Message("AiRepeatedInData", ai).Argument(nameof(ai));
             Gs1Validator.Validate(found, Gs1Validation.Relaxed).ThrowIfInvalid();
             exact = found.Select(e => e.Key).FirstOrDefault();
             value = found.Select(e => e.Value).FirstOrDefault();
@@ -220,7 +219,7 @@ namespace QuietZone
         /// <summary>Replaces the value only after the new one was converted and checked, so that an error leaves the data as it was.</summary>
         private Gs1ElementString Write(string ai, Gs1ValueKind asked, Func<Gs1AiDefinition, string> convert)
         {
-            Gs1AiDefinition def = Definition(ai, asked, "written", "Set");
+            Gs1AiDefinition def = Definition(ai, asked, "Set");
             RequireDecimalPlaces(ai);
             string value = convert(def);
             Gs1Validator.Validate(new[] { new KeyValuePair<string, string>(ai, value) }, Gs1Validation.Relaxed).ThrowIfInvalid();
@@ -228,20 +227,20 @@ namespace QuietZone
         }
 
         /// <summary>The definition of an AI, or of the first one of a family, that has the type asked for.</summary>
-        private static Gs1AiDefinition Definition(string ai, Gs1ValueKind asked, string verb, string prefix)
+        private static Gs1AiDefinition Definition(string ai, Gs1ValueKind asked, string prefix)
         {
             if (ai == null) throw new ArgumentNullException(nameof(ai));
-            Gs1AiDefinition def = Gs1SyntaxDictionary.Find(IsFamily(ai) ? ai.Substring(0, 3) + "0" : ai) ?? throw new ArgumentException("AI " + ai + " does not exist.", nameof(ai));
+            Gs1AiDefinition def = Gs1SyntaxDictionary.Find(IsFamily(ai) ? ai.Substring(0, 3) + "0" : ai) ?? throw new Message("AiDoesNotExist", ai).Argument(nameof(ai));
             Gs1ValueKind kind = Gs1TypedValue.KindOf(def);
             if (kind != asked && !(kind == Gs1ValueKind.DateTime && asked == Gs1ValueKind.Date))
-                throw new ArgumentException("AI " + ai + " cannot be " + verb + " with " + prefix + asked + ". Use " + (kind == Gs1ValueKind.Value && prefix == "Set" ? "Set" : prefix + kind) + ".", nameof(ai));
+                throw (prefix == "Get" ? new Message("WrongGetMethod", ai, prefix + asked, prefix + kind)
+                    : new Message("WrongSetMethod", ai, prefix + asked, kind == Gs1ValueKind.Value ? "Set" : prefix + kind)).Argument(nameof(ai));
             return def;
         }
 
         private static void RequireDecimalPlaces(string ai)
         {
-            if (IsFamily(ai)) throw new ArgumentException("AI " + ai + " needs the number of decimal places: the last digit of the text, such as " + ai.Substring(0, 3)
-                + "2, or the parameter decimals of " + (IsAmountFamily(ai) ? "SetAmount" : "SetDecimal") + ".", nameof(ai));
+            if (IsFamily(ai)) throw new Message("DecimalPlacesToWrite", ai, ai.Substring(0, 3) + "2", IsAmountFamily(ai) ? "SetAmount" : "SetDecimal").Argument(nameof(ai));
         }
 
         private static bool IsAmountFamily(string ai) => Gs1SyntaxDictionary.Find(ai.Substring(0, 3) + "0")?.Components.Length == 2;
@@ -278,8 +277,8 @@ namespace QuietZone
         {
             string text = ToText(ai);
             if (decimals == null) return text;
-            if (!IsFamily(text)) throw new ArgumentException("AI " + text + " does not have a variable number of decimal places. Do not give decimals.", nameof(decimals));
-            if (decimals < 0 || decimals > 9) throw new ArgumentOutOfRangeException(nameof(decimals), "The number of decimal places must be between 0 and 9.");
+            if (!IsFamily(text)) throw new Message("DecimalsNotAllowed", text).Argument(nameof(decimals));
+            if (decimals < 0 || decimals > 9) throw new Message("DecimalPlacesOutOfRange").OutOfRange(nameof(decimals));
             return text.Substring(0, 3) + decimals.Value.ToString(CultureInfo.InvariantCulture);
         }
 
@@ -300,7 +299,7 @@ namespace QuietZone
         public static Gs1ElementString Parse(string text)
         {
             string raw = (text ?? "").Trim(Gs);
-            if (raw.Length == 0) throw new ArgumentException("The GS1 element string is empty.", nameof(text));
+            if (raw.Length == 0) throw new Message("ElementStringEmpty").Argument(nameof(text));
             return text[0] == '(' ? ParseParentheses(text) : ParseRaw(raw);
         }
 
@@ -329,7 +328,7 @@ namespace QuietZone
                 int close = text.IndexOf(')', i);
                 string ai = close < 0 ? text.Substring(i + 1) : text.Substring(i + 1, close - i - 1);
                 if (close < 0 || ai.Length < 2 || ai.Length > 4 || ai.Any(c => c < '0' || c > '9'))
-                    throw new ArgumentException("'(" + ai + "' is not an AI in parentheses. Write a parenthesis that belongs to a value as \"\\(\".", nameof(text));
+                    throw new Message("AiInParentheses", ai).Argument(nameof(text));
 
                 var value = new StringBuilder();
                 for (i = close + 1; i < text.Length && text[i] != '('; i++)
@@ -352,7 +351,7 @@ namespace QuietZone
                 for (int length = 2; length <= 4 && def == null && i + length <= text.Length; length++)
                     def = Gs1SyntaxDictionary.Find(text.Substring(i, length));
                 if (def == null)
-                    throw new ArgumentException("There is no GS1 AI at position " + (i + 1) + " of the data: '" + text.Substring(i, Math.Min(4, text.Length - i)) + "'.", nameof(text));
+                    throw new Message("NoAiAtPosition", i + 1, text.Substring(i, Math.Min(4, text.Length - i))).Argument(nameof(text));
 
                 i += def.Ai.Length;
                 int end = text.IndexOf(Gs, i);
@@ -387,7 +386,7 @@ namespace QuietZone
         /// <exception cref="ArgumentException">There is no data, a value is not valid, or an AI cannot be used in the URI.</exception>
         public Gs1DigitalLink ToDigitalLink(string domain = Gs1DigitalLink.DefaultDomain, Gs1Validation validation = Gs1Validation.All)
         {
-            if (_elements.Count == 0) throw new ArgumentException("The GS1 element string is empty.");
+            if (_elements.Count == 0) throw new Message("ElementStringEmpty").Argument();
             int key = Math.Max(0, _elements.FindIndex(e => Gs1SyntaxDictionary.Find(e.Key)?.KeyQualifiers != null));
             var link = new Gs1DigitalLink(_elements[key].Key, _elements[key].Value, domain) { Validation = validation };
             foreach (KeyValuePair<string, string> element in _elements) link.SetOnce(element.Key, element.Value);

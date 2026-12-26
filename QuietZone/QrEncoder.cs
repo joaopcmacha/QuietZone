@@ -38,7 +38,7 @@ namespace QuietZone
         internal static bool[,] Encode(string text, QrErrorCorrection level, bool gs1)
         {
             bool ascii = text.All(c => c < 128);
-            if (gs1 && !ascii) throw new InvalidOperationException("GS1 QR Code accepts ASCII only.");
+            if (gs1 && !ascii) throw new Message("Gs1QrAsciiOnly").InvalidOperation();
 
             int mode = text.All(c => c >= '0' && c <= '9') ? 0 : text.All(c => AlphanumericChars.IndexOf(c) >= 0)
                 && !(gs1 && text.Contains("%")) ? 1 : 2; // in GS1 alphanumeric mode "%" stands for the separator
@@ -74,7 +74,7 @@ namespace QuietZone
             int version = 1;
             for (; ; version++)
             {
-                if (version > 40) throw new InvalidOperationException("Data too long for a QR Code at this error correction level.");
+                if (version > 40) throw new Message("QrDataTooLong").InvalidOperation();
                 int countBits = CountBits(mode, version);
                 if (count >= 1 << countBits) continue;
                 int needed = (gs1 ? 4 : 0) + (eci ? 12 : 0) + 4 + countBits + payload.Count;

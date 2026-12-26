@@ -27,7 +27,7 @@ namespace QuietZone
         {
             string value = BarcodeValidator.Parse(barcodeValue ?? "", Symbology);
             if (string.IsNullOrEmpty(value))
-                throw new ArgumentException("\"" + barcodeValue + "\" has no characters that " + Symbology + " can encode.");
+                throw new Message("NothingToEncode", barcodeValue, Symbology).Argument();
 
             LinearEncoding.Clear();
             EncodedValue = value;
@@ -54,8 +54,7 @@ namespace QuietZone
                 if (_xDimension == 0)
                 {
                     _xDimension = 1;
-                    throw new InvalidOperationException("The barcode does not fit a TargetWidth of " + TargetWidth + ": it needs at least "
-                        + (minimumWidth + 2 * LinearRenderer.GetQuietzone(this)) + " pixels.");
+                    throw new Message("TargetWidthTooSmall", TargetWidth, minimumWidth + 2 * LinearRenderer.GetQuietzone(this)).InvalidOperation();
                 }
             }
             _xDimension = Math.Min(_xDimension, LinearRenderer.MaximumPixelWidth / minimumWidth);
@@ -121,7 +120,7 @@ namespace QuietZone
         public void SetHumanReadablePosition(HumanReadablePosition position)
         {
             if (!Enum.IsDefined(typeof(HumanReadablePosition), position))
-                throw new ArgumentOutOfRangeException(nameof(position), position, "The position must be Hidden, Above, Below or Embedded.");
+                throw new Message("UnknownPosition").OutOfRange(nameof(position), position);
             HumanReadablePosition = position;
         }
 
@@ -314,7 +313,7 @@ namespace QuietZone
                 // Casts and VB Option Strict Off still let any integer through; other angles would blur the bars.
                 if (!Enum.IsDefined(typeof(Rotation), value))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(value), value, "Rotation must be None, Rotate90, Rotate180 or Rotate270.");
+                    throw new Message("UnknownRotation").OutOfRange(nameof(value), value);
                 }
                 _rotation = value;
             }

@@ -38,7 +38,7 @@ public class Gs1LintersTests
             foreach (string[] v in Vectors)
             {
                 string data = Regex.Replace(v[1], @"\\x([0-9A-F]{2})", m => ((char)Convert.ToInt32(m.Groups[1].Value, 16)).ToString());
-                string actual = (CharacterSets.TryGetValue(v[0], out char type) ? Gs1Linters.CharacterSet(type) : Gs1Linters.Find(v[0]))(data) ?? "";
+                string actual = (CharacterSets.TryGetValue(v[0], out char type) ? Gs1Linters.CharacterSet(type) : Gs1Linters.Find(v[0]))(data)?.ToString() ?? "";
                 if (actual != v[2]) differences.Add($"{v[0]} '{v[1]}': esperado '{v[2]}', obtido '{actual}'");
             }
             Assert.Empty(differences);
@@ -68,7 +68,7 @@ public class Gs1LintersTests
     [Theory]
     [InlineData("yymmd0")]
     [InlineData("yymmdd")]
-    public void Short_date_with_the_century_is_too_long(string linter) => Assert.Equal("The date is too long.", Gs1Linters.Find(linter)("20260101"));
+    public void Short_date_with_the_century_is_too_long(string linter) => Assert.Equal("The date is too long.", Gs1Linters.Find(linter)("20260101").ToString());
 
     [Fact]
     public void Unknown_linter_is_not_found() => Assert.Null(Gs1Linters.Find("nope"));

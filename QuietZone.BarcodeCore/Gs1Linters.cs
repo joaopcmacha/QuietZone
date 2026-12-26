@@ -25,15 +25,15 @@ namespace QuietZone
 {
     /// <summary>
     /// The content rules that the GS1 Barcode Syntax Dictionary names after each component ("N14,csum,gcppos2").
-    /// A linter receives the text of one component and returns null when it is valid, or the reason in English.
+    /// A linter receives the text of one component and returns null when it is valid, or the reason.
     /// </summary>
     internal static class Gs1Linters
     {
-        private const string NonDigit = "A non-digit character was found where a digit is expected.";
-        private const string NonCset82 = "A non-CSET 82 character was found where a CSET 82 character is expected.";
-        private const string ZeroPrefix = "A zero prefix is not permitted.";
-        private const string BadCheckPair = "The alphanumeric check-character pair are incorrect.";
-        private const string BadSequence = "The data must have the format \"<pos>/<end>\".";
+        private static Message NonDigit => new Message("DigitExpected");
+        private static Message NonCset82 => new Message("Cset82Expected");
+        private static Message ZeroPrefix => new Message("ZeroPrefix");
+        private static Message BadCheckPair => new Message("CheckPairWrong");
+        private static Message BadSequence => new Message("SequenceFormat");
 
         private const string Cset32 = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
         private const string Cset82 = "!\"%&'()*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
@@ -92,7 +92,7 @@ namespace QuietZone
             "ZM ZN ZP ZQ ZR ZS ZT ZU ZV ZW ZX ZY ZZ");
 
         // Declared after the tables: static fields are initialised in the order of the text.
-        private static readonly Dictionary<string, Func<string, string>> ByName = new Dictionary<string, Func<string, string>>(StringComparer.Ordinal)
+        private static readonly Dictionary<string, Func<string, Message>> ByName = new Dictionary<string, Func<string, Message>>(StringComparer.Ordinal)
         {
             { "couponcode", CouponCode },
             { "couponposoffer", CouponPositiveOffer },
@@ -100,48 +100,48 @@ namespace QuietZone
             { "csumalpha", CheckPair },
             { "gcppos1", CompanyPrefix },
             { "gcppos2", data => CompanyPrefix(data.Length == 0 ? data : data.Substring(1)) },
-            { "hasnondigit", data => AllDigits(data) ? "A non-digit character is required." : null },
-            { "hh", data => TwoDigits(data, 23, "hour", "HH", "hour") },
+            { "hasnondigit", data => AllDigits(data) ? new Message("NonDigitRequired") : null },
+            { "hh", data => TwoDigits(data, 23, "HourTooShort", "HourTooLong", "HourInvalid") },
             { "hhmi", HourMinute },
-            { "hyphen", data => data.Length > 0 && data.All(c => c == '-') ? null : "Only hyphens are permitted." },
+            { "hyphen", data => data.Length > 0 && data.All(c => c == '-') ? null : new Message("OnlyHyphens") },
             { "iban", Iban },
             { "importeridx", ImporterIndex },
-            { "iso3166", data => CountryNumbers.Contains(data) ? null : "A valid ISO 3166 three-digit country code is required." },
-            { "iso3166999", data => data == "999" || CountryNumbers.Contains(data) ? null : "A valid ISO 3166 three-digit country code or \"999\" is required." },
-            { "iso3166alpha2", data => CountryLetters.Contains(data) ? null : "A valid ISO 3166 two-character country code is required." },
-            { "iso4217", data => Currencies.Contains(data) ? null : "A valid ISO 4217 three-digit currency code is required." },
-            { "iso5218", data => IsOneOf(data, "0129") ? null : "A valid ISO/IEC 5218 biological sex code required." },
-            { "latitude", data => Coordinate(data, "latitude", "1800000000") },
-            { "longitude", data => Coordinate(data, "longitude", "3600000000") },
+            { "iso3166", data => CountryNumbers.Contains(data) ? null : new Message("CountryNumber") },
+            { "iso3166999", data => data == "999" || CountryNumbers.Contains(data) ? null : new Message("CountryNumberOr999") },
+            { "iso3166alpha2", data => CountryLetters.Contains(data) ? null : new Message("CountryLetters") },
+            { "iso4217", data => Currencies.Contains(data) ? null : new Message("CurrencyNumber") },
+            { "iso5218", data => IsOneOf(data, "0129") ? null : new Message("BiologicalSex") },
+            { "latitude", data => Coordinate(data, "1800000000", "LatitudeLength", "LatitudeRange") },
+            { "longitude", data => Coordinate(data, "3600000000", "LongitudeLength", "LongitudeRange") },
             { "mediatype", MediaType },
-            { "mi", data => TwoDigits(data, 59, "minute", "MI", "minute") },
-            { "nonzero", data => !AllDigits(data) ? NonDigit : AllZeros(data) ? "A non-zero value is required." : null },
+            { "mi", data => TwoDigits(data, 59, "MinuteTooShort", "MinuteTooLong", "MinuteInvalid") },
+            { "nonzero", data => !AllDigits(data) ? NonDigit : AllZeros(data) ? new Message("NonZeroRequired") : null },
             { "nozeroprefix", data => data.StartsWith("0", StringComparison.Ordinal) ? ZeroPrefix : AllDigits(data) ? null : NonDigit },
-            { "packagetype", data => PackageTypes.Contains(data) ? null : "A valid PackageTypeCode is required." },
+            { "packagetype", data => PackageTypes.Contains(data) ? null : new Message("PackageType") },
             { "pcenc", PercentEncoding },
             { "pieceoftotal", PieceOfTotal },
             { "posinseqslash", PositionInSequence },
-            { "ss", data => TwoDigits(data, 59, "second", "SS", "seconds") },
-            { "winding", data => IsOneOf(data, "019") ? null : "The winding direction must be either \"0\", \"1\" or \"9\"." },
-            { "yesno", data => IsOneOf(data, "01") ? null : "A \"0\" or \"1\" is required." },
+            { "ss", data => TwoDigits(data, 59, "SecondTooShort", "SecondTooLong", "SecondInvalid") },
+            { "winding", data => IsOneOf(data, "019") ? null : new Message("WindingDirection") },
+            { "yesno", data => IsOneOf(data, "01") ? null : new Message("ZeroOrOne") },
             { "yymmd0", data => ShortDate(data, true) },
             { "yymmdd", data => ShortDate(data, false) },
             { "yyyymmdd", data => Date(data, false) },
-            { "zero", data => data.Length > 0 && AllZeros(data) ? null : "A zero is required." }
+            { "zero", data => data.Length > 0 && AllZeros(data) ? null : new Message("ZeroRequired") }
         };
 
         /// <returns>The linter, or null when the name is not known.</returns>
-        public static Func<string, string> Find(string name) => ByName.TryGetValue(name, out Func<string, string> linter) ? linter : null;
+        public static Func<string, Message> Find(string name) => ByName.TryGetValue(name, out Func<string, Message> linter) ? linter : null;
 
         /// <returns>The linter for the characters of a component type: N, X, Y or Z.</returns>
-        public static Func<string, string> CharacterSet(char type)
+        public static Func<string, Message> CharacterSet(char type)
         {
             switch (type)
             {
                 case 'N': return data => AllDigits(data) ? null : NonDigit;
                 case 'X': return data => data.All(c => Cset82.IndexOf(c) >= 0) ? null : NonCset82;
                 case 'Y': return data => data.All(c => Alphanumeric.IndexOf(c) >= 0 || c == '#' || c == '-' || c == '/') ? null
-                    : "A non-CSET 39 character was found where a CSET 39 character is expected.";
+                    : new Message("Cset39Expected");
                 case 'Z': return Base64Url;
                 default: throw new ArgumentOutOfRangeException(nameof(type));
             }
@@ -158,33 +158,33 @@ namespace QuietZone
 
         private static bool IsOneOf(string data, string allowed) => data.Length == 1 && allowed.IndexOf(data[0]) >= 0;
 
-        private static string Base64Url(string data)
+        private static Message Base64Url(string data)
         {
             string text = data.TrimEnd('=');
             int pads = data.Length - text.Length;
-            if (pads > 2 || pads > 0 && data.Length % 4 != 0) return "Incorrect number of CSET 64 pad characters.";
-            if (text.Any(c => Cset64.IndexOf(c) < 0)) return "A non-CSET 64 character was found where a CSET 64 character is expected.";
+            if (pads > 2 || pads > 0 && data.Length % 4 != 0) return new Message("Cset64Padding");
+            if (text.Any(c => Cset64.IndexOf(c) < 0)) return new Message("Cset64Expected");
             int rest = text.Length % 4;
-            if (rest == 1) return "The CSET 64 data has a length that no encoding produces.";
+            if (rest == 1) return new Message("Cset64Length");
             // With 2 or 3 characters left, the last one carries 4 or 2 bits that belong to no byte.
             return rest == 0 || (Cset64.IndexOf(text[text.Length - 1]) & (rest == 2 ? 15 : 3)) == 0 ? null
-                : "The final CSET 64 character has unused bits that are not zero.";
+                : new Message("Cset64UnusedBits");
         }
 
-        private static string CheckDigit(string data)
+        private static Message CheckDigit(string data)
         {
-            if (data.Length == 0) return "The component is too short to perform a numeric check digit calculation.";
+            if (data.Length == 0) return new Message("CheckDigitTooShort");
             if (!AllDigits(data)) return NonDigit;
             int sum = 0;
             for (int i = 0; i < data.Length; i++) sum += (data[data.Length - 1 - i] - '0') * (i % 2 == 0 ? 1 : 3);
-            return sum % 10 == 0 ? null : "The numeric check digit is incorrect.";
+            return sum % 10 == 0 ? null : new Message("CheckDigitWrong");
         }
 
-        private static string CheckPair(string data)
+        private static Message CheckPair(string data)
         {
             int length = data.Length - 2;
-            if (length > Primes.Length) return "The component is too long to perform an alphanumeric check character pair calculation.";
-            if (length < 0) return "The component is too short to perform an alphanumeric check character pair calculation.";
+            if (length > Primes.Length) return new Message("CheckPairTooLong");
+            if (length < 0) return new Message("CheckPairTooShort");
             int sum = 0;
             for (int i = 0; i < length; i++)
             {
@@ -197,150 +197,150 @@ namespace QuietZone
         }
 
         /// <summary>Only the shape is checked (the shortest prefix has four digits); whether GS1 issued the prefix is not known here.</summary>
-        private static string CompanyPrefix(string data)
+        private static Message CompanyPrefix(string data)
         {
-            if (data.Length < 4) return "The component is shorter than the minimum length GS1 Company Prefix.";
-            return AllDigits(data.Substring(0, 4)) ? null : "The GS1 Company Prefix is invalid.";
+            if (data.Length < 4) return new Message("CompanyPrefixTooShort");
+            return AllDigits(data.Substring(0, 4)) ? null : new Message("CompanyPrefixInvalid");
         }
 
-        private static string TwoDigits(string data, int max, string unit, string format, string illegal)
+        private static Message TwoDigits(string data, int max, string tooShort, string tooLong, string invalid)
         {
-            if (data.Length != 2) return "The " + unit + " is too " + (data.Length < 2 ? "short" : "long") + " for " + format + " format.";
+            if (data.Length != 2) return new Message(data.Length < 2 ? tooShort : tooLong);
             if (!AllDigits(data)) return NonDigit;
-            return Number(data, 0) <= max ? null : "The time contains an illegal " + illegal + ".";
+            return Number(data, 0) <= max ? null : new Message(invalid);
         }
 
-        private static string HourMinute(string data)
+        private static Message HourMinute(string data)
         {
-            if (data.Length != 4) return "The hour with minute is too " + (data.Length < 4 ? "short" : "long") + " for HHMI format.";
+            if (data.Length != 4) return data.Length < 4 ? new Message("HourMinuteTooShort") : new Message("HourMinuteTooLong");
             return Find("hh")(data.Substring(0, 2)) ?? Find("mi")(data.Substring(2));
         }
 
         private static int Number(string data, int start) => (data[start] - '0') * 10 + data[start + 1] - '0';
 
         // Every year that two digits can mean (1972 to 2071) has the same leap years as 20YY.
-        private static string ShortDate(string data, bool dayZero) => WrongDateLength(data, 6) ?? Date("20" + data, dayZero);
+        private static Message ShortDate(string data, bool dayZero) => WrongDateLength(data, 6) ?? Date("20" + data, dayZero);
 
-        private static string WrongDateLength(string data, int length) =>
-            data.Length == length ? null : "The date is too " + (data.Length < length ? "short." : "long.");
+        private static Message WrongDateLength(string data, int length) =>
+            data.Length == length ? null : data.Length < length ? new Message("DateTooShort") : new Message("DateTooLong");
 
-        private static string Date(string data, bool dayZero)
+        private static Message Date(string data, bool dayZero)
         {
             if (data.Length != 8) return WrongDateLength(data, 8);
             if (!AllDigits(data)) return NonDigit;
             int year = Number(data, 0) * 100 + Number(data, 2), month = Number(data, 4), day = Number(data, 6);
-            if (month < 1 || month > 12) return "The date contains an illegal month of the year.";
+            if (month < 1 || month > 12) return new Message("MonthInvalid");
             // The calendar repeats every 400 years; this keeps year 0000 valid, as in the reference linter.
-            return day <= DateTime.DaysInMonth(2000 + year % 400, month) && (day > 0 || dayZero) ? null : "The date contains an illegal day of the month.";
+            return day <= DateTime.DaysInMonth(2000 + year % 400, month) && (day > 0 || dayZero) ? null : new Message("DayInvalid");
         }
 
-        private static string Iban(string data)
+        private static Message Iban(string data)
         {
-            if (data.Length < 4) return "The IBAN is too short.";
-            if (!CountryLetters.Contains(data.Substring(0, 2))) return "The IBAN must start with a valid ISO 3166 two-character country code.";
-            if (data.Length > 34) return "The IBAN is too long.";
-            if (data.Length <= 10) return "The IBAN is too short.";
+            if (data.Length < 4) return new Message("IbanTooShort");
+            if (!CountryLetters.Contains(data.Substring(0, 2))) return new Message("IbanCountry");
+            if (data.Length > 34) return new Message("IbanTooLong");
+            if (data.Length <= 10) return new Message("IbanTooShort");
             int remainder = 0;
             foreach (char c in data.Substring(4) + data.Substring(0, 4))
             {
                 int value = Alphanumeric.IndexOf(c);
-                if (value < 0) return "The IBAN contains an invalid character.";
+                if (value < 0) return new Message("IbanCharacter");
                 remainder = (remainder * (value < 10 ? 10 : 100) + value) % 97;
             }
-            return remainder == 1 ? null : "The IBAN is invalid since the check characters are incorrect.";
+            return remainder == 1 ? null : new Message("IbanCheckWrong");
         }
 
-        private static string ImporterIndex(string data)
+        private static Message ImporterIndex(string data)
         {
-            if (data.Length != 1) return "The Importer Index must be a single character.";
+            if (data.Length != 1) return new Message("ImporterIndexLength");
             char c = data[0];
-            return IsDigit(c) || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '-' || c == '_' ? null : "The Importer Index is an invalid character.";
+            return IsDigit(c) || c >= 'A' && c <= 'Z' || c >= 'a' && c <= 'z' || c == '-' || c == '_' ? null : new Message("ImporterIndexCharacter");
         }
 
-        private static string Coordinate(string data, string name, string max)
+        private static Message Coordinate(string data, string max, string wrongLength, string outOfRange)
         {
-            if (data.Length != 10) return "The " + name + " must be 10 digits.";
+            if (data.Length != 10) return new Message(wrongLength);
             if (!AllDigits(data)) return NonDigit;
-            return string.CompareOrdinal(data, max) <= 0 ? null : "The " + name + " is outside of the range \"0000000000\" to \"" + max + "\".";
+            return string.CompareOrdinal(data, max) <= 0 ? null : new Message(outOfRange, max);
         }
 
         /// <summary>AIDC media types assigned by ICCBBA (01 to 10) or left for local use (80 to 99).</summary>
-        private static string MediaType(string data)
+        private static Message MediaType(string data)
         {
             int type = data.Length == 2 && AllDigits(data) ? Number(data, 0) : 0;
-            return type >= 1 && type <= 10 || type >= 80 ? null : "A valid AIDC media type is required.";
+            return type >= 1 && type <= 10 || type >= 80 ? null : new Message("MediaType");
         }
 
-        private static string PercentEncoding(string data)
+        private static Message PercentEncoding(string data)
         {
             for (int i = data.IndexOf('%'); i >= 0; i = data.IndexOf('%', i + 3))
                 if (i + 2 >= data.Length || !Uri.IsHexDigit(data[i + 1]) || !Uri.IsHexDigit(data[i + 2]))
-                    return "The input contains an invalid percent hex-encoding \"%hh\" sequence.";
+                    return new Message("PercentEncoding");
             return null;
         }
 
-        private static string PieceOfTotal(string data)
+        private static Message PieceOfTotal(string data)
         {
             if (!AllDigits(data)) return NonDigit;
-            if (data.Length == 0 || data.Length % 2 != 0) return "The piece with total must have an even length, having equal-length components.";
+            if (data.Length == 0 || data.Length % 2 != 0) return new Message("PieceLength");
             string piece = data.Substring(0, data.Length / 2), total = data.Substring(data.Length / 2);
-            if (AllZeros(piece)) return "The piece number must not have a value of zero.";
-            if (AllZeros(total)) return "The piece total must not have a value of zero.";
-            return string.CompareOrdinal(piece, total) <= 0 ? null : "The piece number must not exceed the piece total.";
+            if (AllZeros(piece)) return new Message("PieceZero");
+            if (AllZeros(total)) return new Message("PieceTotalZero");
+            return string.CompareOrdinal(piece, total) <= 0 ? null : new Message("PieceExceedsTotal");
         }
 
-        private static string PositionInSequence(string data)
+        private static Message PositionInSequence(string data)
         {
             string[] parts = data.Split('/');
             if (parts.Length != 2 || parts.Any(part => part.Length == 0 || !AllDigits(part))) return BadSequence;
             if (parts.Any(part => part[0] == '0')) return ZeroPrefix;
             int longer = parts[0].Length - parts[1].Length;
-            return longer < 0 || longer == 0 && string.CompareOrdinal(parts[0], parts[1]) <= 0 ? null : "The position number must not exceed the end number.";
+            return longer < 0 || longer == 0 && string.CompareOrdinal(parts[0], parts[1]) <= 0 ? null : new Message("PositionExceedsEnd");
         }
 
         /// <summary>North American coupon (AI 8110).</summary>
-        private static string CouponCode(string data)
+        private static Message CouponCode(string data)
         {
             if (!AllDigits(data)) return NonDigit;
             var coupon = new CouponReader(data);
-            bool valid = coupon.CompanyPrefix("primary GS1 Company Prefix", "0123456", "\"0\" to \"6\"")
+            bool valid = coupon.CompanyPrefix("primary GS1 Company Prefix", "0123456")
                 && coupon.OfferCode()
-                && coupon.Sized("Save Value", "12345", "\"1\" to \"5\"", 0)
+                && coupon.Sized("Save Value", "12345", 0)
                 && coupon.Purchase("primary")
                 && (!coupon.Field('1')
-                    || coupon.Code("Additional Purchase Rules Code", "0123", "\"0\" to \"3\"")
+                    || coupon.Code("Additional Purchase Rules Code", "0123")
                     && coupon.Purchase("second")
-                    && coupon.CompanyPrefix("second purchase GS1 Company Prefix", "01234569", "\"0\" to \"6\" or \"9\""))
+                    && coupon.CompanyPrefix("second purchase GS1 Company Prefix", "01234569"))
                 && (!coupon.Field('2')
                     || coupon.Purchase("third")
-                    && coupon.CompanyPrefix("third purchase GS1 Company Prefix", "01234569", "\"0\" to \"6\" or \"9\""));
+                    && coupon.CompanyPrefix("third purchase GS1 Company Prefix", "01234569"));
 
             string expiration = null, start = null;
             valid = valid
-                && (!coupon.Field('3') || coupon.Date("expiration date", "for", out expiration))
-                && (!coupon.Field('4') || coupon.Date("start date", "to", out start));
+                && (!coupon.Field('3') || coupon.Date("CouponExpirationTooShort", "CouponExpirationInvalid", out expiration))
+                && (!coupon.Field('4') || coupon.Date("CouponStartTooShort", "CouponStartInvalid", out start));
             if (valid && expiration != null && start != null && string.CompareOrdinal(start, expiration) > 0)
-                return "The coupon's expiration date precede the start date.";
+                return new Message("CouponDatesOrder");
 
             valid = valid
                 && (!coupon.Field('5') || coupon.SerialNumber())
-                && (!coupon.Field('6') || coupon.CompanyPrefix("Retailer GCP/GLN", "1234567", "\"1\" to \"7\""))
+                && (!coupon.Field('6') || coupon.CompanyPrefix("Retailer GCP/GLN", "1234567"))
                 && (!coupon.Field('9')
-                    || coupon.Code("Save Value Code", "01256", "\"0\", \"1\", \"2\", \"5\" or \"6\"")
-                    && coupon.Code("Save Value Applies to Item", "012", "\"0\" to \"2\"")
-                    && coupon.Code("Store Coupon Flag", "0123456789", "")
-                    && coupon.Code("Don't Multiply Flag", "01", "\"0\" or \"1\""))
+                    || coupon.Code("Save Value Code", "01256")
+                    && coupon.Code("Save Value Applies to Item", "012")
+                    && coupon.Code("Store Coupon Flag", "0123456789")
+                    && coupon.Code("Don't Multiply Flag", "01"))
                 && coupon.End();
             return coupon.Error;
         }
 
         /// <summary>North American positive offer file coupon (AI 8112).</summary>
-        private static string CouponPositiveOffer(string data)
+        private static Message CouponPositiveOffer(string data)
         {
             if (!AllDigits(data)) return NonDigit;
             var coupon = new CouponReader(data);
-            bool valid = coupon.Code("Format Code", "01", "\"0\" or \"1\"")
-                && coupon.Sized("Funder", "0123456", "\"0\" to \"6\"", 6)
+            bool valid = coupon.Code("Format Code", "01")
+                && coupon.Sized("Funder", "0123456", 6)
                 && coupon.OfferCode()
                 && coupon.SerialNumber()
                 && coupon.End();
@@ -356,15 +356,15 @@ namespace QuietZone
 
             public CouponReader(string data) => _data = data;
 
-            public string Error { get; private set; }
+            public Message Error { get; private set; }
 
-            private bool Fail(string reason)
+            private bool Fail(Message reason)
             {
-                Error = "The coupon" + reason;
+                Error = reason;
                 return false;
             }
 
-            private bool Take(int length, string reasonWhenShort)
+            private bool Take(int length, Message reasonWhenShort)
             {
                 if (_data.Length - _next < length) return Fail(reasonWhenShort);
                 _last = _data.Substring(_next, length);
@@ -380,42 +380,52 @@ namespace QuietZone
                 return true;
             }
 
-            public bool Code(string name, string allowed, string allowedText) =>
-                Take(1, "'s " + name + " is missing.")
-                && (allowed.Contains(_last) || Fail("'s " + name + " must be " + allowedText + "."));
+            public bool Code(string name, string allowed) =>
+                Take(1, new Message("CouponFieldMissing", name))
+                && (allowed.Contains(_last) || Fail(WrongDigit(name, allowed)));
+
+            /// <summary>The digits allowed are "0" or "1", a range, a range and one more, or the list of Save Value Code.</summary>
+            private static Message WrongDigit(string name, string allowed)
+            {
+                char first = allowed[0], last = allowed[allowed.Length - 1], beforeLast = allowed[allowed.Length - 2];
+                if (allowed.Length == 2) return new Message("CouponFieldEither", name, first, last);
+                if (last - first == allowed.Length - 1) return new Message("CouponFieldRange", name, first, last);
+                if (beforeLast - first == allowed.Length - 2) return new Message("CouponFieldRangeOr", name, first, beforeLast, last);
+                return new Message("CouponSaveValueCode");
+            }
 
             /// <summary>A field whose first digit (VLI), plus <paramref name="extra"/>, gives its length.</summary>
-            public bool Sized(string name, string allowed, string allowedText, int extra) =>
-                Code(name + " VLI", allowed, allowedText)
-                && Take(_last[0] - '0' + extra, "'s " + name + " is shorter than what is indicated by its VLI.");
+            public bool Sized(string name, string allowed, int extra) =>
+                Code(name + " VLI", allowed)
+                && Take(_last[0] - '0' + extra, new Message("CouponFieldTooShort", name));
 
-            public bool CompanyPrefix(string name, string allowed, string allowedText)
+            public bool CompanyPrefix(string name, string allowed)
             {
                 // A length digit "9" means that there is no company prefix.
                 if (allowed.IndexOf('9') >= 0 && Field('9')) return true;
-                if (!Sized(name, allowed, allowedText, 6)) return false;
+                if (!Sized(name, allowed, 6)) return false;
                 Error = Gs1Linters.CompanyPrefix(_last);
                 return Error == null;
             }
 
-            public bool OfferCode() => Take(6, "'s Offer Code is shorter than the required six digits.");
+            public bool OfferCode() => Take(6, new Message("CouponOfferCode"));
 
-            public bool SerialNumber() => Sized("Serial Number", "0123456789", "", 6);
+            public bool SerialNumber() => Sized("Serial Number", "0123456789", 6);
 
             public bool Purchase(string which) =>
-                Sized(which + " purchase Requirement", "12345", "\"1\" to \"5\"", 0)
-                && Code(which + " purchase Requirement Code", "012349", "\"0\" to \"4\" or \"9\"")
-                && Take(3, "'s " + which + " purchase Family Code is shorter than the required three digits.");
+                Sized(which + " purchase Requirement", "12345", 0)
+                && Code(which + " purchase Requirement Code", "012349")
+                && Take(3, new Message("CouponFamilyCode", which));
 
-            public bool Date(string name, string preposition, out string date)
+            public bool Date(string tooShort, string invalid, out string date)
             {
-                bool valid = Take(6, "'s " + name + " is too short " + preposition + " YYMMDD format.")
-                    && (ShortDate(_last, false) == null || Fail("'s " + name + " is invalid."));
+                bool valid = Take(6, new Message(tooShort))
+                    && (ShortDate(_last, false) == null || Fail(new Message(invalid)));
                 date = _last;
                 return valid;
             }
 
-            public bool End() => _next == _data.Length || Fail(" contains excess data after the recognised optional fields.");
+            public bool End() => _next == _data.Length || Fail(new Message("CouponExcessData"));
         }
     }
 }

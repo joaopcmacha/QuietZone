@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="DigitExpected" xml:space="preserve">
+    <value>A non-digit character was found where a digit is expected.</value>
+  </data>
+  <data name="Cset82Expected" xml:space="preserve">
+    <value>A non-CSET 82 character was found where a CSET 82 character is expected.</value>
+  </data>
+  <data name="ZeroPrefix" xml:space="preserve">
+    <value>A zero prefix is not permitted.</value>
+  </data>
+  <data name="CheckPairWrong" xml:space="preserve">
+    <value>The alphanumeric check-character pair are incorrect.</value>
+  </data>
+  <data name="SequenceFormat" xml:space="preserve">
+    <value>The data must have the format "&lt;pos&gt;/&lt;end&gt;".</value>
+  </data>
+  <data name="NonDigitRequired" xml:space="preserve">
+    <value>A non-digit character is required.</value>
+  </data>
+  <data name="OnlyHyphens" xml:space="preserve">
+    <value>Only hyphens are permitted.</value>
+  </data>
+  <data name="CountryNumber" xml:space="preserve">
+    <value>A valid ISO 3166 three-digit country code is required.</value>
+  </data>
+  <data name="CountryNumberOr999" xml:space="preserve">
+    <value>A valid ISO 3166 three-digit country code or "999" is required.</value>
+  </data>
+  <data name="CountryLetters" xml:space="preserve">
+    <value>A valid ISO 3166 two-character country code is required.</value>
+  </data>
+  <data name="CurrencyNumber" xml:space="preserve">
+    <value>A valid ISO 4217 three-digit currency code is required.</value>
+  </data>
+  <data name="BiologicalSex" xml:space="preserve">
+    <value>A valid ISO/IEC 5218 biological sex code required.</value>
+  </data>
+  <data name="NonZeroRequired" xml:space="preserve">
+    <value>A non-zero value is required.</value>
+  </data>
+  <data name="PackageType" xml:space="preserve">
+    <value>A valid PackageTypeCode is required.</value>
+  </data>
+  <data name="WindingDirection" xml:space="preserve">
+    <value>The winding direction must be either "0", "1" or "9".</value>
+  </data>
+  <data name="ZeroOrOne" xml:space="preserve">
+    <value>A "0" or "1" is required.</value>
+  </data>
+  <data name="ZeroRequired" xml:space="preserve">
+    <value>A zero is required.</value>
+  </data>
+  <data name="Cset39Expected" xml:space="preserve">
+    <value>A non-CSET 39 character was found where a CSET 39 character is expected.</value>
+  </data>
+  <data name="Cset64Padding" xml:space="preserve">
+    <value>Incorrect number of CSET 64 pad characters.</value>
+  </data>
+  <data name="Cset64Expected" xml:space="preserve">
+    <value>A non-CSET 64 character was found where a CSET 64 character is expected.</value>
+  </data>
+  <data name="Cset64Length" xml:space="preserve">
+    <value>The CSET 64 data has a length that no encoding produces.</value>
+  </data>
+  <data name="Cset64UnusedBits" xml:space="preserve">
+    <value>The final CSET 64 character has unused bits that are not zero.</value>
+  </data>
+  <data name="CheckDigitTooShort" xml:space="preserve">
+    <value>The component is too short to perform a numeric check digit calculation.</value>
+  </data>
+  <data name="CheckDigitWrong" xml:space="preserve">
+    <value>The numeric check digit is incorrect.</value>
+  </data>
+  <data name="CheckPairTooLong" xml:space="preserve">
+    <value>The component is too long to perform an alphanumeric check character pair calculation.</value>
+  </data>
+  <data name="CheckPairTooShort" xml:space="preserve">
+    <value>The component is too short to perform an alphanumeric check character pair calculation.</value>
+  </data>
+  <data name="CompanyPrefixTooShort" xml:space="preserve">
+    <value>The component is shorter than the minimum length GS1 Company Prefix.</value>
+  </data>
+  <data name="CompanyPrefixInvalid" xml:space="preserve">
+    <value>The GS1 Company Prefix is invalid.</value>
+  </data>
+  <data name="MonthInvalid" xml:space="preserve">
+    <value>The date contains an illegal month of the year.</value>
+  </data>
+  <data name="DayInvalid" xml:space="preserve">
+    <value>The date contains an illegal day of the month.</value>
+  </data>
+  <data name="IbanCountry" xml:space="preserve">
+    <value>The IBAN must start with a valid ISO 3166 two-character country code.</value>
+  </data>
+  <data name="IbanTooLong" xml:space="preserve">
+    <value>The IBAN is too long.</value>
+  </data>
+  <data name="IbanCharacter" xml:space="preserve">
+    <value>The IBAN contains an invalid character.</value>
+  </data>
+  <data name="IbanCheckWrong" xml:space="preserve">
+    <value>The IBAN is invalid since the check characters are incorrect.</value>
+  </data>
+  <data name="ImporterIndexLength" xml:space="preserve">
+    <value>The Importer Index must be a single character.</value>
+  </data>
+  <data name="ImporterIndexCharacter" xml:space="preserve">
+    <value>The Importer Index is an invalid character.</value>
+  </data>
+  <data name="MediaType" xml:space="preserve">
+    <value>A valid AIDC media type is required.</value>
+  </data>
+  <data name="PercentEncoding" xml:space="preserve">
+    <value>The input contains an invalid percent hex-encoding "%hh" sequence.</value>
+  </data>
+  <data name="PieceLength" xml:space="preserve">
+    <value>The piece with total must have an even length, having equal-length components.</value>
+  </data>
+  <data name="PieceZero" xml:space="preserve">
+    <value>The piece number must not have a value of zero.</value>
+  </data>
+  <data name="PieceTotalZero" xml:space="preserve">
+    <value>The piece total must not have a value of zero.</value>
+  </data>
+  <data name="PieceExceedsTotal" xml:space="preserve">
+    <value>The piece number must not exceed the piece total.</value>
+  </data>
+  <data name="PositionExceedsEnd" xml:space="preserve">
+    <value>The position number must not exceed the end number.</value>
+  </data>
+  <data name="CouponDatesOrder" xml:space="preserve">
+    <value>The coupon's expiration date precede the start date.</value>
+  </data>
+  <data name="IbanTooShort" xml:space="preserve">
+    <value>The IBAN is too short.</value>
+  </data>
+  <data name="HourTooShort" xml:space="preserve">
+    <value>The hour is too short for HH format.</value>
+  </data>
+  <data name="HourTooLong" xml:space="preserve">
+    <value>The hour is too long for HH format.</value>
+  </data>
+  <data name="HourInvalid" xml:space="preserve">
+    <value>The time contains an illegal hour.</value>
+  </data>
+  <data name="MinuteTooShort" xml:space="preserve">
+    <value>The minute is too short for MI format.</value>
+  </data>
+  <data name="MinuteTooLong" xml:space="preserve">
+    <value>The minute is too long for MI format.</value>
+  </data>
+  <data name="MinuteInvalid" xml:space="preserve">
+    <value>The time contains an illegal minute.</value>
+  </data>
+  <data name="SecondTooShort" xml:space="preserve">
+    <value>The second is too short for SS format.</value>
+  </data>
+  <data name="SecondTooLong" xml:space="preserve">
+    <value>The second is too long for SS format.</value>
+  </data>
+  <data name="SecondInvalid" xml:space="preserve">
+    <value>The time contains an illegal seconds.</value>
+  </data>
+  <data name="HourMinuteTooShort" xml:space="preserve">
+    <value>The hour with minute is too short for HHMI format.</value>
+  </data>
+  <data name="HourMinuteTooLong" xml:space="preserve">
+    <value>The hour with minute is too long for HHMI format.</value>
+  </data>
+  <data name="DateTooShort" xml:space="preserve">
+    <value>The date is too short.</value>
+  </data>
+  <data name="DateTooLong" xml:space="preserve">
+    <value>The date is too long.</value>
+  </data>
+  <data name="LatitudeLength" xml:space="preserve">
+    <value>The latitude must be 10 digits.</value>
+  </data>
+  <data name="LatitudeRange" xml:space="preserve">
+    <value>The latitude is outside of the range "0000000000" to "{0}".</value>
+  </data>
+  <data name="LongitudeLength" xml:space="preserve">
+    <value>The longitude must be 10 digits.</value>
+  </data>
+  <data name="LongitudeRange" xml:space="preserve">
+    <value>The longitude is outside of the range "0000000000" to "{0}".</value>
+  </data>
+  <data name="CouponFieldMissing" xml:space="preserve">
+    <value>The coupon's {0} is missing.</value>
+  </data>
+  <data name="CouponFieldEither" xml:space="preserve">
+    <value>The coupon's {0} must be "{1}" or "{2}".</value>
+  </data>
+  <data name="CouponFieldRange" xml:space="preserve">
+    <value>The coupon's {0} must be "{1}" to "{2}".</value>
+  </data>
+  <data name="CouponFieldRangeOr" xml:space="preserve">
+    <value>The coupon's {0} must be "{1}" to "{2}" or "{3}".</value>
+  </data>
+  <data name="CouponSaveValueCode" xml:space="preserve">
+    <value>The coupon's Save Value Code must be "0", "1", "2", "5" or "6".</value>
+  </data>
+  <data name="CouponFieldTooShort" xml:space="preserve">
+    <value>The coupon's {0} is shorter than what is indicated by its VLI.</value>
+  </data>
+  <data name="CouponOfferCode" xml:space="preserve">
+    <value>The coupon's Offer Code is shorter than the required six digits.</value>
+  </data>
+  <data name="CouponFamilyCode" xml:space="preserve">
+    <value>The coupon's {0} purchase Family Code is shorter than the required three digits.</value>
+  </data>
+  <data name="CouponExpirationTooShort" xml:space="preserve">
+    <value>The coupon's expiration date is too short for YYMMDD format.</value>
+  </data>
+  <data name="CouponExpirationInvalid" xml:space="preserve">
+    <value>The coupon's expiration date is invalid.</value>
+  </data>
+  <data name="CouponStartTooShort" xml:space="preserve">
+    <value>The coupon's start date is too short to YYMMDD format.</value>
+  </data>
+  <data name="CouponStartInvalid" xml:space="preserve">
+    <value>The coupon's start date is invalid.</value>
+  </data>
+  <data name="CouponExcessData" xml:space="preserve">
+    <value>The coupon contains excess data after the recognised optional fields.</value>
+  </data>
+  <data name="Gs1Error" xml:space="preserve">
+    <value>AI {0}: {1}</value>
+  </data>
+  <data name="Gs1ErrorWithRule" xml:space="preserve">
+    <value>AI {0}: {1} ({2})</value>
+  </data>
+  <data name="InvalidGs1Data" xml:space="preserve">
+    <value>Invalid GS1 data. {0}</value>
+  </data>
+  <data name="UnknownAi" xml:space="preserve">
+    <value>This AI does not exist.</value>
+  </data>
+  <data name="ValueLength" xml:space="preserve">
+    <value>The value has {0} characters; it must have {1}.</value>
+  </data>
+  <data name="ValueLengthRange" xml:space="preserve">
+    <value>The value has {0} characters; it must have {1} to {2}.</value>
+  </data>
+  <data name="ValueIncomplete" xml:space="preserve">
+    <value>The value ends in the middle of one of its parts.</value>
+  </data>
+  <data name="AiRepeated" xml:space="preserve">
+    <value>This AI is repeated with different values.</value>
+  </data>
+  <data name="AiExcluded" xml:space="preserve">
+    <value>This AI cannot be used together with {0}.</value>
+  </data>
+  <data name="AiRequired" xml:space="preserve">
+    <value>This AI must be used together with {0}.</value>
+  </data>
+  <data name="ListAnd" xml:space="preserve">
+    <value>{0} and {1}</value>
+  </data>
+  <data name="ListAlternatives" xml:space="preserve">
+    <value>{0}, or {1}</value>
+  </data>
+  <data name="SerialRequired" xml:space="preserve">
+    <value>The value must include the serial part when it is used together with 8030.</value>
+  </data>
+  <data name="TooFewDigits" xml:space="preserve">
+    <value>AI {0}: A number with {1} decimal places needs at least {2} digits.</value>
+  </data>
+  <data name="YearZero" xml:space="preserve">
+    <value>AI {0}: The year 0000 is not a date.</value>
+  </data>
+  <data name="RangeEndNotAfterStart" xml:space="preserve">
+    <value>AI {0}: The end of the range must be after the start.</value>
+  </data>
+  <data name="CurrencyLength" xml:space="preserve">
+    <value>AI {0}: The currency must be an ISO 4217 code in three digits, such as 978 for the euro.</value>
+  </data>
+  <data name="NegativeValue" xml:space="preserve">
+    <value>AI {0}: The value cannot be negative.</value>
+  </data>
+  <data name="TooManyDecimals" xml:space="preserve">
+    <value>AI {0}: The value has more than {1} decimal places. It is not rounded.</value>
+  </data>
+  <data name="ValueDoesNotFit" xml:space="preserve">
+    <value>AI {0}: The value does not fit in {1} digits, {2} of them decimal places.</value>
+  </data>
+  <data name="TimeRequired" xml:space="preserve">
+    <value>AI {0} needs a time. Use SetDateTime.</value>
+  </data>
+  <data name="TimeWithSecondsPrecision" xml:space="preserve">
+    <value>AI {0}: The time can only have hours, minutes and seconds.</value>
+  </data>
+  <data name="TimePrecision" xml:space="preserve">
+    <value>AI {0}: The time can only have hours and minutes.</value>
+  </data>
+  <data name="RangeEndBeforeStart" xml:space="preserve">
+    <value>AI {0}: The end of the range is before the start.</value>
+  </data>
+  <data name="DateHasTime" xml:space="preserve">
+    <value>AI {0}: The date has a time, which would be lost.</value>
+  </data>
+  <data name="YearOutOfRange" xml:space="preserve">
+    <value>AI {0}: The year must be between {1} and {2}, because it is written with two digits.</value>
+  </data>
+  <data name="DecimalPlacesToRead" xml:space="preserve">
+    <value>AI {0} needs the number of decimal places as the last digit to be read as text. Use {1} to read the number.</value>
+  </data>
+  <data name="AiRepeatedInData" xml:space="preserve">
+    <value>AI {0} is repeated with different values.</value>
+  </data>
+  <data name="AiDoesNotExist" xml:space="preserve">
+    <value>AI {0} does not exist.</value>
+  </data>
+  <data name="WrongGetMethod" xml:space="preserve">
+    <value>AI {0} cannot be read with {1}. Use {2}.</value>
+  </data>
+  <data name="WrongSetMethod" xml:space="preserve">
+    <value>AI {0} cannot be written with {1}. Use {2}.</value>
+  </data>
+  <data name="DecimalPlacesToWrite" xml:space="preserve">
+    <value>AI {0} needs the number of decimal places: the last digit of the text, such as {1}, or the parameter decimals of {2}.</value>
+  </data>
+  <data name="DecimalsNotAllowed" xml:space="preserve">
+    <value>AI {0} does not have a variable number of decimal places. Do not give decimals.</value>
+  </data>
+  <data name="DecimalPlacesOutOfRange" xml:space="preserve">
+    <value>The number of decimal places must be between 0 and 9.</value>
+  </data>
+  <data name="ElementStringEmpty" xml:space="preserve">
+    <value>The GS1 element string is empty.</value>
+  </data>
+  <data name="AiInParentheses" xml:space="preserve">
+    <value>'({0}' is not an AI in parentheses. Write a parenthesis that belongs to a value as "\(".</value>
+  </data>
+  <data name="NoAiAtPosition" xml:space="preserve">
+    <value>There is no GS1 AI at position {0} of the data: '{1}'.</value>
+  </data>
+  <data name="DomainInvalid" xml:space="preserve">
+    <value>Domain must be an http or https address without query or fragment, for example https://id.gs1.org.</value>
+  </data>
+  <data name="AiIsTheKey" xml:space="preserve">
+    <value>AI {0} is already the key of this link.</value>
+  </data>
+  <data name="NotAUriKey" xml:space="preserve">
+    <value>This AI cannot be the key of a GS1 Digital Link URI.</value>
+  </data>
+  <data name="UriQualifierNotAllowed" xml:space="preserve">
+    <value>This qualifier of key {0} cannot be used together with the others in the URI.</value>
+  </data>
+  <data name="UriAiNotAllowed" xml:space="preserve">
+    <value>This AI cannot be used in the URI of key {0}.</value>
+  </data>
+  <data name="ExtensionName" xml:space="preserve">
+    <value>'{0}' cannot be used as an extension parameter name.</value>
+  </data>
+  <data name="UriEmpty" xml:space="preserve">
+    <value>URI is empty.</value>
+  </data>
+  <data name="UriFragment" xml:space="preserve">
+    <value>A GS1 Digital Link URI for a QR Code has no fragment.</value>
+  </data>
+  <data name="UriScheme" xml:space="preserve">
+    <value>URI must start with http:// or https://.</value>
+  </data>
+  <data name="UriCompressed" xml:space="preserve">
+    <value>The URI is a compressed GS1 Digital Link, which is not supported. Use the uncompressed URI.</value>
+  </data>
+  <data name="UriNotDigitalLink" xml:space="preserve">
+    <value>The URI is not a GS1 Digital Link, or it is a compressed one, which is not supported. The path must end with a GS1 key, its value and pairs of qualifier and value.</value>
+  </data>
+  <data name="UriQualifiersOrder" xml:space="preserve">
+    <value>The qualifiers {0} are not valid for this key, or not in this order.</value>
+  </data>
+  <data name="QueryParameter" xml:space="preserve">
+    <value>Query parameter '{0}' is not name=value.</value>
+  </data>
+  <data name="HalfCharacter" xml:space="preserve">
+    <value>The text has half of a Unicode character, at position {0}.</value>
+  </data>
+  <data name="Emoji" xml:space="preserve">
+    <value>Emojis are not valid in a GS1 Digital Link: '{0}'.</value>
+  </data>
+  <data name="PercentEncodingInUri" xml:space="preserve">
+    <value>Bad percent-encoding in '{0}'.</value>
+  </data>
+  <data name="NotUtf8" xml:space="preserve">
+    <value>The percent-encoded bytes in '{0}' are not UTF-8 text.</value>
+  </data>
+  <data name="DictionaryLine" xml:space="preserve">
+    <value>GS1 syntax dictionary, line {0}: {1}</value>
+  </data>
+  <data name="DictionaryFlag" xml:space="preserve">
+    <value>There is an unknown flag in '{0}'.</value>
+  </data>
+  <data name="DictionaryVariableLength" xml:space="preserve">
+    <value>Only the last component can vary in length.</value>
+  </data>
+  <data name="DictionaryMandatory" xml:space="preserve">
+    <value>A mandatory component follows an optional one.</value>
+  </data>
+  <data name="DictionaryNoComponent" xml:space="preserve">
+    <value>There is no component specification.</value>
+  </data>
+  <data name="DictionaryToken" xml:space="preserve">
+    <value>'{0}' is not a known component or attribute.</value>
+  </data>
+  <data name="DictionaryLinter" xml:space="preserve">
+    <value>The linter '{0}' is not implemented.</value>
+  </data>
+  <data name="DictionaryRange" xml:space="preserve">
+    <value>'{0}' is not an AI or a range of AIs.</value>
+  </data>
+  <data name="ReadingEmpty" xml:space="preserve">
+    <value>The reading has no data.</value>
+  </data>
+  <data name="IdentifierNotSupported" xml:space="preserve">
+    <value>The barcodes with the identifier {0} are not supported.</value>
+  </data>
+  <data name="IdentifierOfOtherType" xml:space="preserve">
+    <value>The identifier {0} is not of the type {1}. It is {2}.</value>
+  </data>
+  <data name="ListOr" xml:space="preserve">
+    <value>{0} or {1}</value>
+  </data>
+  <data name="IdentifierUnknown" xml:space="preserve">
+    <value>The identifier {0} is not known. Give the type of the barcode.</value>
+  </data>
+  <data name="SymbologyNotIdentified" xml:space="preserve">
+    <value>The symbology could not be identified. Give the type of the barcode, or set the scanner to send the AIM identifier.</value>
+  </data>
+  <data name="DataDigits" xml:space="preserve">
+    <value>The data must have {0} digits.</value>
+  </data>
+  <data name="UpcADigits" xml:space="preserve">
+    <value>The data must have 12 digits, or 13 that start with 0.</value>
+  </data>
+  <data name="UpcEDigits" xml:space="preserve">
+    <value>The data must have 8 digits that start with 0, or the 12 or 13 digits of the UPC-A.</value>
+  </data>
+  <data name="Itf14Digits" xml:space="preserve">
+    <value>The data must have 14 digits. If it is not a GTIN, give the type {0}.</value>
+  </data>
+  <data name="ParenthesesInBarcode" xml:space="preserve">
+    <value>The AIs in a barcode have no parentheses. Read this text with Gs1ElementString.Parse.</value>
+  </data>
+  <data name="DataWithoutGs1Equivalent" xml:space="preserve">
+    <value>The data has no GS1 equivalent. {0}</value>
+  </data>
+  <data name="NoGs1Equivalent" xml:space="preserve">
+    <value>A {0} has no GS1 equivalent.</value>
+  </data>
+  <data name="CharacterNotInSymbology" xml:space="preserve">
+    <value>A character does not exist in this symbology.</value>
+  </data>
+  <data name="OnlyDigits" xml:space="preserve">
+    <value>Only digits exist in this symbology.</value>
+  </data>
+  <data name="EvenDigits" xml:space="preserve">
+    <value>The number of digits must be even.</value>
+  </data>
+  <data name="NotAGtin" xml:space="preserve">
+    <value>The number {0} is not a GTIN: it is for internal use, a refund or a coupon. It has no GS1 equivalent.</value>
+  </data>
+  <data name="InvalidBarcode" xml:space="preserve">
+    <value>Invalid {0}. {1}</value>
+  </data>
+  <data name="UnknownType" xml:space="preserve">
+    <value>The type {0} does not exist.</value>
+  </data>
+</root>

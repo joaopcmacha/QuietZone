@@ -32,8 +32,7 @@ namespace QuietZone
 
             string data = Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules);
             if (data.Length > Gs1128MaxLength)
-                throw new ArgumentException("The data has " + data.Length + " characters; a GS1-128 barcode holds at most " + Gs1128MaxLength
-                    + ", counting the AIs and the separators. Split it into two barcodes or use a GS1 QR Code.");
+                throw new Message("Gs1128TooLong", data.Length, Gs1128MaxLength).Argument();
             return data;
         }
 
@@ -41,7 +40,7 @@ namespace QuietZone
         {
             if (string.IsNullOrWhiteSpace(ValueToEncode))
             {
-                throw new InvalidOperationException("No BarcodeValue set");
+                throw new Message("NoValue").InvalidOperation();
             }
 
             Encoder.Generate(DataToEncode());
@@ -159,7 +158,7 @@ namespace QuietZone
                     Encoder = new Ean138Encoder(symbology);
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(symbology), symbology, "Unknown symbology.");
+                    throw new Message("UnknownSymbology").OutOfRange(nameof(symbology), symbology);
             }
         }
 
