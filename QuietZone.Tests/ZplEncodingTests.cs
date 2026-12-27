@@ -15,7 +15,9 @@ public class ZplEncodingTests
     [InlineData(Symbology.Code128BAC, "A>123456", ">:A>0>5123456")]
     [InlineData(Symbology.Code128BAC, "A^B~C", ">:A><B>=C")]
     [InlineData(Symbology.GS1128, "(01)09506000134352(10)A>8B", ">;>8010950600013435210>6A>08B")]
+    [InlineData(Symbology.Code128ABC, "Ab\u0001x", ">:Ab>765>6x")]     // PT-09: o subconjunto A escreve-se em pares de algarismos
     [InlineData(Symbology.Code39, "ABC-123", "ABC-123")]
+    [InlineData(Symbology.Code39C, "ABC-123", "ABC-123")]       // PT-10: o digito de controlo pede-se a impressora, com ^B3N,Y
     [InlineData(Symbology.I2of5, "12345678", "12345678")]
     [InlineData(Symbology.UpcA, "03600029145", "03600029145")]  // ^BU: 11 digitos
     [InlineData(Symbology.Ean8, "7351353", "7351353")]          // ^B8: 7 digitos

@@ -4,7 +4,7 @@ type: audit-follow-up
 status: proposed
 request_origin: "Proposed by the assistant"
 approval_status: "Not established"
-updated: 2026-11-16
+updated: 2026-12-27
 tags:
   - audit
   - proposal
@@ -27,6 +27,7 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 - Observed: `Code39C` and `Code39` give the same string for `ABC-123`.
 - Manual (page 70): `^B3` has a Mod-43 check-digit parameter; the printer generates the start and stop characters.
 - Open question: whether the caller is expected to set that parameter itself. The library does not generate the command (see [[02-Architecture/ZPL-Output]]), so the symbology choice (`Code39C`) is not reflected in the string.
+- Decided by the user on 2026-12-27: the string stays the same, and the README explains the parameter. Not verified on a printer: [[10-Development/Physical-Tests]], PT-10.
 
 ## P-3. A `>` in Code 128 data is not escaped
 
@@ -39,6 +40,7 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 
 - Observed: Code128ABC with a control character U+0001 gives `>:Ab>765>6x`; the code writes the symbol value (`65`) for subset A characters.
 - The manual text read does not show how control characters are given in `^FD`; `^FH` hexadecimal escapes exist (page 193). Whether the two-digit form is accepted by printers is not established.
+- Checked on 2026-12-27: page 99 of the manual says that subsets A and C are programmed in pairs of digits, from 00 to 99, and that each pair is one character in subset A. The code follows it. Not verified on a printer: [[10-Development/Physical-Tests]], PT-09.
 
 ## What would be needed to decide
 
