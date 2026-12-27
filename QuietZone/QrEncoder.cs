@@ -37,6 +37,8 @@ namespace QuietZone
         /// <returns>Dark modules as [row, column], without quiet zone.</returns>
         internal static bool[,] Encode(string text, QrErrorCorrection level, bool gs1)
         {
+            // The most that any QR Code holds (digits, 40-L). Here, to refuse a very long text before using memory for it.
+            if (text.Length > 7089) throw new Message("QrDataTooLong").InvalidOperation();
             bool ascii = text.All(c => c < 128);
             if (gs1 && !ascii) throw new Message("Gs1QrAsciiOnly").InvalidOperation();
 

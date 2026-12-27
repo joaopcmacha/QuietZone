@@ -25,4 +25,3 @@ Knowledge base for the QuietZone library (a continuation of an existing open-sou
 - Templates: [[11-Templates/Finding]], [[11-Templates/Change-Request]]
 - References: [[12-References/External-Documentation]], [[12-References/AIM-Identifiers]] (symbology identifiers sent by scanners)
 
-Not created because nothing is established for them: client and business context, equipment records (no printer model identified), decisions (ADRs), operations procedures.

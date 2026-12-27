@@ -28,13 +28,13 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 `LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
 
 - Read-mostly: `Symbology` (no setter since 2026-12-24), `EncodedValue`, `Description`, `BarcodeWidth`, `XDimensionChanged`, `BarcodeHeightChanged`, `DpiChanged`, `HumanReadableFontSizeChanged`, `HumanReadablePosition`, `HumanReadableFont`, `HumanReadableFontSize`, `EncodingFontFamily`, `EncodingFontSize`.
-- Settings: `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
+- Settings: `HumanReadableValue`, `HumanReadableSymbolAligned`, `BarcodeHeight`, `HeightRule`, `XDimension`, `WideBarRatio`, `Dpi`, `TargetWidth`, `ShowEncoding`, `Quietzone`, `BarColor`, `BackgroundColor`, `ImageCodec`, `CodecName`.
 - `XDimension` and `BarcodeHeight` return the value used after an image is generated. The next image starts again from the value that was set.
 - Methods: `SetHumanReadablePosition(HumanReadablePosition)`, `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`. Sizes are in points; the text is drawn smaller when it does not fit.
 
 `QrCodeBarcode` ([QrCodeBarcode.cs](../../QuietZone/QrCodeBarcode.cs)) and, from `QuietZone.BarcodeCore`, `BarcodeReading`, `BarcodeType`, `Gs1ElementString`, `Gs1Ai`, `Gs1Amount`, `Gs1DateRange`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
 
-Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbols`, `HumanReadablePrefix`, `HumanReadableSuffix`, `MinimumWidth`, `Clear()`, `GetWidestSymbol()`), `ImageDpiInjector` (static `InjectDpi`), the encoders and validators, and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`) and `ImageFormat` (`Jpeg`, `Png`). The members of `LinearSymbol`, `LinearModule` and `LinearPattern` were not listed (partial list).
+Other public types: `LinearVectors` (`Data`, `Width`), `LinearModule` (`ModuleType`, `Width`), and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`), `BarcodeHeightRule` (`Default`, `None`, `Gs1`, `Gs1SmallItem`, `Gs1Minimum`; explained in the README) and `ImageFormat` (`Jpeg`, `Png`). `ImageDpiInjector` is internal since 2026-12-26.
 
 ## Values that cannot be encoded
 
@@ -45,7 +45,9 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 - A value whose bars would be wider than 12000 pixels, with 1 pixel for the thinnest bar, throws `ArgumentException`.
 - A QR Code image wider than 12000 pixels throws `InvalidOperationException`, with the largest `ModuleSize` for the value.
 - Text with half of a surrogate pair (half of a Unicode character) in a QR Code throws `ArgumentException`, in the image and in the ZPL.
-- An undefined `Symbology`, such as `(Symbology)99`, throws `ArgumentOutOfRangeException`.
+- An empty or blank value, or null, throws `InvalidOperationException` in the image, the vectors, the ZPL and `MinimumPointWidth`.
+- A value that does not fit in a QR Code throws `InvalidOperationException`, in the image and in the ZPL. The library uses one mode for the whole value; a printer that mixes modes could fit a little more.
+- An undefined `Symbology`, such as `(Symbology)99`, or `QrErrorCorrection` throws `ArgumentOutOfRangeException`.
 
 ## Text of the label
 
@@ -53,7 +55,7 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearEncoding` (`Symbol
 
 ## Target width
 
-- `TargetWidth` is the maximum width of the image, quiet zones included. The X-dimension becomes the largest one that fits.
+- `TargetWidth` is the maximum width of the image, quiet zones included. The X-dimension becomes the largest one that fits. The minimum height is calculated after it, since 2026-12-26.
 - It has priority over `XDimension` and over the minimum of 0.0075 inches for the DPI, so a small target can give bars that are too thin for a scanner. `XDimension` returns the value used.
 - When the barcode does not fit with an X-dimension of 1, it throws `InvalidOperationException` with the width that it needs. The same when the text does not fit with 1 pixel of height.
 

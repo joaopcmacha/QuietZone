@@ -3,40 +3,40 @@ title: Open findings
 type: audit-follow-up
 status: current
 request_origin: "Requested by the user"
-updated: 2026-12-24
+updated: 2026-12-27
 tags:
   - audit
 ---
 
 # Open findings
 
-Everything that is still open on 2026-12-24, from the first audit ([[07-Audits/Audit-Records/AUD-2026-001]]), the ZPL proposals ([[07-Audits/Follow-Up/Proposed-Findings]]) and the second audit. Nothing here is approved for correction. All the findings of the first audit (FIND-001 to FIND-019; the report has no number 12) are closed, so what is open comes from the other two.
+Everything that is still open on 2026-12-27, from the first audit ([[07-Audits/Audit-Records/AUD-2026-001]]), the ZPL proposals ([[07-Audits/Follow-Up/Proposed-Findings]]) and the second audit. Nothing here is approved for correction. All the findings of the first audit (FIND-001 to FIND-019; the report has no number 12) are closed, so what is open comes from the other two.
 
 "Reproduced" means that the case was run on the current code. When an item is closed, move it to the last section with the date.
 
 ## Must be corrected
 
-Before the packages are published. The three need a printer or a decision of the user.
+Before the packages are published. Both need a printer.
 
 ### 1. ZPL of control characters in Code 128 (P-4)
 
 - Where: `EncodeSection` in [Code128Encoder.cs](../../../QuietZone/Code128Encoder.cs). Details in [[07-Audits/Follow-Up/Proposed-Findings]].
-- Problem: subset A characters are written as two-digit values. `Ab` + U+0001 + `x` in `Code128ABC` gives `>:Ab>765>6x`. Reproduced; whether printers accept it is not known.
-- Needs: a test on a printer, and then a decision of the user.
+- Subset A characters are written as two-digit values. `Ab` + U+0001 + `x` in `Code128ABC` gives `>:Ab>765>6x`. Reproduced.
+- The manual of Zebra (page 99) says that the data of subset A is written in this way, so there is nothing to correct in the code.
+- Needs: only the test on a printer, PT-09 in [[10-Development/Physical-Tests]].
 
-### 2. ZPL of Code 39 with check digit has no check digit (P-2)
+### 2. The tests with a printer and a scanner were not done
 
-- Problem: `Code39C` and `Code39` give the same ZPL text, so the barcode that the printer draws has no check digit, unless the caller sets it in the `^B3` command. Reproduced.
-- Needs: a decision of the user: document it, or add the character to the text.
-
-### 3. The tests with a printer and a scanner were not done
-
-- [[10-Development/Physical-Tests]], PT-01 to PT-08. The packages are published on NuGet only after them.
+- [[10-Development/Physical-Tests]], PT-01 to PT-10. The packages are published on NuGet only after them.
 - Also without a physical test: the colours, the long guard bars, the smaller digits of UPC-A and a small `TargetWidth`.
 
 ## Should be corrected
 
 Nothing at the moment.
+
+## Closed on 2026-12-27
+
+- ZPL of Code 39 with check digit has no check digit (P-2): `Code39C` and `Code39` give the same ZPL text. Decided by the user: the text stays the same and the README explains that the `^B3` command asks the printer for the digit. Adding it to the text would give two digits to the programs that already ask for it. Not verified on a printer: PT-10.
 
 ## Closed after the second audit (2026-12-24)
 

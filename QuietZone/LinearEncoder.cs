@@ -43,8 +43,6 @@ namespace QuietZone
             int minimumWidth = LinearEncoding.MinimumWidth;
 
             _xDimension = Math.Max(_requestedXDimension, (int)Math.Ceiling(Dpi * 0.0075));
-            int minimumHeight = (int)Math.Ceiling(Math.Max(minimumWidth * _xDimension * 0.15, Dpi * 0.25));
-            _barcodeHeight = LimitHeight(Math.Max(_requestedBarcodeHeight, minimumHeight));
 
             // The widest image that fits the target width, if there is one.
             if (TargetWidth > 0)
@@ -60,8 +58,31 @@ namespace QuietZone
             _xDimension = Math.Min(_xDimension, LinearRenderer.MaximumPixelWidth / minimumWidth);
 
             BarcodeWidth = minimumWidth * _xDimension;
+            _barcodeHeight = LimitHeight(Math.Max(_requestedBarcodeHeight, (int)Math.Ceiling(MinimumHeight())));
             XDimensionChanged = _xDimension != _requestedXDimension;
             BarcodeHeightChanged = _barcodeHeight != _requestedBarcodeHeight;
+        }
+
+        /// <summary>Minimum height of <see cref="HeightRule"/>, in pixels, for the current X-dimension. The sources are in <see cref="BarcodeHeightRule"/>.</summary>
+        private double MinimumHeight()
+        {
+            if (HeightRule == BarcodeHeightRule.None && _requestedBarcodeHeight > 0) return 0;
+            if (HeightRule == BarcodeHeightRule.Default || HeightRule == BarcodeHeightRule.None) return Math.Max(BarcodeWidth * 0.15, Dpi * 0.25);
+
+            if (LinearRenderer.IsEan(this))
+                return (Symbology == Symbology.Ean8 ? 18.23 : 22.85) / 0.33 * Math.Max(_xDimension, 0.264 / 25.4 * Dpi);
+
+            bool itf14 = (Symbology == Symbology.I2of5 || Symbology == Symbology.I2of5C) && EncodedValue.Length == 14;
+            if (Symbology != Symbology.GS1128 && !itf14)
+                throw new Message("HeightRuleNotApplicable", HeightRule, Symbology).InvalidOperation();
+
+            switch (HeightRule)
+            {
+                case BarcodeHeightRule.Gs1: return Dpi * 1.25;
+                // The standard counts the quiet zones, 10 modules on each side, which can be outside the image.
+                case BarcodeHeightRule.Gs1SmallItem: return Math.Max((BarcodeWidth + 20 * _xDimension) * 0.15, Dpi * 0.5);
+                default: return Dpi * 0.2;
+            }
         }
 
         /// <summary>
@@ -173,10 +194,10 @@ namespace QuietZone
 
         private static int LimitHeight(int height) => Math.Min(Math.Max(height, BarcodeHeightMin), BarcodeHeightMax);
 
-        private int _requestedBarcodeHeight = 1;
+        private int _requestedBarcodeHeight;   // 0: not set
         private int _barcodeHeight = 1;
         /// <summary>
-        /// Sets the desired height in pixels for the barcode element of the image.
+        /// Sets the desired height in pixels for the barcode element of the image, up to 2400. The minimum is the one of <see cref="HeightRule"/>.
         /// In EAN and UPC the guard bars are longer than this, by 5 times the X-dimension.
         /// After an image is generated, it returns the height that was used; the next image starts again from the desired one.
         /// </summary>
@@ -191,6 +212,23 @@ namespace QuietZone
             }
         }
         
+        private BarcodeHeightRule _heightRule = BarcodeHeightRule.Default;
+        /// <summary>
+        /// The rule for the minimum height of the bars, applied when <see cref="BarcodeHeight"/> is less than it. A GS1 rule in a symbology
+        /// that is not of GS1 is an InvalidOperationException when the image is generated.
+        /// </summary>
+        /// <exception cref="ArgumentOutOfRangeException">Value is not a defined rule (e.g. an integer cast to it).</exception>
+        public BarcodeHeightRule HeightRule
+        {
+            get => _heightRule;
+            set
+            {
+                if (!Enum.IsDefined(typeof(BarcodeHeightRule), value))
+                    throw new Message("UnknownHeightRule").OutOfRange(nameof(value), value);
+                _heightRule = value;
+            }
+        }
+
         private int _requestedXDimension = 1;
         private int _xDimension = 1;
         /// <summary>

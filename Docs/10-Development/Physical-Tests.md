@@ -2,7 +2,7 @@
 title: Physical tests
 type: test-plan
 status: pending
-updated: 2026-12-24
+updated: 2026-12-27
 tags:
   - development
   - tests
@@ -90,6 +90,25 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 - Expected result: the types `Gs1128`, `Gs1QrCode` and `Ean13`, and the values of the labels. The UPC-A gives `Ean13` with 13 digits, or `UpcA` when the program gives that type.
 - Write down if the scanner sends another character in place of GS, or a UPC-A without the zero at the start.
 
+### PT-09. Code 128, control character
+
+- Value: `Ab`, the control character U+0001 (SOH) and `x`, in `Code128ABC`
+- Expected reading: four characters, `A`, `b`, U+0001 and `x`. Wrong if the reading has the digits `65`, or if nothing is printed.
+- The scanner must show or send control characters. The data uses the pairs of digits of subset A (manual of Zebra, page 99): `65` is U+0001.
+
+```text
+^XA^BY2^FO50,50^BCN,150,N,N,N,N^FD>:Ab>765>6x^FS^XZ
+```
+
+### PT-10. Code 39 with check digit
+
+- Value: `ABC-123`, in `Code39C`. The printer calculates the check digit, because the second parameter of `^B3` is `Y`.
+- Expected reading: `ABC-123W` when the scanner does not check the digit, or sends it; `ABC-123` when it checks the digit and removes it. Wrong if there is no `W` with the check turned off in the scanner.
+
+```text
+^XA^BY2^FO50,50^B3N,Y,150,N,N^FDABC-123^FS^XZ
+```
+
 ## Results
 
 | Test | Result | Date | Printer and firmware |
@@ -102,5 +121,7 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 | PT-06 | Pending | | |
 | PT-07 | Pending | | |
 | PT-08 | Pending | | |
+| PT-09 | Pending | | |
+| PT-10 | Pending | | |
 
-The ZPL questions that are still to be decided (P-2 and P-4) are in [[07-Audits/Follow-Up/Proposed-Findings]] and are not repeated here.
+PT-09 and PT-10 are the tests of P-4 and P-2, in [[07-Audits/Follow-Up/Proposed-Findings]].

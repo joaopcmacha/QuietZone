@@ -122,7 +122,7 @@ Console.WriteLine(reading.Has(Gs1Ai.SerialNumber));       // False
 
 BarcodeReading ean = BarcodeReading.Parse("4006381333931", BarcodeType.Ean13);
 Console.WriteLine(ean.Text);                              // 4006381333931
-Console.WriteLine(ean.ToElementString());                 // (01)04006381333931
+Console.WriteLine(ean.ToGs1ElementString());              // (01)04006381333931
 
 BarcodeReading guess = BarcodeReading.Parse("4006381333931");
 Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
@@ -134,7 +134,7 @@ Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
 - When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
 - `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
 - `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.
-- `ToElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
+- `ToGs1ElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
 - The check digits, dates and characters are checked. The rules between AIs are not, because the AIs of one item can be in different barcodes: join them with `Add` and call `Validate`.
 
 ## GS1 Digital Link
@@ -152,12 +152,12 @@ Console.WriteLine(read.KeyAi + " " + read.KeyValue);   // 01 09506000134352
 
 - Do not turn on `QrCodeBarcode.Gs1` for a Digital Link: it is a normal QR Code with a web address.
 - The keys are 00, 01, 253, 255, 401, 402, 414, 415, 417, 8003, 8004, 8006, 8010, 8013, 8017 and 8018.
-- `SetExtension` adds a parameter that is not an AI.
+- `SetExtension` adds a parameter that is not an AI. Its name cannot be `lot`, `exp` or `expdt`, which are short names of AIs. Other short names, such as `ser`, are AIs only in the path: in `?ser=X1` it is a free parameter.
 - Compressed URIs are not supported, and the error says so.
-- `ToElementString` gives the data of a link. The domain and the parameters that are not AIs are left out. To change a link that was read:
+- `ToGs1ElementString` gives the data of a link. The domain and the parameters that are not AIs are left out. To change a link that was read:
 
 ```C#
-Gs1ElementString change = read.ToElementString().Set(Gs1Ai.BatchLot, "NEW");
+Gs1ElementString change = read.ToGs1ElementString().Set(Gs1Ai.BatchLot, "NEW");
 Console.WriteLine(change);                             // (01)09506000134352(17)261231(10)NEW
 Console.WriteLine(change.ToDigitalLink(read.Domain));  // https://example.com/01/09506000134352/10/NEW?17=261231
 ```

@@ -32,9 +32,8 @@ Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](
 
 ## Origin
 
-- The library continues an existing open-source tool: the upstream project is `brettreynolds/Barcoded-dotNet-Framework` on GitHub (named in [README](../../README.md) and in the Git remote called `upstream`). The user states that the original developer did not update it further. The last upstream commit is `6ae2734` (2020-04-22).
+- The library continues an existing open-source tool: the upstream project is `brettreynolds/Barcoded-dotNet-Framework` on GitHub (named in [README](../../README.md) and in the Git remote called `upstream`). The last upstream commit is `6ae2734` (2020-04-22).
 - This repository is a fork (Git remote `origin`). Its own commits start on 2025-06-07: conversion to .NET 8 with the Upgrade Assistant (`9860a80`) and migration to SkiaSharp (`238e309`). Commit messages are history, not decisions (see [[00-Project/Project-History]]).
-- There is no client and there are no stakeholders (stated by the user on 2026-11-16). The user continues the project.
 
 ## Licence
 

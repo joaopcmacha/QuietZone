@@ -28,6 +28,7 @@ namespace QuietZone
 
         private string DataToEncode()
         {
+            if (string.IsNullOrWhiteSpace(ValueToEncode)) throw new Message("NoValue").InvalidOperation();
             if (Symbology != Symbology.GS1128) return ValueToEncode;
 
             string data = Gs1ElementString.ToValidData(ValueToEncode, Gs1Rules);
@@ -38,11 +39,6 @@ namespace QuietZone
 
         private void Generate()
         {
-            if (string.IsNullOrWhiteSpace(ValueToEncode))
-            {
-                throw new Message("NoValue").InvalidOperation();
-            }
-
             Encoder.Generate(DataToEncode());
             Encoder.SetSizes();
         }

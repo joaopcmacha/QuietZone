@@ -187,7 +187,7 @@ public class BarcodeReadingTests
         Assert.Equal(1.5m, reading.GetDecimal(Gs1Ai.NetWeightKg));
         Assert.Equal(1.5m, reading.GetDecimal("310n"));
         Assert.Equal(new DateTime(2026, 2, 28), reading.GetDate(Gs1Ai.ExpirationDate));
-        Assert.Equal("(01)09506000134352(3103)001500(17)260200(10)ABC", reading.ToElementString().ToString());
+        Assert.Equal("(01)09506000134352(3103)001500(17)260200(10)ABC", reading.ToGs1ElementString().ToString());
     }
 
     [Fact]
@@ -209,9 +209,9 @@ public class BarcodeReadingTests
     public void Changing_the_element_string_does_not_change_the_reading()
     {
         BarcodeReading reading = BarcodeReading.Parse("]C110ABC");
-        reading.ToElementString().Set("10", "NEW");
+        reading.ToGs1ElementString().Set("10", "NEW");
         Assert.Equal("ABC", reading.GetValue("10"));
-        Assert.Equal("(10)ABC", reading.ToElementString().ToString());
+        Assert.Equal("(10)ABC", reading.ToGs1ElementString().ToString());
     }
 
     [Theory]
@@ -235,7 +235,7 @@ public class BarcodeReadingTests
             Assert.Equal(uri, reading.Text);
             Assert.Equal("ABC", reading.GetValue(Gs1Ai.BatchLot));
             Assert.Equal(new DateTime(2026, 12, 31), reading.GetDate("17"));
-            Assert.Equal("(01)09506000134352(10)ABC(17)261231", reading.ToElementString().ToString());
+            Assert.Equal("(01)09506000134352(10)ABC(17)261231", reading.ToGs1ElementString().ToString());
         }
         // 37 needs 02, which can be in another barcode of the same item.
         Assert.True(BarcodeReading.Parse("]Q1https://example.com/00/395060001343520001?37=5").Has("37"));
@@ -257,7 +257,7 @@ public class BarcodeReadingTests
         Assert.False(reading.Has("01"));
         Assert.Null(reading.GetValue("01"));
         Assert.Null(reading.GetDecimal("310n"));
-        string error = ErrorOf(() => reading.ToElementString());
+        string error = ErrorOf(() => reading.ToGs1ElementString());
         Assert.Contains(expected, error);
     }
 
@@ -282,8 +282,8 @@ public class BarcodeReadingTests
         BarcodeReading reading = BarcodeReading.Parse(text, type);
         Assert.Equal(text, reading.Text);
         Assert.False(reading.Has("01"));
-        Assert.Equal("(01)" + gtin, reading.ToElementString().ToString());
-        Assert.True(reading.ToElementString().Validate().IsValid);
+        Assert.Equal("(01)" + gtin, reading.ToGs1ElementString().ToString());
+        Assert.True(reading.ToGs1ElementString().Validate().IsValid);
     }
 
     // Tables 1-4 and 1-5 of the standard, and figure 2-1 for the UPC-E.
@@ -311,7 +311,7 @@ public class BarcodeReadingTests
     {
         BarcodeReading reading = BarcodeReading.Parse(text, type);
         Assert.Equal(text, reading.Text);
-        Assert.Contains("is not a GTIN", ErrorOf(() => reading.ToElementString()));
+        Assert.Contains("is not a GTIN", ErrorOf(() => reading.ToGs1ElementString()));
     }
 
     [Theory]

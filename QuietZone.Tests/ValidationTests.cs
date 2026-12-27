@@ -19,6 +19,9 @@ public class ValidationTests
         var barcode = new LinearBarcode(value, Symbology.Code128BAC);
 
         Assert.Throws<InvalidOperationException>(() => barcode.Image);
+        Assert.Throws<InvalidOperationException>(() => barcode.Vectors);
+        Assert.Throws<InvalidOperationException>(() => barcode.ZplEncode);
+        Assert.Throws<InvalidOperationException>(() => barcode.MinimumPointWidth);
     }
 
     [Fact]
@@ -93,7 +96,7 @@ public class ValidationTests
     [InlineData(Symbology.Ean13)]
     public void Null_value_has_no_zpl(Symbology symbology)
     {
-        Assert.Throws<ArgumentException>(() => new LinearBarcode("1", symbology) { ValueToEncode = null! }.ZplEncode);
+        Assert.Throws<InvalidOperationException>(() => new LinearBarcode("1", symbology) { ValueToEncode = null! }.ZplEncode);
     }
 
     [Fact]

@@ -60,6 +60,18 @@
     <value>Rotation tem de ser None, Rotate90, Rotate180 ou Rotate270.</value>
     <comment>Rotation must be None, Rotate90, Rotate180 or Rotate270.</comment>
   </data>
+  <data name="UnknownErrorCorrection" xml:space="preserve">
+    <value>ErrorCorrection tem de ser L, M, Q ou H.</value>
+    <comment>ErrorCorrection must be L, M, Q or H.</comment>
+  </data>
+  <data name="UnknownHeightRule" xml:space="preserve">
+    <value>HeightRule tem de ser Default, None, Gs1, Gs1SmallItem ou Gs1Minimum.</value>
+    <comment>HeightRule must be Default, None, Gs1, Gs1SmallItem or Gs1Minimum.</comment>
+  </data>
+  <data name="HeightRuleNotApplicable" xml:space="preserve">
+    <value>A HeightRule {0} não pode ser usada em {1}: as regras da GS1 são só para EAN-13, EAN-8, UPC-A, GS1-128 e Interleaved 2 of 5 com 14 dígitos (ITF-14).</value>
+    <comment>The HeightRule {0} cannot be used in {1}: the GS1 rules are only for EAN-13, EAN-8, UPC-A, GS1-128 and Interleaved 2 of 5 with 14 digits (ITF-14).</comment>
+  </data>
   <data name="ValueTooLong" xml:space="preserve">
     <value>O valor é comprido demais: as barras teriam mais do que {0} píxeis de largura, o máximo, mesmo com as barras mais finas.</value>
     <comment>The value is too long: the bars would be wider than {0} pixels, the maximum, even with the thinnest bars.</comment>

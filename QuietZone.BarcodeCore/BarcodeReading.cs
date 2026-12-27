@@ -170,7 +170,7 @@ namespace QuietZone
         /// <exception cref="ArgumentException">
         /// The data has no GS1 equivalent: another text, or a number that is not a GTIN (internal use, refunds and coupons).
         /// </exception>
-        public Gs1ElementString ToElementString()
+        public Gs1ElementString ToGs1ElementString()
         {
             if (_noElements != null) throw _noElements().Argument();
             if (Type <= BarcodeType.Itf14) return new Gs1ElementString().Add("01", ToGtin());
@@ -232,7 +232,7 @@ namespace QuietZone
 
                 case BarcodeType.DataMatrix:
                 case BarcodeType.QrCode:
-                    if (TryParseLink(out Gs1DigitalLink link, out _)) return link.ToElementString();
+                    if (TryParseLink(out Gs1DigitalLink link, out _)) return link.ToGs1ElementString();
                     noElements = () =>
                     {
                         if (!IsWebAddress(Text)) return new Message("NotMarkedAsGs1");
