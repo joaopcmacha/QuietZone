@@ -48,6 +48,15 @@
   <data name="UnknownRotation" xml:space="preserve">
     <value>Rotation must be None, Rotate90, Rotate180 or Rotate270.</value>
   </data>
+  <data name="UnknownErrorCorrection" xml:space="preserve">
+    <value>ErrorCorrection must be L, M, Q or H.</value>
+  </data>
+  <data name="UnknownHeightRule" xml:space="preserve">
+    <value>HeightRule must be Default, None, Gs1, Gs1SmallItem or Gs1Minimum.</value>
+  </data>
+  <data name="HeightRuleNotApplicable" xml:space="preserve">
+    <value>The HeightRule {0} cannot be used in {1}: the GS1 rules are only for EAN-13, EAN-8, UPC-A, GS1-128 and Interleaved 2 of 5 with 14 digits (ITF-14).</value>
+  </data>
   <data name="ValueTooLong" xml:space="preserve">
     <value>The value is too long: the bars would be wider than {0} pixels, the maximum, even with the thinnest bars.</value>
   </data>

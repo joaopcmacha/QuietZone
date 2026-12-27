@@ -68,6 +68,37 @@ public class Gs1DigitalLinkTests
         Assert.Equal("https://example.com/dl/01/09506000134352?src=a%20b", link.ToString());
     }
 
+    // Digital Link Standard 1.1.1, 5.9: in the query, only lot, exp and expdt are short names of AIs. The others are free parameters.
+    [Theory]
+    [InlineData("ser")]
+    [InlineData("cpv")]
+    [InlineData("refno")]
+    public void Short_name_of_the_path_is_a_free_parameter_in_the_query(string name)
+    {
+        string uri = "https://example.com/01/09506000134352?" + name + "=X1";
+        Assert.Equal(uri, Gs1DigitalLink.ForGtin("09506000134352", "https://example.com").SetExtension(name, "X1").ToString());
+        foreach (Gs1Validation rules in new[] { Gs1Validation.All, Gs1Validation.Relaxed })
+        {
+            Gs1DigitalLink link = Gs1DigitalLink.Parse(uri, rules);
+            Assert.Equal(uri, link.ToString());
+            Assert.Equal("(01)09506000134352", link.ToGs1ElementString().ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData("lot")]
+    [InlineData("exp")]
+    [InlineData("expdt")]
+    public void Extension_cannot_have_the_short_name_of_an_AI(string name)
+    {
+        foreach (Gs1Validation rules in new[] { Gs1Validation.All, Gs1Validation.Relaxed })
+        {
+            Gs1DigitalLink link = Gs1DigitalLink.ForGtin("09506000134352");
+            link.Validation = rules;
+            Assert.Throws<ArgumentException>(() => link.SetExtension(name, "261231"));
+        }
+    }
+
     [Fact]
     public void Parse_round_trips_and_normalizes()
     {

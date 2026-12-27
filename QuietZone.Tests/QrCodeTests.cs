@@ -196,6 +196,25 @@ public class QrCodeTests : IDisposable
         Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode(new string('7', 7090), QrErrorCorrection.L).Image);
     }
 
+    [Fact]
+    public void Zpl_of_data_that_does_not_fit_is_an_error()
+    {
+        Assert.Equal("LA," + new string('7', 7089), new QrCodeBarcode(new string('7', 7089), QrErrorCorrection.L).ZplEncode);
+        foreach (string value in new[] { new string('7', 7090), new string('a', 5000), new string('a', 1000000) })
+        {
+            var qr = new QrCodeBarcode(value, QrErrorCorrection.L);
+            Assert.Contains("too long", Assert.Throws<InvalidOperationException>(() => qr.ZplEncode).Message);
+            Assert.Contains("too long", Assert.Throws<InvalidOperationException>(() => qr.Image).Message);
+        }
+    }
+
+    [Fact]
+    public void Undefined_error_correction_is_rejected()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() => new QrCodeBarcode("abc", (QrErrorCorrection)9));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new QrCodeBarcode("abc").ErrorCorrection = (QrErrorCorrection)(-1));
+    }
+
     [Theory]
     [InlineData("a^XZ")]
     [InlineData("https://example.com/~shop")]

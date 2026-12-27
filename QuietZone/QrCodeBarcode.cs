@@ -27,6 +27,7 @@ namespace QuietZone
         private int _moduleSize = 4;
         private int _dpi = 300;
         private Rotation _rotation = Rotation.None;
+        private QrErrorCorrection _errorCorrection;
 
         /// <summary>Creates a QR Code with this text.</summary>
         public QrCodeBarcode(string valueToEncode, QrErrorCorrection errorCorrection = QrErrorCorrection.M)
@@ -66,7 +67,17 @@ namespace QuietZone
         public string ValueToEncode { get; set; }
 
         /// <summary>How much of the barcode can be damaged. A higher level gives a larger barcode.</summary>
-        public QrErrorCorrection ErrorCorrection { get; set; }
+        /// <exception cref="ArgumentOutOfRangeException">Value is not a defined level (e.g. an integer cast to it).</exception>
+        public QrErrorCorrection ErrorCorrection
+        {
+            get => _errorCorrection;
+            set
+            {
+                if (!Enum.IsDefined(typeof(QrErrorCorrection), value))
+                    throw new Message("UnknownErrorCorrection").OutOfRange(nameof(value), value);
+                _errorCorrection = value;
+            }
+        }
 
         /// <summary>
         /// GS1 QR Code: adds the FNC1 indicator. ValueToEncode is a GS1 element string, with the AIs in parentheses
@@ -133,6 +144,7 @@ namespace QuietZone
         /// (for example "MA,Hello"). The printer draws the QR itself; send ^CI28 first for non-ASCII text.
         /// GS1: the data starts with ">8" (FNC1) and each GS becomes ">8"; needs Link-OS 6.6 or later.
         /// Data with "^" or "~", which start the commands of the printer, is an InvalidOperationException.
+        /// So is data that does not fit in the QR Code of <see cref="Image"/>, also when the printer could fit it by mixing modes.
         /// shortcut: the ">8" separator and its position after the "MA," switches are not checked on a printer; test on hardware.
         /// </summary>
         public string ZplEncode
@@ -142,8 +154,9 @@ namespace QuietZone
                 string data = DataToEncode();
                 if (data.IndexOfAny(new[] { '^', '~' }) >= 0)
                     throw new Message("ZplCommandInData").InvalidOperation();
+                if (Gs1 && data.Contains(">8")) throw new Message("ZplSeparatorInData").InvalidOperation();
+                QrEncoder.Encode(data, ErrorCorrection, Gs1);   // Only for its errors: the printer does not say that the data does not fit.
                 if (!Gs1) return ErrorCorrection + "A," + data;
-                if (data.Contains(">8")) throw new Message("ZplSeparatorInData").InvalidOperation();
                 return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
             }
         }

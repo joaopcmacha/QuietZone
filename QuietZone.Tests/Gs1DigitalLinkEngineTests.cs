@@ -143,7 +143,7 @@ public class Gs1DigitalLinkEngineTests
     [InlineData("https://example.com/00/195060001343521233", "(00)195060001343521233")]
     public void Link_becomes_an_element_string(string uri, string expected)
     {
-        Assert.Equal(expected, Gs1DigitalLink.Parse(uri, Gs1Validation.Relaxed).ToElementString().ToString());
+        Assert.Equal(expected, Gs1DigitalLink.Parse(uri, Gs1Validation.Relaxed).ToGs1ElementString().ToString());
     }
 
     [Fact]
@@ -153,9 +153,9 @@ public class Gs1DigitalLinkEngineTests
         foreach (string[] v in Vectors("Uri").Where(v => v[2] != "error"))
         {
             Gs1DigitalLink link = Gs1DigitalLink.Parse(v[1], NoAssociations);
-            Gs1ElementString elements = link.ToElementString();
+            Gs1ElementString elements = link.ToGs1ElementString();
             Assert.Equal(SortedElements(Gs1ElementString.Parse(v[2])), SortedElements(elements));
-            Assert.Equal(SortedElements(elements), SortedElements(elements.ToDigitalLink(link.Domain, NoAssociations).ToElementString()));
+            Assert.Equal(SortedElements(elements), SortedElements(elements.ToDigitalLink(link.Domain, NoAssociations).ToGs1ElementString()));
             read++;
         }
         Assert.True(read > 20, read + " URIs");
@@ -168,7 +168,7 @@ public class Gs1DigitalLinkEngineTests
     public void Link_that_was_read_can_be_changed()
     {
         Gs1DigitalLink link = Gs1DigitalLink.Parse("https://example.com/01/09506000134352/10/ABC?17=261231");
-        Gs1ElementString item = link.ToElementString().Set(Gs1Ai.BatchLot, "NEW").Remove(Gs1Ai.ExpirationDate).Set(Gs1Ai.SerialNumber, "S1");
+        Gs1ElementString item = link.ToGs1ElementString().Set(Gs1Ai.BatchLot, "NEW").Remove(Gs1Ai.ExpirationDate).Set(Gs1Ai.SerialNumber, "S1");
         Assert.Equal("https://example.com/01/09506000134352/10/NEW/21/S1", item.ToDigitalLink(link.Domain).ToString());
         Assert.Equal("https://example.com/01/09506000134352/10/ABC?17=261231", link.ToString());
     }

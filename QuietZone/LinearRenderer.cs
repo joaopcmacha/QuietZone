@@ -69,7 +69,7 @@ namespace QuietZone
             }
         }
 
-        private static bool IsEan(LinearEncoder linearEncoder) =>
+        internal static bool IsEan(LinearEncoder linearEncoder) =>
             linearEncoder.Symbology == Symbology.Ean13 || linearEncoder.Symbology == Symbology.UpcA || linearEncoder.Symbology == Symbology.Ean8;
 
         /// <summary>Width in pixels of the quiet zone on each side, for the current X-dimension; 0 when it is off.</summary>

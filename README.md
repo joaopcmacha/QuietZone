@@ -104,6 +104,34 @@ barcode.Encoder.TargetWidth = 400;                             // the widest ima
 
 `TargetWidth` includes the blank margin and has priority over the minimum bar width for the DPI. With a small value the bars can be too thin for the scanner: check it. When the barcode or its text cannot fit, it is an error.
 
+### Height of the bars
+
+`BarcodeHeight` is the height that you want, in pixels. `HeightRule` is the rule for the minimum: when your height is less, the library uses the minimum of the rule. There is no maximum in the rules; the library stops at 2400 pixels.
+
+```C#
+var label = new LinearBarcode("(00)106141411234567897", Symbology.GS1128);
+label.Encoder.Dpi = 300;
+label.Encoder.BarcodeHeight = 200;                      // wanted
+label.Encoder.HeightRule = BarcodeHeightRule.Gs1;       // the minimum is 31.75 mm: 375 pixels at 300 dpi
+label.SaveImageToFile("sscc.png", ImageFormat.Png);
+Console.WriteLine(label.Encoder.BarcodeHeight);         // 375, the height that was used
+```
+
+| `HeightRule` | Use it for | GS1-128 and ITF-14 | EAN-13 and UPC-A | EAN-8 |
+|---|---|---|---|---|
+| `Default` | Any barcode. Not a rule of GS1 | 15% of the width of the bars, at least 6.35 mm | The same | The same |
+| `None` | Your own height, without a minimum | Exactly `BarcodeHeight` | The same | The same |
+| `Gs1` | GS1 labels with normal space | 31.75 mm | 69.24 times the X-dimension, at least 18.28 mm | 55.24 times the X-dimension, at least 14.58 mm |
+| `Gs1SmallItem` | An item too small for the normal height | 15% of the width with the blank margins, at least 12.70 mm | The same as `Gs1` | The same as `Gs1` |
+| `Gs1Minimum` | An item too small even for `Gs1SmallItem` | 5.08 mm, the lowest that GS1 accepts | The same as `Gs1` | The same as `Gs1` |
+
+- With `None`, when `BarcodeHeight` was not set the height is the one of `Default`. Low bars are harder to read: check them with your scanner.
+- The X-dimension is the width of the thinnest bar. For 0.33 mm, the normal size of a product in a shop, an EAN-13 has 22.85 mm and an EAN-8 has 18.23 mm. EAN and UPC cannot be reduced, because the scanners of the shops read them in any direction.
+- ITF-14 is `Symbology.I2of5` or `I2of5C` with 14 digits. In any other barcode, a GS1 rule is an error, because GS1 has no height for it.
+- The height is of the bars only, without the text and without the extra length of the guard bars of EAN and UPC.
+- The library does not know where the label is used, and does not check the X-dimension that GS1 asks for there. The values are from the GS1 General Specifications 26.0, 5.12.3, tables 1 to 5. Healthcare, tobacco, returnable assets and some other uses have their own tables, which have no rule here yet: see [the list](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/02-Architecture/GS1-Rules.md#height-of-the-bars-heightrule).
+- In ZPL the height is in the command that your code writes (such as `^BC`), so `HeightRule` changes only the image and the vectors.
+
 ### Errors in the value
 
 A character that the barcode cannot encode is an `ArgumentException` that says which one and where. It is never replaced or removed. These are the only changes to a value:

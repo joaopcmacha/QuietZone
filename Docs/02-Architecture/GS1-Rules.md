@@ -90,7 +90,7 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 | Emojis, in the domain and in the extension parameters, also percent-encoded | none (`ArgumentException`) | Decision of the user, 2026-12-24 |
 | Text that is not valid Unicode: percent-encoded bytes that are not UTF-8, or half of a character | none (`ArgumentException`) | It cannot be written as UTF-8 |
 
-These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI.
+These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI, and no extension parameter named `lot`, `exp` or `expdt`. In the query, only these three short names are read as AIs; the others, such as `ser` and `cpv`, are extension parameters (GS1 Digital Link Standard 1.1.1, 5.9).
 
 ## Typed values (`Gs1ElementString.Get...` and `Set...`)
 
@@ -126,6 +126,29 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 | Rule | Source |
 |---|---|
 | At most 48 characters, with the AIs and the separators | General Specifications 26.0, 5.4.4.3 |
+
+## Height of the bars (`HeightRule`)
+
+Source: General Specifications 26.0, 5.12.3. The rules `Gs1`, `Gs1SmallItem` and `Gs1Minimum` are explained in the README and come from the symbol specification tables 1 to 5 (retail, general distribution, other trade items and logistic units).
+
+**In the standard, but not implemented.** These tables have no rule of their own in the library. Registered on 2026-12-26 at the request of the user, because they may be needed later. The heights are only of the barcodes that the library generates:
+
+| Table | Use | GS1-128 | ITF-14 | EAN and UPC |
+|---|---|---|---|---|
+| 6 (5.12.3.6) | Regulated healthcare, non-retail, not in general distribution | 12.70 mm | 12.70 mm | As `Gs1` |
+| 7 (5.12.3.7) | Direct part marking | Not used | Not used | Not used |
+| 8 (5.12.3.8) | Pharmacy (retail or not) and general distribution | 31.75 mm | 31.75 mm | As `Gs1` |
+| 9 (5.12.3.9) | GDTI, GRAI, GIAI and GLN | 12.70 mm | Not used | Not used |
+| 10 (5.12.3.10) | Regulated healthcare, retail, not in general distribution | 12.70 mm | 12.70 mm | As `Gs1` |
+| 11 (5.12.3.11) | GSRN | 12.70 mm | Not used | Not used |
+| 12 (5.12.3.12) | Tobacco, European Regulation 2018/574 | 31.75 mm | Not used | Not used |
+| 13 (5.12.3.13) | Durable labels, read from far | 12.70 mm | Not used | Not used |
+
+Until there is a rule for them:
+
+- 31.75 mm: `Gs1` gives this height.
+- 12.70 mm: `Gs1SmallItem` gives at least this height, and more when 15% of the width is higher. For exactly 12.70 mm, use `None` and set `BarcodeHeight` to 12.70 / 25.4 x DPI (150 pixels at 300 dpi).
+- The tables also have limits for the X-dimension and the print quality, which the library does not check in any table.
 
 ## Not covered
 

@@ -453,6 +453,97 @@ public class LinearBarcodeTests
         }
     }
 
+    [Theory]
+    [InlineData(2000, 296)]    // 1972 pixels of bars
+    [InlineData(100, 75)]      // thin bars: 0.25 inches
+    public void Minimum_height_uses_the_width_that_TargetWidth_gives(int targetWidth, int height)
+    {
+        var barcode = new LinearBarcode("123456", Symbology.Code128BAC);
+        barcode.Encoder.XDimension = 20;
+        barcode.Encoder.TargetWidth = targetWidth;
+        using var image = barcode.Image;
+        Assert.Equal(height, barcode.Encoder.BarcodeHeight);
+    }
+
+    // GS1 General Specifications 26.0, 5.12.3. At 300 dpi, 31.75 mm is 375 pixels, 12.70 mm is 150 and 5.08 mm is 60.
+    [Theory]
+    [InlineData(Symbology.GS1128, "(00)106141411234567897", BarcodeHeightRule.Gs1, 5, 375)]
+    [InlineData(Symbology.GS1128, "(00)106141411234567897", BarcodeHeightRule.Gs1SmallItem, 5, 150)]
+    [InlineData(Symbology.GS1128, "(00)106141411234567897", BarcodeHeightRule.Gs1Minimum, 5, 60)]
+    [InlineData(Symbology.I2of5, "09506000134352", BarcodeHeightRule.Gs1, 5, 375)]
+    [InlineData(Symbology.I2of5C, "0950600013435", BarcodeHeightRule.Gs1Minimum, 5, 60)]
+    [InlineData(Symbology.Ean13, "5901234123457", BarcodeHeightRule.Gs1, 6, 416)]          // 69.24 X
+    [InlineData(Symbology.Ean13, "5901234123457", BarcodeHeightRule.Gs1Minimum, 6, 416)]   // cannot be reduced
+    [InlineData(Symbology.UpcA, "036000291452", BarcodeHeightRule.Gs1, 3, 216)]            // 18.28 mm
+    [InlineData(Symbology.Ean8, "73513537", BarcodeHeightRule.Gs1, 6, 332)]                // 55.24 X
+    [InlineData(Symbology.Ean8, "73513537", BarcodeHeightRule.Gs1SmallItem, 3, 173)]       // 14.58 mm
+    public void Height_rule_gives_the_minimum_of_GS1(Symbology symbology, string value, BarcodeHeightRule rule, int x, int expected)
+    {
+        foreach (int wanted in new[] { 1, 1000 })
+        {
+            var barcode = new LinearBarcode(value, symbology);
+            barcode.Encoder.HeightRule = rule;
+            barcode.Encoder.XDimension = x;
+            barcode.Encoder.BarcodeHeight = wanted;
+            _ = barcode.Vectors;
+            Assert.Equal(Math.Max(wanted, expected), barcode.Encoder.BarcodeHeight);
+        }
+    }
+
+    [Theory]
+    [InlineData(Symbology.Code128BAC, "123456")]
+    [InlineData(Symbology.GS1128, "(00)106141411234567897")]
+    [InlineData(Symbology.I2of5, "09506000134352")]
+    [InlineData(Symbology.Ean13, "5901234123457")]
+    public void Without_a_height_rule_the_height_is_the_one_that_was_set(Symbology symbology, string value)
+    {
+        var barcode = new LinearBarcode(value, symbology);
+        int Height(int? wanted)
+        {
+            if (wanted != null) barcode.Encoder.BarcodeHeight = wanted.Value;
+            using var image = barcode.Image;
+            Assert.True(image.Height >= barcode.Encoder.BarcodeHeight);
+            return barcode.Encoder.BarcodeHeight;
+        }
+
+        int minimum = Height(null);   // the one of Default
+        Assert.True(minimum >= 75);
+        barcode.Encoder.HeightRule = BarcodeHeightRule.None;
+        Assert.Equal(minimum, Height(null));   // not set
+        foreach (int wanted in new[] { 1, 20, 1000 })
+        {
+            Assert.Equal(wanted, Height(wanted));
+            Assert.False(barcode.Encoder.BarcodeHeightChanged);
+        }
+        Assert.Equal(2400, Height(5000));
+        Assert.Equal(minimum, Height(0));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Small_item_rule_counts_the_quiet_zones_also_when_they_are_not_drawn(bool quietzone)
+    {
+        var barcode = new LinearBarcode("(01)09506000134352", Symbology.GS1128);
+        barcode.Encoder.HeightRule = BarcodeHeightRule.Gs1SmallItem;
+        barcode.Encoder.XDimension = 10;
+        barcode.Encoder.Quietzone = quietzone;
+        _ = barcode.Vectors;
+        Assert.Equal((int)Math.Ceiling((barcode.Encoder.BarcodeWidth + 200) * 0.15), barcode.Encoder.BarcodeHeight);
+        Assert.True(barcode.Encoder.BarcodeHeight > 150);
+    }
+
+    [Fact]
+    public void Height_rule_of_GS1_is_an_error_in_other_barcodes()
+    {
+        foreach (var barcode in new[] { new LinearBarcode("ABC", Symbology.Code128BAC), new LinearBarcode("ABC", Symbology.Code39), new LinearBarcode("123456", Symbology.I2of5) })
+        {
+            barcode.Encoder.HeightRule = BarcodeHeightRule.Gs1;
+            Assert.Contains("ITF-14", Assert.Throws<InvalidOperationException>(() => barcode.Image).Message);
+        }
+        Assert.Throws<ArgumentOutOfRangeException>(() => new LinearBarcode("1", Symbology.Code39).Encoder.HeightRule = (BarcodeHeightRule)9);
+    }
+
     private static LinearBarcode WithLabel(string value, Symbology symbology = Symbology.Code128BAC)
     {
         var barcode = new LinearBarcode(value, symbology);

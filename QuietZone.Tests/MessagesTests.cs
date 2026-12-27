@@ -156,7 +156,7 @@ public class MessagesTests
         Check<ArgumentException>("UnknownAi", null, () => Gs1DigitalLink.ForGtin("09506000134352").Set("9999", "1"));
         Check<ArgumentException>("ElementStringEmpty", "text", () => Gs1ElementString.Parse(""));
         Check<ArgumentOutOfRangeException>("DecimalPlacesOutOfRange", "decimals", () => gs1.SetDecimal(Gs1Ai.NetWeightKg, 1m, 10));
-        Check<ArgumentException>("NoGs1Equivalent", null, () => BarcodeReading.Parse("ABC", BarcodeType.Code128).ToElementString());
+        Check<ArgumentException>("NoGs1Equivalent", null, () => BarcodeReading.Parse("ABC", BarcodeType.Code128).ToGs1ElementString());
 
         Check<ArgumentOutOfRangeException>("UnknownSymbology", "symbology", () => _ = new LinearBarcode("1", (Symbology)99));
         Check<InvalidOperationException>("NoValue", null, () => _ = new LinearBarcode("", Symbology.Code39).Image);
@@ -177,16 +177,16 @@ public class MessagesTests
     {
         BarcodeReading reading = BarcodeReading.Parse("ABC", BarcodeType.Code128);
 
-        Assert.Equal("A Code128 has no GS1 equivalent.", ErrorIn("en-US", () => reading.ToElementString()).Message);
-        Assert.Equal("Um Code128 não tem equivalente GS1.", ErrorIn("pt-PT", () => reading.ToElementString()).Message);
+        Assert.Equal("A Code128 has no GS1 equivalent.", ErrorIn("en-US", () => reading.ToGs1ElementString()).Message);
+        Assert.Equal("Um Code128 não tem equivalente GS1.", ErrorIn("pt-PT", () => reading.ToGs1ElementString()).Message);
 
         reading = In("en-US", () => BarcodeReading.Parse("https://example.com/01/09506000134353", BarcodeType.QrCode));
-        Exception error = ErrorIn("pt-PT", () => reading.ToElementString());
+        Exception error = ErrorIn("pt-PT", () => reading.ToGs1ElementString());
         Assert.StartsWith("Os dados não têm equivalente GS1. ", error.Message);
         Assert.Contains("O dígito de controlo está errado.", error.Message);
         Assert.Equal("DataWithoutGs1Equivalent", error.Data["QuietZone.Error"]);
 
-        error = ErrorIn("pt-PT", () => BarcodeReading.Parse("ABC", BarcodeType.QrCode).ToElementString());
+        error = ErrorIn("pt-PT", () => BarcodeReading.Parse("ABC", BarcodeType.QrCode).ToGs1ElementString());
         Assert.Equal("Os dados não têm equivalente GS1: o código não está marcado como GS1 e o texto não é um GS1 Digital Link.", error.Message);
         Assert.Equal("NotMarkedAsGs1", error.Data["QuietZone.Error"]);
     }

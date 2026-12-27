@@ -21,7 +21,10 @@ namespace QuietZone
         /// <summary>The address of the GS1 resolver, used when no other domain is given.</summary>
         public const string DefaultDomain = "https://id.gs1.org";
 
-        private static readonly string[] ReservedExtensions = { "lot", "exp", "expdt", "linkType", "context" };
+        private static readonly string[] ReservedExtensions = { "linkType", "context" };
+
+        // The only short names of AIs that the standard defines for the query (5.9). There, any other one is a free parameter.
+        private static readonly string[] QueryNames = { "lot", "exp", "expdt" };
 
         // Short names, which the GS1 reference engine marks as deprecated. They are only read: the output has the numeric AIs.
         private static readonly Dictionary<string, string> KeyNames = new Dictionary<string, string>
@@ -134,13 +137,13 @@ namespace QuietZone
 
         /// <summary>
         /// Adds a free query parameter. The name cannot be numeric, nor lot, exp, expdt, linkType or context (5.9.1);
-        /// without <see cref="Gs1Validation.UriStructure"/> only numeric names are refused.
+        /// without <see cref="Gs1Validation.UriStructure"/>, linkType and context are accepted.
         /// Emojis are an error. Extensions are not part of the canonical form.
         /// </summary>
         public Gs1DigitalLink SetExtension(string name, string value)
         {
             if (string.IsNullOrEmpty(name) || name.Trim('0', '1', '2', '3', '4', '5', '6', '7', '8', '9').Length == 0
-                || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
+                || QueryNames.Contains(name) || HasUriRules && Array.IndexOf(ReservedExtensions, name) >= 0)
                 throw new Message("ExtensionName", name).Argument(nameof(name));
             CheckText(name, nameof(name));
             CheckText(value ?? "", nameof(value));
@@ -177,7 +180,7 @@ namespace QuietZone
         /// The domain and the parameters that are not AIs are left out. The rules between AIs are not checked.
         /// To change a link that was read, change the element string and call <see cref="Gs1ElementString.ToDigitalLink"/>.
         /// </summary>
-        public Gs1ElementString ToElementString()
+        public Gs1ElementString ToGs1ElementString()
         {
             string[] path = PathOrder();
             Gs1ElementString elements = new Gs1ElementString().Add(KeyAi, KeyValue);
@@ -188,7 +191,7 @@ namespace QuietZone
         /// <summary>
         /// Reads and validates an existing URI. Short names are accepted (and written back as numeric AIs by ToString).
         /// The path must end with the key followed by its qualifiers in the standard order; a fixed path before the key is kept as part of
-        /// the domain. A qualifier in the query is accepted and moves to the path.
+        /// the domain. A qualifier in the query is accepted and moves to the path. In the query, the only short names are lot, exp and expdt.
         /// Without <see cref="Gs1Validation.UriStructure"/> the path can have any AIs in any order, and the first one is the key.
         /// </summary>
         /// <exception cref="ArgumentException">The URI is not valid.</exception>
@@ -238,7 +241,7 @@ namespace QuietZone
                 int eq = pair.IndexOf('=');
                 if (eq <= 0) throw new Message("QueryParameter", pair).Argument(nameof(uri));
                 string name = Decode(pair.Substring(0, eq), true), value = Decode(pair.Substring(eq + 1), true);
-                if (OtherNames.ContainsKey(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetOnce(name, value);
+                if (QueryNames.Contains(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetOnce(name, value);
                 else link.SetExtension(name, value);
             }
             link.Validate().ThrowIfInvalid();

@@ -8,9 +8,6 @@ namespace QuietZone
     /// </summary>
     class Ean138Encoder : LinearEncoder
     {
-        private Dictionary<string, LinearPattern> _patternDictionary;
-        private Dictionary<int, string> _groupDictionary;
-
         public Ean138Encoder(Symbology symbology) : base(symbology)
         {
             // Set the default human readable position to embedded.
@@ -44,8 +41,6 @@ namespace QuietZone
 
         protected override void Encode(string barcodeValue)
         {
-            LoadSymbologyPattern();
-            LoadGroupPattern();
             Quietzone = true;
             HumanReadableSymbolAligned = true;
 
@@ -63,7 +58,7 @@ namespace QuietZone
                     midPoint = 7;
                     endPoint = 12;
                     // Set the group pattern to use, based on the first digit of the barcode.
-                    group = _groupDictionary[barcodeValue[0]];
+                    group = Groups[barcodeValue[0]];
                     // Set human readable prefix to the first digit of the barcode value. 
                     LinearEncoding.HumanReadablePrefix = barcodeValue.Substring(0, 1);
                     LinearEncoding.HumanReadableSuffix = ">";
@@ -75,7 +70,7 @@ namespace QuietZone
                     midPoint = 6;
                     endPoint = 11;
                     // Set UPC-A group pattern
-                    group = _groupDictionary[48];
+                    group = Groups[48];
                     // Set human readable prefix to the first digit of the barcode value. 
                     LinearEncoding.HumanReadablePrefix = barcodeValue.Substring(0, 1);
                     // Set human readable suffix to the check digit value of the barcode. 
@@ -88,7 +83,7 @@ namespace QuietZone
                     midPoint = 4;
                     endPoint = 7;
                     // Set EAN-8 group pattern
-                    group = _groupDictionary[8];
+                    group = Groups[8];
                     LinearEncoding.HumanReadablePrefix = "<";
                     LinearEncoding.HumanReadableSuffix = ">";
                     encodeOffset = 0;
@@ -99,7 +94,7 @@ namespace QuietZone
                     midPoint = 7;
                     endPoint = 12;
                     // Set the group pattern to use, based on the first digit of the barcode.
-                    group = _groupDictionary[barcodeValue[0]];
+                    group = Groups[barcodeValue[0]];
                     // Set human readable prefix to the first digit of the barcode value. 
                     LinearEncoding.HumanReadablePrefix = barcodeValue.Substring(0, 1);
                     LinearEncoding.HumanReadableSuffix = ">";
@@ -115,27 +110,27 @@ namespace QuietZone
                 // Check if first digit in barcode and insert start symbol.
                 if (encodePosition == startPoint)
                 {
-                    LinearEncoding.Add("*", 1, _patternDictionary["START"]);
+                    LinearEncoding.Add("*", 1, Patterns["START"]);
                 }
 
                 // Check if mid point and insert separator.
                 if (encodePosition == midPoint)
                 {
-                    LinearEncoding.Add("*", 1, _patternDictionary["MID"]);
+                    LinearEncoding.Add("*", 1, Patterns["MID"]);
                 }
 
                 int characterType = GetCharacterType(encodePosition);
                 string digitEncode = barcodeValue.Substring(encodePosition, 1) + group.Substring(encodePosition - encodeOffset, 1);
-                LinearEncoding.Add(digitEncode.Substring(0,1), characterType, _patternDictionary[digitEncode]);
+                LinearEncoding.Add(digitEncode.Substring(0,1), characterType, Patterns[digitEncode]);
 
                 // Add check digit and stop symbol if last encoding character.
                 if (encodePosition == endPoint - 1)
                 {
                     characterType = GetCharacterType(encodePosition + 1);
                     string checkDigitCode = checkDigit + group.Substring(encodePosition - encodeOffset, 1);
-                    LinearEncoding.Add(checkDigitCode.Substring(0, 1), characterType, _patternDictionary[checkDigitCode]);
+                    LinearEncoding.Add(checkDigitCode.Substring(0, 1), characterType, Patterns[checkDigitCode]);
                     EncodedValue = barcodeValue + checkDigit;
-                    LinearEncoding.Add("*", 1, _patternDictionary["STOP"]);
+                    LinearEncoding.Add("*", 1, Patterns["STOP"]);
                 }
             }
         }
@@ -143,72 +138,56 @@ namespace QuietZone
         // 2: a digit that is not under its bars (the first and last of UPC-A); 0: the others.
         private int GetCharacterType(int position) => Symbology == Symbology.UpcA && (position == 0 || position == 11) ? 2 : 0;
 
-        private void LoadSymbologyPattern()
+        private static readonly Dictionary<string, LinearPattern> Patterns = new Dictionary<string, LinearPattern>
         {
-            if (_patternDictionary != null)
-            {
-                return;
-            }
+            {"0L", new LinearPattern("3211", ModuleType.Space)},
+            {"1L", new LinearPattern("2221", ModuleType.Space)},
+            {"2L", new LinearPattern("2122", ModuleType.Space)},
+            {"3L", new LinearPattern("1411", ModuleType.Space)},
+            {"4L", new LinearPattern("1132", ModuleType.Space)},
+            {"5L", new LinearPattern("1231", ModuleType.Space)},
+            {"6L", new LinearPattern("1114", ModuleType.Space)},
+            {"7L", new LinearPattern("1312", ModuleType.Space)},
+            {"8L", new LinearPattern("1213", ModuleType.Space)},
+            {"9L", new LinearPattern("3112", ModuleType.Space)},
+            {"0G", new LinearPattern("1123", ModuleType.Space)},
+            {"1G", new LinearPattern("1222", ModuleType.Space)},
+            {"2G", new LinearPattern("2212", ModuleType.Space)},
+            {"3G", new LinearPattern("1141", ModuleType.Space)},
+            {"4G", new LinearPattern("2311", ModuleType.Space)},
+            {"5G", new LinearPattern("1321", ModuleType.Space)},
+            {"6G", new LinearPattern("4111", ModuleType.Space)},
+            {"7G", new LinearPattern("2131", ModuleType.Space)},
+            {"8G", new LinearPattern("3121", ModuleType.Space)},
+            {"9G", new LinearPattern("2113", ModuleType.Space)},
+            {"0R", new LinearPattern("3211", ModuleType.Bar)},
+            {"1R", new LinearPattern("2221", ModuleType.Bar)},
+            {"2R", new LinearPattern("2122", ModuleType.Bar)},
+            {"3R", new LinearPattern("1411", ModuleType.Bar)},
+            {"4R", new LinearPattern("1132", ModuleType.Bar)},
+            {"5R", new LinearPattern("1231", ModuleType.Bar)},
+            {"6R", new LinearPattern("1114", ModuleType.Bar)},
+            {"7R", new LinearPattern("1312", ModuleType.Bar)},
+            {"8R", new LinearPattern("1213", ModuleType.Bar)},
+            {"9R", new LinearPattern("3112", ModuleType.Bar)},
+            {"START", new LinearPattern("111", ModuleType.Bar)},
+            {"MID", new LinearPattern("11111", ModuleType.Space)},
+            {"STOP", new LinearPattern("111", ModuleType.Bar)}
+        };
 
-            _patternDictionary = new Dictionary<string, LinearPattern>
-            {
-                {"0L", new LinearPattern("3211", ModuleType.Space)},
-                {"1L", new LinearPattern("2221", ModuleType.Space)},
-                {"2L", new LinearPattern("2122", ModuleType.Space)},
-                {"3L", new LinearPattern("1411", ModuleType.Space)},
-                {"4L", new LinearPattern("1132", ModuleType.Space)},
-                {"5L", new LinearPattern("1231", ModuleType.Space)},
-                {"6L", new LinearPattern("1114", ModuleType.Space)},
-                {"7L", new LinearPattern("1312", ModuleType.Space)},
-                {"8L", new LinearPattern("1213", ModuleType.Space)},
-                {"9L", new LinearPattern("3112", ModuleType.Space)},
-                {"0G", new LinearPattern("1123", ModuleType.Space)},
-                {"1G", new LinearPattern("1222", ModuleType.Space)},
-                {"2G", new LinearPattern("2212", ModuleType.Space)},
-                {"3G", new LinearPattern("1141", ModuleType.Space)},
-                {"4G", new LinearPattern("2311", ModuleType.Space)},
-                {"5G", new LinearPattern("1321", ModuleType.Space)},
-                {"6G", new LinearPattern("4111", ModuleType.Space)},
-                {"7G", new LinearPattern("2131", ModuleType.Space)},
-                {"8G", new LinearPattern("3121", ModuleType.Space)},
-                {"9G", new LinearPattern("2113", ModuleType.Space)},
-                {"0R", new LinearPattern("3211", ModuleType.Bar)},
-                {"1R", new LinearPattern("2221", ModuleType.Bar)},
-                {"2R", new LinearPattern("2122", ModuleType.Bar)},
-                {"3R", new LinearPattern("1411", ModuleType.Bar)},
-                {"4R", new LinearPattern("1132", ModuleType.Bar)},
-                {"5R", new LinearPattern("1231", ModuleType.Bar)},
-                {"6R", new LinearPattern("1114", ModuleType.Bar)},
-                {"7R", new LinearPattern("1312", ModuleType.Bar)},
-                {"8R", new LinearPattern("1213", ModuleType.Bar)},
-                {"9R", new LinearPattern("3112", ModuleType.Bar)},
-                {"START", new LinearPattern("111", ModuleType.Bar)},
-                {"MID", new LinearPattern("11111", ModuleType.Space)},
-                {"STOP", new LinearPattern("111", ModuleType.Bar)}
-            };
-        }
-
-        private void LoadGroupPattern()
+        private static readonly Dictionary<int, string> Groups = new Dictionary<int, string>
         {
-            if (_groupDictionary != null)
-            {
-                return;
-            }
-
-            _groupDictionary = new Dictionary<int, string>
-            {
-                {48, "LLLLLLRRRRRR"},   // 0 & UPC-A
-                {49, "LLGLGGRRRRRR"},   // 1
-                {50, "LLGGLGRRRRRR"},   // 2
-                {51, "LLGGGLRRRRRR"},   // 3
-                {52, "LGLLGGRRRRRR"},   // 4
-                {53, "LGGLLGRRRRRR"},   // 5
-                {54, "LGGGLLRRRRRR"},   // 6
-                {55, "LGLGLGRRRRRR"},   // 7
-                {56, "LGLGGLRRRRRR"},   // 8
-                {57, "LGGLGLRRRRRR"},   // 9
-                {8, "LLLLRRRR" }        // Ean-8
-            };
-        }
+            {48, "LLLLLLRRRRRR"},   // 0 & UPC-A
+            {49, "LLGLGGRRRRRR"},   // 1
+            {50, "LLGGLGRRRRRR"},   // 2
+            {51, "LLGGGLRRRRRR"},   // 3
+            {52, "LGLLGGRRRRRR"},   // 4
+            {53, "LGGLLGRRRRRR"},   // 5
+            {54, "LGGGLLRRRRRR"},   // 6
+            {55, "LGLGLGRRRRRR"},   // 7
+            {56, "LGLGGLRRRRRR"},   // 8
+            {57, "LGGLGLRRRRRR"},   // 9
+            {8, "LLLLRRRR" }        // Ean-8
+        };
     }
 }
