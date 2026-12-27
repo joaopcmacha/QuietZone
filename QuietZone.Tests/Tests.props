@@ -12,6 +12,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.0.2" />
     <!-- Leitor independente: valida que o que geramos e legivel e descodifica para o texto original. -->
     <PackageReference Include="ZXing.Net" Version="0.16.9" />
+    <!-- SkiaSharp does not bring its native files for Linux. The same version as SkiaSharp in QuietZone.csproj. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.0" Condition="$([MSBuild]::IsOSPlatform('Linux'))" />
     <Using Include="Xunit" />
     <Content Include="$(MSBuildThisFileDirectory)Resources\*.tsv" Link="Resources\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

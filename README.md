@@ -224,7 +224,7 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 - `QuietZone`: barcode images, vectors and ZPL.
 - `QuietZone.BarcodeCore`: reading, checking and writing GS1 data.
 - `QuietZone.TestApp`: a Windows application to try the barcodes and send them to a Zebra printer.
-- `QuietZone.Tests`: the tests, for .NET Framework and .NET 8. `QuietZone.Tests.NetStandard` runs the same tests with the .NET Standard version of the library. Run all with `dotnet test QuietZone.sln`, on Windows.
+- `QuietZone.Tests`: the tests, for .NET Framework and .NET 8. `QuietZone.Tests.NetStandard` runs the same tests with the .NET Standard version of the library. Run all with `dotnet test QuietZone.sln`, on Windows. On Linux, run `dotnet test QuietZone.Tests -f net8.0` and `dotnet test QuietZone.Tests.NetStandard`.
 - `Icons`: the icon, in one colour (black or white) and in two colour versions. The `small` files are for 64 pixels or less. Edit the SVG files; each PNG is exported from the SVG with the same name.
 - [`Docs`](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/README.md): documentation of the project.
 

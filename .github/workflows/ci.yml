@@ -18,12 +18,13 @@ permissions:
   contents: read
 
 jobs:
+  # O nome "build" e exigido pela regra de protecao do master: nao mudar sem mudar a regra.
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: 8.0.x
 
@@ -41,8 +42,34 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
+
+  # Os mesmos testes em Linux, contra o .NET 8 e o .NET Standard 2.0.
+  # Projeto a projeto, porque o .NET Framework e a aplicacao de teste (WPF) so existem em Windows.
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Test (.NET 8)
+        run: dotnet test QuietZone.Tests --configuration Release --framework net8.0 --logger "trx;LogFilePrefix=test-results"
+
+      - name: Test (.NET Standard 2.0)
+        if: always()
+        run: dotnet test QuietZone.Tests.NetStandard --configuration Release --logger "trx;LogFilePrefix=test-results"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-linux
           path: "**/TestResults/*.trx"
           if-no-files-found: ignore

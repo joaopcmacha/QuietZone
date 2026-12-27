@@ -36,6 +36,7 @@ Nothing at the moment.
 
 ## Closed on 2026-12-27
 
+- The CI ran only on Windows. Requested by the user: a second job runs the tests on Linux, for .NET 8 and .NET Standard 2.0.
 - ZPL of Code 39 with check digit has no check digit (P-2): `Code39C` and `Code39` give the same ZPL text. Decided by the user: the text stays the same and the README explains that the `^B3` command asks the printer for the digit. Adding it to the text would give two digits to the programs that already ask for it. Not verified on a printer: PT-10.
 
 ## Closed after the second audit (2026-12-24)
