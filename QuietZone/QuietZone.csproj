@@ -5,7 +5,7 @@
     <!-- Visual Studio shows the comments of the code to the users of the package. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Generates linear barcodes, QR Codes and GS1 barcodes as images, vectors or Zebra ZPL data. Checks GS1 data with the official GS1 dictionary.</Description>
-    <PackageTags>barcode qrcode gs1 gs1-128 code128 code39 ean13 ean8 upc-a digital-link zpl zebra skiasharp</PackageTags>
+    <PackageTags>barcode qrcode gs1 gs1-128 databar code128 code39 ean13 ean8 upc-a digital-link zpl zebra skiasharp</PackageTags>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>none</DebugType>

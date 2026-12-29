@@ -109,8 +109,8 @@
     <comment>The value has half of a Unicode character, at position {0}.</comment>
   </data>
   <data name="ModuleSizeTooLarge" xml:space="preserve">
-    <value>A imagem teria mais do que {0} píxeis de largura, o máximo. O maior ModuleSize para este valor é {1}.</value>
-    <comment>The image would be wider than {0} pixels, the maximum. The largest ModuleSize for this value is {1}.</comment>
+    <value>A imagem teria mais do que {0} píxeis de largura ou de altura, o máximo. O maior ModuleSize para este valor é {1}.</value>
+    <comment>The image would be wider or higher than {0} pixels, the maximum. The largest ModuleSize for this value is {1}.</comment>
   </data>
   <data name="Gs1QrAsciiOnly" xml:space="preserve">
     <value>O GS1 QR Code só aceita ASCII.</value>
@@ -119,5 +119,25 @@
   <data name="QrDataTooLong" xml:space="preserve">
     <value>Os dados são compridos demais para um QR Code com este nível de correção de erros.</value>
     <comment>Data too long for a QR Code at this error correction level.</comment>
+  </data>
+  <data name="DataBarTooLong" xml:space="preserve">
+    <value>Dados demasiado longos para um GS1 DataBar Expanded.</value>
+    <comment>Data too long for a GS1 DataBar Expanded.</comment>
+  </data>
+  <data name="DataBarCharacter" xml:space="preserve">
+    <value>O carácter "{0}" não pode ser usado num GS1 DataBar Expanded.</value>
+    <comment>The character "{0}" cannot be used in a GS1 DataBar Expanded.</comment>
+  </data>
+  <data name="DataBarOnlyGtin" xml:space="preserve">
+    <value>Este tipo de GS1 DataBar só tem um GTIN, AI (01). Use Expanded ou ExpandedStacked para outros dados.</value>
+    <comment>This type of GS1 DataBar holds only a GTIN, AI (01). Use Expanded or ExpandedStacked for other data.</comment>
+  </data>
+  <data name="SegmentsPerRow" xml:space="preserve">
+    <value>SegmentsPerRow tem de ser um número par de 2 a 20.</value>
+    <comment>SegmentsPerRow must be an even number from 2 to 20.</comment>
+  </data>
+  <data name="UnknownDataBarType" xml:space="preserve">
+    <value>Tipo de GS1 DataBar desconhecido.</value>
+    <comment>Unknown type of GS1 DataBar.</comment>
   </data>
 </root>

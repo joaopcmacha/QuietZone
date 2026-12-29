@@ -19,6 +19,7 @@ Based on the [original code](https://github.com/brettreynolds/Barcoded-dotNet-Fr
 | QR Code | `QrCodeBarcode` |
 | GS1 QR Code | `QrCodeBarcode.FromElementString` |
 | QR Code with GS1 Digital Link | `QrCodeBarcode.FromDigitalLink` |
+| GS1 DataBar: Omnidirectional, Truncated, Stacked, Stacked Omnidirectional, Expanded, Expanded Stacked | `DataBarBarcode` |
 
 ## Install
 
@@ -65,6 +66,22 @@ Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://examp
 > **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
 The AIs are encoded in the order that GS1 recommends, whatever the order given: the GTIN first, then the AIs of predefined length, such as the date, and the others at the end, such as the batch. A scanner sends them in that order. To keep the order given, use `Gs1Rules = Gs1Validation.All | Gs1Validation.IgnoreOrder`.
+
+### GS1 DataBar
+
+```C#
+// Only a GTIN, in two rows: 50 x 13 modules
+var small = new DataBarBarcode("(01)09506000134352", DataBarType.Stacked);
+small.SaveImageToFile("databar.png", ImageFormat.Png);
+
+// GTIN, weight and date, in rows of 4 segments. SegmentsPerRow is an even number, from 2 to 20
+var fresh = new DataBarBarcode("(01)90614141000015(3103)001750(17)261231", DataBarType.ExpandedStacked) { SegmentsPerRow = 4 };
+fresh.SaveImageToFile("databar-expanded.png", ImageFormat.Png);
+```
+
+`Omnidirectional`, `Truncated`, `Stacked` and `StackedOmnidirectional` hold only a GTIN; `Expanded` and `ExpandedStacked` hold any AIs, up to 74 digits (with a GTIN) or 41 characters with letters, AIs included. `ModuleSize` is the pixels of each module, as in a QR Code. There is no text under the bars and no ZPL: print the image. It has not been tested with a scanner yet.
+
+### Read and change GS1 data
 
 Data that was read can be asked for a value and changed. An AI is given as text or by name:
 
@@ -144,7 +161,7 @@ A character that the barcode cannot encode is an `ArgumentException` that says w
 - EAN and UPC add zeros in front of a short value, and remove extra ones.
 - The symbologies with a check digit add it. In EAN and UPC, one that is already in the value is checked.
 
-GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error, and so is a `ModuleSize` that makes a QR Code wider than that.
+GS1-128 has its own rules, for GS1 data. A value too long for the maximum width (12000 pixels) is also an error, and so is a `ModuleSize` that makes a QR Code or a GS1 DataBar wider or higher than that.
 
 ### Language of the messages
 
@@ -218,7 +235,8 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 
 - GS1-128: at most 48 characters. The standard also limits the printed length to 165.10 mm, which the library does not check.
 - Compressed GS1 Digital Link URIs are not supported.
-- GS1 DataMatrix and GS1 DataBar are not supported.
+- GS1 DataMatrix, GS1 DataBar Limited and GS1 Composite are not supported.
+- GS1 DataBar: some programs that read barcodes, such as the ones that use ZXing.Net 0.16.9, can lose the data after an AI that ends in letters.
 - Images are saved as PNG or JPEG only.
 
 ## Repository
@@ -232,4 +250,4 @@ Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 
 ## Licence
 
-[GPL-3.0](https://github.com/joaopcmacha/QuietZone/blob/master/LICENSE). It includes the GS1 Barcode Syntax Dictionary and code based on it, under the Apache License 2.0, and a QR encoder that follows the MIT-licensed one by Project Nayuki: see [THIRD-PARTY-NOTICES.txt](https://github.com/joaopcmacha/QuietZone/blob/master/THIRD-PARTY-NOTICES.txt). This library is not made or endorsed by GS1.
+[GPL-3.0](https://github.com/joaopcmacha/QuietZone/blob/master/LICENSE). It includes the GS1 Barcode Syntax Dictionary and code based on it, under the Apache License 2.0, a QR encoder that follows the MIT-licensed one by Project Nayuki, and a GS1 DataBar encoder rewritten from Zint, under the BSD 3-Clause License: see [THIRD-PARTY-NOTICES.txt](https://github.com/joaopcmacha/QuietZone/blob/master/THIRD-PARTY-NOTICES.txt). This library is not made or endorsed by GS1.
