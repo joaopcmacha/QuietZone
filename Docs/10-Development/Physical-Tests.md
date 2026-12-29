@@ -41,6 +41,7 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 ### PT-03. GS1-128, fixed and variable lengths mixed
 
 - Value: `(01)09506000134352(3103)001250(10)ABC123(17)261231`
+- The library gives this data with `Gs1Rules = Gs1Validation.All | Gs1Validation.IgnoreOrder`. By default, AI 17 goes before 10 and there is no separator to test.
 - Expected reading: The four AIs with these values.
 
 ```text
@@ -109,6 +110,14 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 ^XA^BY2^FO50,50^B3N,Y,150,N,N^FDABC-123^FS^XZ
 ```
 
+### PT-11. GS1 DataBar
+
+- Print the three images without changing their scale, 1 pixel of the image for whole dots of the printer. There is no ZPL for this barcode.
+- Values: `(01)09506000134352` in `Stacked` and in `StackedOmnidirectional`, and `(01)09506000134352(10)ABC(21)123456` in `ExpandedStacked`.
+- Set the scanner to read GS1 DataBar, stacked included, and to send the AIM identifier and the GS character.
+- Expected reading: `]e0` and `0109506000134352` in the first two; `]e0`, `0109506000134352`, `10ABC`, GS and `21123456` in the third.
+- The third is the most important: ZXing.Net cannot check it, because it does not follow the rule of the standard for an AI after letters.
+
 ## Results
 
 | Test | Result | Date | Printer and firmware |
@@ -123,5 +132,6 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 | PT-08 | Pending | | |
 | PT-09 | Pending | | |
 | PT-10 | Pending | | |
+| PT-11 | Pending | | |
 
 PT-09 and PT-10 are the tests of P-4 and P-2, in [[07-Audits/Follow-Up/Proposed-Findings]].

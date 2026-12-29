@@ -132,7 +132,7 @@ PDF417 and Aztec are also commonly asked for. PDF417 needs large cluster tables,
 | Write your own | Anything | Roughly 600–900 lines for QR, 700–900 for Data Matrix, 300–500 each for DataBar Omni and Limited, 600+ for Expanded. These are estimates. |
 | **ZXing.Net** (core package, not its bindings) | QR, Data Matrix, PDF417, Aztec, with a GS1 hint in recent versions | One dependency. It returns a bit matrix that you draw yourself. It does **not** encode DataBar. |
 | QRCoder or Net.Codecrete.QrCodeGenerator | QR only | Small and MIT-licensed. |
-| Zint | Almost everything, including DataBar | GPL-3.0, so licence-compatible, but it is a native library. That clashes with the three target frameworks. |
+| Zint | Almost everything, including DataBar | The library is BSD-3-Clause (only its programs are GPL-3.0; corrected on 2026-12-29), so licence-compatible, but it is a native library. That clashes with the three target frameworks. |
 
 Recommendation:
 

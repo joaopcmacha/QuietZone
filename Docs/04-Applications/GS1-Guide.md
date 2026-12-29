@@ -19,6 +19,7 @@ How to make GS1 barcodes with the library. `using QuietZone;` is assumed. To mak
 | GS1-128 | `LinearBarcode`, `Symbology.GS1128` | AIs, at most 48 characters |
 | GS1 QR Code | `QrCodeBarcode.FromElementString` | AIs, without the limit of 48 |
 | QR Code with GS1 Digital Link | `QrCodeBarcode.FromDigitalLink` | A web address with the AIs, which a phone can open |
+| GS1 DataBar | `DataBarBarcode` | Only a GTIN, or any AIs in the Expanded types |
 
 ## GS1-128
 
@@ -45,6 +46,34 @@ Console.WriteLine(item);   // (01)09506000134352(10)ABC123(17)261231
 ```
 
 `Gs1ElementString.Parse` reads the same thing from a text, with parentheses or raw (without parentheses, with the GS character, `(char)29`, after each value of variable length). In a text with parentheses, a "(" that belongs to a value is written `\(`.
+
+## GS1 DataBar
+
+| `DataBarType` | Content | Modules, width x height |
+|---|---|---|
+| `Omnidirectional` | GTIN | 96 x 33 |
+| `Truncated` | GTIN | 96 x 13 |
+| `Stacked` | GTIN | 50 x 13 |
+| `StackedOmnidirectional` | GTIN | 50 x 69 |
+| `Expanded` | Any AIs, up to 74 digits (with a GTIN) or 41 characters with letters, AIs included | 102 to 543 x 34 |
+| `ExpandedStacked` | The same | Rows of 34, with 3 modules between them |
+
+- `Truncated` and `Stacked` are too low for the scanners of a point of sale.
+- `SegmentsPerRow` (2 to 20, even; 4 by default) sets the maximum width of `ExpandedStacked`: 53 modules with 2, 102 with 4, and 49 more for each other 2.
+- When the GTIN starts with 9 (variable measure), a weight (310n or 320n) or a price (392n or 393n) goes right after it, where the standard compresses it.
+- There is no blank margin, because this barcode does not need one, no text and no ZPL.
+
+## Order of the AIs
+
+GS1-128, GS1 QR Code and GS1 DataBar have the AIs in the order that GS1 recommends, whatever the order given: 235 (tobacco), 01, then 00, 02 and 03, then the others of predefined length, such as 17, and the rest at the end, such as 10. The barcode of `(01)09506000134352(10)ABC123(17)261231` has the date before the batch, and a scanner sends it like that. `ValueToEncode` and `Gs1ElementString` keep the order given.
+
+To keep the order given in the barcode, for example for a system that reads the AIs by position:
+
+```C#
+var asGiven = new LinearBarcode("(10)ABC123(01)09506000134352", Symbology.GS1128) { Gs1Rules = Gs1Validation.All | Gs1Validation.IgnoreOrder };
+```
+
+`Gs1Validation.Relaxed` includes `IgnoreOrder`. For relaxed rules in the recommended order, use `Gs1Validation.Relaxed & ~Gs1Validation.IgnoreOrder`.
 
 ## Read and change data
 
@@ -177,7 +206,7 @@ Console.WriteLine(internalLabel.ZplEncode);   // >:>810ABC123
 Console.WriteLine(batch.ToDigitalLink(validation: Gs1Validation.Relaxed));   // https://id.gs1.org/10/ABC123
 ```
 
-`QrCodeBarcode` has the same `Gs1Rules` property. Relaxed mode also accepts an AI repeated with different values, except in a Digital Link.
+`QrCodeBarcode` and `DataBarBarcode` have the same `Gs1Rules` property. Relaxed mode also keeps the order given, and accepts an AI repeated with different values, except in a Digital Link.
 
 ## Errors
 

@@ -34,7 +34,7 @@ flowchart LR
 - [Gs1Linters.cs](../../QuietZone.BarcodeCore/Gs1Linters.cs) (internal): the content rules, such as check digits and dates.
 - [Gs1Validator.cs](../../QuietZone.BarcodeCore/Gs1Validator.cs) (internal): runs the rules on a list of AIs and values, and reports all the errors.
 - [Gs1Validation.cs](../../QuietZone.BarcodeCore/Gs1Validation.cs) (public): the rule flags, the result and the error codes.
-- [Gs1ElementString.cs](../../QuietZone.BarcodeCore/Gs1ElementString.cs) (public): reads and writes text with parentheses and raw data, and finds, replaces and removes values. `Gs` (the separator character) and `ToValidData` (checks a text and returns the raw data to encode) are public, because `QuietZone` uses them.
+- [Gs1ElementString.cs](../../QuietZone.BarcodeCore/Gs1ElementString.cs) (public): reads and writes text with parentheses and raw data, and finds, replaces and removes values. `Gs` (the separator character) and `ToValidData` (checks a text and returns the raw data to encode, in the recommended order unless the rules have `IgnoreOrder`) are public, because `QuietZone` uses them.
 - [Gs1Ai.cs](../../QuietZone.BarcodeCore/Gs1Ai.cs) (public): an enum with a name for each AI. AIs that only differ in the number of decimal places are one member, so 232 names cover the 541 AIs. A test compares it with the dictionary.
 - [Gs1TypedValue.cs](../../QuietZone.BarcodeCore/Gs1TypedValue.cs) (internal): converts the values to and from `decimal`, `int`, `DateTime`, [Gs1Amount](../../QuietZone.BarcodeCore/Gs1Amount.cs) and [Gs1DateRange](../../QuietZone.BarcodeCore/Gs1DateRange.cs). The type of each AI comes from the dictionary when it can: a new AI with a date rule is read as a date without new code.
 - [Gs1DigitalLink.cs](../../QuietZone.BarcodeCore/Gs1DigitalLink.cs) (public): reads and writes URIs, applies the URI rules, and gives the data as an element string.
@@ -42,7 +42,7 @@ flowchart LR
 
 ## When the data is checked
 
-- `LinearBarcode` (GS1-128) and `QrCodeBarcode` with `Gs1`: when the image or the ZPL is generated, not in the constructor.
+- `LinearBarcode` (GS1-128), `QrCodeBarcode` with `Gs1`, and `DataBarBarcode`: when the image or the ZPL is generated, not in the constructor.
 - `Gs1ElementString`: `Validate()`. The `Get` and `Set` methods with a .NET type check their own value. `ToFnc1String()` also throws when a value is not valid.
 - `Gs1DigitalLink`: each value in the constructor and in `Set`; the rules between AIs in `ToString()` and `Parse`.
 - `BarcodeReading`: in `Parse`, with the rules of the type. The rules between AIs are not checked.
