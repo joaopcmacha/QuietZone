@@ -33,7 +33,9 @@ The library has two projects. Add a reference to the one you need:
 
 Both target .NET 8, .NET Standard 2.0 and .NET Framework 4.6.2 and use the namespace `QuietZone`. SkiaSharp is a package of `QuietZone` only; `QuietZone.BarcodeCore` has no dependencies. If you reference the DLL files directly, `QuietZone.dll` also needs `QuietZone.BarcodeCore.dll`.
 
-On Linux, a program that generates images also needs the package `SkiaSharp.NativeAssets.Linux`, in the same version as SkiaSharp (3.119.0): SkiaSharp brings its native files only for Windows, macOS and mobile systems. That package uses the system library fontconfig (`libfontconfig1` in Ubuntu). A font that is not installed, such as Arial, is replaced by another one, so the text can look different; the bars are the same as on Windows.
+`QuietZone` works with SkiaSharp 3.119.0 and with SkiaSharp 4.x: the tests run with 3.119.0 and with the latest 4.x. Your program receives 3.119.0 if it does not choose a version. To use 4.x, add the package `SkiaSharp` to your program in the version that you want. On .NET Framework, that also needs a binding redirect for `SkiaSharp`, which Visual Studio and `dotnet build` create by themselves for SDK-style programs (`.exe`).
+
+On Linux, a program that generates images also needs the package `SkiaSharp.NativeAssets.Linux`, in the same version as SkiaSharp: SkiaSharp brings its native files only for Windows, macOS and mobile systems. That package uses the system library fontconfig (`libfontconfig1` in Ubuntu). A font that is not installed, such as Arial, is replaced by another one, so the text can look different; the bars are the same as on Windows.
 
 ## Usage
 
