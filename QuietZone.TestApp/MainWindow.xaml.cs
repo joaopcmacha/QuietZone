@@ -12,6 +12,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using Microsoft.Win32;
+using static QuietZone.TestApp.Translation;
 
 namespace QuietZone.TestApp
 {
@@ -19,8 +20,8 @@ namespace QuietZone.TestApp
     {
         private const string Gs = "\u001d";
         private const string QrName = "QR Code";
-        private const string PlainText = "Text";
-        private const string ElementString = "GS1 element string";
+        private static readonly string PlainText = T("Text");
+        private static readonly string ElementString = T("GS1 element string");
         private const string DigitalLink = "GS1 Digital Link";
 
         // Fixed starting values per format; the user can edit them in the box.
@@ -117,7 +118,7 @@ namespace QuietZone.TestApp
             ShowRules();
             QrPanel.Visibility = IsQr ? Visibility.Visible : Visibility.Collapsed;
             HriBox.IsEnabled = !IsQr;
-            SizeLabel.Text = IsQr ? "Module size (px)" : "Bar height (px)";
+            SizeLabel.Text = T(IsQr ? "Module size (px)" : "Bar height (px)");
             SizeBox.Text = IsQr ? "6" : "100";
             Generate();
         }
@@ -217,7 +218,7 @@ namespace QuietZone.TestApp
             {
                 ZplBox.Text = BuildLabel(_fieldData, _symbology);
             }
-            catch (Exception ex) { ZInfo.Text = "Check the size fields: " + ex.Message; }
+            catch (Exception ex) { ZInfo.Text = T("Check the size fields: {0}", ex.Message); }
         }
 
         private string BuildLabel(string fieldData, Symbology? symbology)
@@ -239,8 +240,8 @@ namespace QuietZone.TestApp
             int fit = Math.Max(1, (pw - 2 * margin) / modules);
             if (symbology == null && labelHMm > 0) fit = Math.Min(fit, Math.Max(1, ((int)Math.Round(labelHMm * dotsPerMm) - 2 * margin) / modules));
             string fitNote = "";
-            if (mod > fit) { fitNote = $" (reduced from {mod} to fit the label)"; mod = fit; }
-            if (modules * mod > pw - 2 * margin) fitNote += " WARNING: does not fit the label width even at 1 dot";
+            if (mod > fit) { fitNote = T(" (reduced from {0} to fit the label)", mod); mod = fit; }
+            if (modules * mod > pw - 2 * margin) fitNote += T(" WARNING: does not fit the label width even at 1 dot");
             if (symbology != null && labelHMm > 0) h = Math.Max(1, Math.Min(h, (int)Math.Round(labelHMm * dotsPerMm) - 2 * margin));
             int symbolH = symbology == null ? modules * mod : h;
             // Pre-cut: the label has the height typed. Continuous: only as much as the symbol needs, never more than the typed maximum.
@@ -249,11 +250,11 @@ namespace QuietZone.TestApp
             int ll = continuous ? Math.Min(maxLl, symbolH + 2 * margin + (symbology != null ? (int)Math.Round(8 * dotsPerMm) : 0)) : maxLl;
             string head = string.Join("\r\n", new[] { "^XA", continuous ? "^MNN" : null, "^PW" + pw, "^LL" + ll, "^LH0,0", "^FO" + margin + "," + margin }.Where(x => x != null));
 
-            ZInfo.Text = $"Module {mod} dots = {mod / dotsPerMm:0.00} mm"
-                + (wanted > maxMod ? $" (you asked {modMm} mm = {wanted} dots; ZPL max is {maxMod})" : "") + fitNote
-                + $". Symbol {modules} modules = {modules * mod} dots = {modules * mod / dotsPerMm:0.0} mm wide"
-                + (symbology == null ? " (square)" : $", {h} dots = {h / dotsPerMm:0.0} mm high")
-                + $". Label {pw} x {ll} dots" + (continuous ? " (continuous, max " + maxLl + ")." : ".");
+            ZInfo.Text = T("Module {0} dots = {1:0.00} mm", mod, mod / dotsPerMm)
+                + (wanted > maxMod ? T(" (you asked {0} mm = {1} dots; ZPL max is {2})", modMm, wanted, maxMod) : "") + fitNote
+                + T(". Symbol {0} modules = {1} dots = {2:0.0} mm wide", modules, modules * mod, modules * mod / dotsPerMm)
+                + (symbology == null ? T(" (square)") : T(", {0} dots = {1:0.0} mm high", h, h / dotsPerMm))
+                + (continuous ? T(". Label {0} x {1} dots (continuous, max {2}).", pw, ll, maxLl) : T(". Label {0} x {1} dots.", pw, ll));
 
             if (image) return ImageLabel(mod, head);
 
@@ -293,7 +294,7 @@ namespace QuietZone.TestApp
         // Fills DPI, label size and media type from the selected printer; whatever cannot be read stays as typed.
         private async void ReadConfig_Click(object sender, RoutedEventArgs e)
         {
-            PrinterInfo.Text = "Reading...";
+            PrinterInfo.Text = T("Reading...");
             try
             {
                 var found = new List<string>();
@@ -303,9 +304,9 @@ namespace QuietZone.TestApp
                 if (WinRadio.IsChecked == true)
                 {
                     string name = (string)PrinterBox.SelectedItem;
-                    if (name == null) { PrinterInfo.Text = "No Windows printer selected."; return; }
+                    if (name == null) { PrinterInfo.Text = T("No Windows printer selected."); return; }
                     cfg = PrinterConfig.FromDriver(name, out wMm, out hMm);
-                    found.Add("driver defaults");
+                    found.Add(T("driver defaults"));
                     var hp = await Task.Run(() => { string hh; int pp; return PrinterConfig.TryGetHost(name, out hh, out pp) ? Tuple.Create(hh, pp) : null; });
                     if (hp != null) { host = hp.Item1; port = hp.Item2; }
                 }
@@ -318,12 +319,12 @@ namespace QuietZone.TestApp
                     {
                         var q = await Task.Run(() => PrinterConfig.QueryTcp(host, port));
                         cfg.Dpi = q.Dpi ?? cfg.Dpi; cfg.WidthDots = q.WidthDots; cfg.LengthDots = q.LengthDots; cfg.Continuous = q.Continuous;
-                        found.Add("printer " + host + ":" + port);
+                        found.Add(T("printer {0}:{1}", host, port));
                         PrinterInfo.ToolTip = q.Raw;
                     }
                     catch (Exception ex0) { error = (ex0 is AggregateException ? ex0.GetBaseException() : ex0).Message; }
                 }
-                else if (WinRadio.IsChecked == true) error = "no network address (USB?), only the driver was read";
+                else if (WinRadio.IsChecked == true) error = T("no network address (USB?), only the driver was read");
 
                 if (cfg.Dpi is int d && ZDpiBox.Items.Contains(d)) ZDpiBox.SelectedItem = d;
                 double dpi = (int)ZDpiBox.SelectedItem;
@@ -333,11 +334,11 @@ namespace QuietZone.TestApp
                 if (wMm > 0) LabelWBox.Text = wMm.ToString("0.#", inv);
                 if (hMm > 0) LabelHBox.Text = hMm.ToString("0.#", inv);
                 if (cfg.Continuous != null) ZMediaBox.SelectedIndex = cfg.Continuous.Value ? 1 : 0;
-                PrinterInfo.Text = "Read from " + (found.Count == 0 ? "nothing" : string.Join(" + ", found))
-                    + $": {(int)dpi} dpi, label {LabelWBox.Text} x {LabelHBox.Text} mm" + (cfg.Continuous == null ? "" : cfg.Continuous.Value ? ", continuous" : ", pre-cut")
-                    + (error != null ? ". " + error : "") + ". Check the values.";
+                PrinterInfo.Text = T("Read from {0}: {1} dpi, label {2} x {3} mm", found.Count == 0 ? T("nothing") : string.Join(" + ", found), (int)dpi, LabelWBox.Text, LabelHBox.Text)
+                    + (cfg.Continuous == null ? "" : T(cfg.Continuous.Value ? ", continuous" : ", pre-cut"))
+                    + (error != null ? ". " + error : "") + T(". Check the values.");
             }
-            catch (Exception ex) { PrinterInfo.Text = "Could not read: " + ex.Message; }
+            catch (Exception ex) { PrinterInfo.Text = T("Could not read: {0}", ex.Message); }
         }
 
         // The library's own QR bitmap as a ZPL ^GFA graphic: one bit per dot, 1 = black, so the printer prints exactly these modules.
@@ -368,9 +369,9 @@ namespace QuietZone.TestApp
         private async void Send_Click(object sender, RoutedEventArgs e)
         {
             string zpl = ZplBox.Text;
-            if (string.IsNullOrWhiteSpace(zpl) || zpl.StartsWith("(")) { SendStatus.Text = "No ZPL to send."; return; }
+            if (string.IsNullOrWhiteSpace(zpl) || zpl.StartsWith("(")) { SendStatus.Text = T("No ZPL to send."); return; }
             SendStatus.Foreground = System.Windows.Media.Brushes.Black;
-            SendStatus.Text = "Sending...";
+            SendStatus.Text = T("Sending...");
             try
             {
                 byte[] bytes = new UTF8Encoding(false).GetBytes(zpl);
@@ -379,14 +380,14 @@ namespace QuietZone.TestApp
                     string host = HostBox.Text.Trim();
                     int port = int.Parse(PortBox.Text);
                     await Task.Run(() => SendTcp(host, port, bytes));
-                    SendStatus.Text = $"Sent {bytes.Length} bytes to {host}:{port}.";
+                    SendStatus.Text = T("Sent {0} bytes to {1}:{2}.", bytes.Length, host, port);
                 }
                 else
                 {
                     string printer = (string)PrinterBox.SelectedItem;
-                    if (printer == null) throw new InvalidOperationException("No Windows printer selected.");
+                    if (printer == null) throw new InvalidOperationException(T("No Windows printer selected."));
                     await Task.Run(() => RawPrinter.Send(printer, bytes));
-                    SendStatus.Text = $"Sent {bytes.Length} bytes to '{printer}'.";
+                    SendStatus.Text = T("Sent {0} bytes to '{1}'.", bytes.Length, printer);
                 }
             }
             catch (Exception ex0)
@@ -401,7 +402,7 @@ namespace QuietZone.TestApp
         {
             using (var client = new TcpClient())
             {
-                if (!client.ConnectAsync(host, port).Wait(3000)) throw new TimeoutException("Could not connect to " + host + ":" + port + ".");
+                if (!client.ConnectAsync(host, port).Wait(3000)) throw new TimeoutException(T("Could not connect to {0}:{1}.", host, port));
                 client.GetStream().Write(bytes, 0, bytes.Length);
             }
         }

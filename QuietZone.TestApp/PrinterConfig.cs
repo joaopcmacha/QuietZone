@@ -6,6 +6,7 @@ using System.Net.Sockets;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
+using static QuietZone.TestApp.Translation;
 
 namespace QuietZone.TestApp
 {
@@ -37,7 +38,7 @@ namespace QuietZone.TestApp
         {
             using (var client = new TcpClient())
             {
-                if (!client.ConnectAsync(host, port).Wait(3000)) throw new TimeoutException("Could not connect to " + host + ":" + port + ".");
+                if (!client.ConnectAsync(host, port).Wait(3000)) throw new TimeoutException(T("Could not connect to {0}:{1}.", host, port));
                 var stream = client.GetStream();
                 byte[] q = Encoding.ASCII.GetBytes("~HI\r\n^XA^HH^XZ\r\n");
                 stream.Write(q, 0, q.Length);
@@ -54,7 +55,7 @@ namespace QuietZone.TestApp
                     }
                     else Thread.Sleep(50);
                 }
-                if (sb.Length == 0) throw new InvalidOperationException("The printer did not answer (not a Zebra, or port 9100 is not raw).");
+                if (sb.Length == 0) throw new InvalidOperationException(T("The printer did not answer (not a Zebra, or port 9100 is not raw)."));
                 return Parse(sb.ToString());
             }
         }

@@ -9,6 +9,8 @@
     <RootNamespace>QuietZone.TestApp</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Inside the exe, as in the packages: no DLL for each language -->
+    <EmbeddedResource Update="**\Texts.*.resx" WithCulture="false" />
     <Reference Include="System.Management" />
     <ProjectReference Include="..\QuietZone\QuietZone.csproj" />
   </ItemGroup>
