@@ -365,15 +365,40 @@ namespace QuietZone
         }
 
         /// <summary>
-        /// Checks a text with or without parentheses and returns the raw data to encode. Raw data is returned as it is, without the GS at
-        /// the start and at the end. The format and the content of each AI are checked with any <paramref name="rules"/>.
+        /// Checks a text with or without parentheses and returns the raw data to encode. The AIs are in the order
+        /// that GS1 recommends, except with <see cref="Gs1Validation.IgnoreOrder"/>. Raw data that is already in order is returned as it is,
+        /// without the GS at the start and at the end. The format and the content of each AI are checked with any <paramref name="rules"/>.
         /// </summary>
         /// <exception cref="ArgumentException">The text is null or empty, cannot be split into AIs and values, or the data is not valid.</exception>
         public static string ToValidData(string text, Gs1Validation rules)
         {
             Gs1ElementString elements = Parse(text);
             elements.Validate(rules).ThrowIfInvalid();
+            if ((rules & Gs1Validation.IgnoreOrder) == 0)
+            {
+                KeyValuePair<string, string>[] ordered = elements._elements.OrderBy(e => OrderGroup(e.Key)).ToArray();
+                if (!ordered.SequenceEqual(elements._elements))
+                {
+                    elements._elements.Clear();
+                    elements._elements.AddRange(ordered);
+                    return elements.ToFnc1String();
+                }
+            }
             return text[0] == '(' ? elements.ToFnc1String() : text.Trim(Gs);
+        }
+
+        // General Specifications 26.0: 3.5.4 (AI 235 before the GTIN), 3.1 (the key first) and 7.8.6.3 (predefined lengths before the others).
+        private static int OrderGroup(string ai)
+        {
+            switch (ai)
+            {
+                case "235": return 0;
+                case "01": return 1;
+                case "00":
+                case "02":
+                case "03": return 2;
+                default: return Gs1SyntaxDictionary.Find(ai).FixedLength ? 3 : 4;
+            }
         }
 
         /// <summary>Checks the data. <see cref="Gs1Validation.UriStructure"/> does not apply here.</summary>

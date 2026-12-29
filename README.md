@@ -64,6 +64,8 @@ Console.WriteLine(data.ToDigitalLink("https://example.com"));   // https://examp
 
 > **A GS1-128 holds at most 48 characters.** This is a limit of the GS1 standard. The AIs and the separators count, the parentheses do not. Longer data gives an error: use two barcodes or a GS1 QR Code, which does not have this limit.
 
+The AIs are encoded in the order that GS1 recommends, whatever the order given: the GTIN first, then the AIs of predefined length, such as the date, and the others at the end, such as the batch. A scanner sends them in that order. To keep the order given, use `Gs1Rules = Gs1Validation.All | Gs1Validation.IgnoreOrder`.
+
 Data that was read can be asked for a value and changed. An AI is given as text or by name:
 
 ```C#
@@ -73,7 +75,7 @@ data.Set(Gs1Ai.BatchLot, "NEW").SetDate(Gs1Ai.ExpirationDate, new DateTime(2027,
 Console.WriteLine(data);   // (01)09506000134352(10)NEW(17)270131
 ```
 
-Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
+Invalid GS1 data throws an `ArgumentException` when the barcode is generated. For internal labels that do not follow the rules between AIs, set `Gs1Rules = Gs1Validation.Relaxed`, which also keeps the order given; the format and the content of each value are still checked. More examples in the [GS1 guide](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/04-Applications/GS1-Guide.md).
 
 ### Reading
 

@@ -7,7 +7,7 @@ namespace QuietZone.Tests;
 public class Gs1128Tests
 {
     private const string Gs = "\u001d";
-    private const string Valid = "(01)09506000134352(10)ABC123(17)261231";
+    private const string Valid = "(01)09506000134352(17)261231(10)ABC123(21)1";
     private const string Incomplete = "(10)ABC(21)1";   // 10 e 21 pedem um 01 (ou outro AI): so passa no modo relaxado
 
     // Usos que geram o codigo de barras; todos tem de validar.
@@ -15,7 +15,7 @@ public class Gs1128Tests
         [b => _ = b.Image, b => _ = b.Vectors, b => _ = b.ZplEncode, b => _ = b.MinimumPointWidth, b => b.SaveImage("png")];
 
     [Theory]
-    [InlineData(Valid, "0109506000134352" + "10ABC123" + Gs + "17261231")]
+    [InlineData(Valid, "0109506000134352" + "17261231" + "10ABC123" + Gs + "211")]
     [InlineData("(01)09506000134352(3103)001250(3922)1299(10)A%B", "0109506000134352" + "3103001250" + "39221299" + Gs + "10A%B")]
     [InlineData(@"(01)09506000134352(21)a\(b)c", "0109506000134352" + "21a(b)c")]
     public void Both_forms_give_the_same_barcode_and_read_back(string text, string raw)
@@ -85,6 +85,19 @@ public class Gs1128Tests
     }
 
     [Fact]
+    public void Ais_are_encoded_in_the_recommended_order_unless_it_is_ignored()
+    {
+        const string outOfOrder = "(10)ABC(17)261231(01)09506000134352", inOrder = "(01)09506000134352(17)261231(10)ABC";
+        LinearBarcode barcode = TestHelpers.Create(outOfOrder, Symbology.GS1128), expected = TestHelpers.Create(inOrder, Symbology.GS1128);
+        Assert.Equal(expected.Image.Read(i => i.Bytes), barcode.Image.Read(i => i.Bytes));
+        Assert.Equal(expected.ZplEncode, barcode.ZplEncode);
+        Assert.Equal(outOfOrder, barcode.ValueToEncode);
+
+        barcode.Gs1Rules = Gs1Validation.All | Gs1Validation.IgnoreOrder;
+        Assert.Equal("]C1" + "10ABC" + Gs + "17261231" + "0109506000134352", TestHelpers.Decode(barcode, BarcodeFormat.CODE_128, assumeGs1: true).Text);
+    }
+
+    [Fact]
     public void Other_symbologies_are_not_validated() =>
         Assert.Equal(Incomplete, TestHelpers.Decode(TestHelpers.Create(Incomplete, Symbology.Code128BAC), BarcodeFormat.CODE_128).Text);
 
@@ -100,7 +113,7 @@ public class Gs1128Tests
             return barcode;
         }
 
-        string raw = "0109506000134352" + "10ABC123" + Gs + "17261231";
+        string raw = "0109506000134352" + "17261231" + "10ABC123" + Gs + "211";
         LinearBarcode automatic = WithLabel(raw), byHand = WithLabel(raw, Valid);
         Assert.Equal(byHand.Image.Read(i => i.Bytes), automatic.Image.Read(i => i.Bytes));
         Assert.NotEqual(WithLabel(raw, "OUTRO TEXTO").Image.Read(i => i.Bytes), automatic.Image.Read(i => i.Bytes));

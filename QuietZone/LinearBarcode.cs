@@ -21,6 +21,7 @@ namespace QuietZone
 
         /// <summary>
         /// The rules applied to <see cref="Symbology.GS1128"/>. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.
+        /// The AIs are encoded in the order that GS1 recommends; add <see cref="Gs1Validation.IgnoreOrder"/> to keep the order given.
         /// </summary>
         public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
 
