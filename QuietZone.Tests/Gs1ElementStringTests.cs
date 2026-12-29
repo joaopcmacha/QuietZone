@@ -89,8 +89,36 @@ public class Gs1ElementStringTests
     public void Raw_data_is_not_written_from_values_with_a_wrong_format(string ai, string value) =>
         Assert.Throws<ArgumentException>(() => new Gs1ElementString().Add(ai, value).Add("20", "01").ToFnc1String());
 
+    // General Specifications 26.0: 3.5.4 (AI 235), 3.1 (the key first) and 7.8.6.3 (predefined lengths before the others).
     [Theory]
-    [InlineData(Text)]
+    [InlineData("(10)ABC123(17)261231(01)09506000134352", Gs1Validation.All, "01095060001343521726123110ABC123")]
+    [InlineData("10ABC123" + Gs + "17261231" + "0109506000134352", Gs1Validation.All, "01095060001343521726123110ABC123")]
+    [InlineData("(10)ABC123(17)261231(01)09506000134352", Gs1Validation.All | Gs1Validation.IgnoreOrder, "10ABC123" + Gs + "172612310109506000134352")]
+    [InlineData("(10)ABC123(17)261231(01)09506000134352", Gs1Validation.Relaxed, "10ABC123" + Gs + "172612310109506000134352")]
+    [InlineData("(21)1(10)A(01)09506000134352", Gs1Validation.All, "0109506000134352211" + Gs + "10A")]      // the same group: the order given
+    [InlineData("(01)09506000134352(235)1AB1xyz", Gs1Validation.All, "2351AB1xyz" + Gs + "0109506000134352")]
+    [InlineData("(37)24(02)09506000134352(00)106141411234567897", Gs1Validation.Relaxed & ~Gs1Validation.IgnoreOrder, "0209506000134352001061414112345678973724")]
+    [InlineData("0109506000134352" + Gs + "10A", Gs1Validation.All, "0109506000134352" + Gs + "10A")]         // in order: the raw data as it is
+    public void Valid_data_is_in_the_recommended_order_unless_it_is_ignored(string text, Gs1Validation rules, string expected) =>
+        Assert.Equal(expected, Gs1ElementString.ToValidData(text, rules));
+
+    [Fact]
+    public void The_order_is_not_a_validation_error_and_the_data_keeps_the_order_given()
+    {
+        const string text = "(10)ABC(01)09506000134352";
+        var es = Gs1ElementString.Parse(text);
+        Assert.True(es.Validate().IsValid);
+        Assert.Equal("10ABC" + Gs + "0109506000134352", es.ToFnc1String());
+
+        QrCodeBarcode qr = QrCodeBarcode.FromElementString(es);
+        using (var image = qr.Image) Assert.Equal("0109506000134352" + "10ABC", TestHelpers.DecodeQr(image).Text);
+        qr.Gs1Rules |= Gs1Validation.IgnoreOrder;
+        using (var image = qr.Image) Assert.Equal("10ABC" + Gs + "0109506000134352", TestHelpers.DecodeQr(image).Text);
+        Assert.Equal(text, es.ToString());
+    }
+
+    [Theory]
+    [InlineData("(01)09506000134352(17)261231(10)ABC123(21)1")]
     [InlineData("(01)09506000134352(3103)001250(3922)1299(10)A%B")]      // fixos e variaveis misturados
     [InlineData("(00)095060001343520000(4300)ACME%20LDA(4307)PT")]
     [InlineData(@"(01)09506000134352(21)a\(b)c!""&'*+,-./:;<")]

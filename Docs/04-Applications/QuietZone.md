@@ -32,7 +32,7 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 - `XDimension` and `BarcodeHeight` return the value used after an image is generated. The next image starts again from the value that was set.
 - Methods: `SetHumanReadablePosition(HumanReadablePosition)`, `SetHumanReadablePosition(string)`, `SetHumanReadableFont(string fontFamily, float pointSize)`, `SetEncodingFontFamily(string fontFamily, float fontSize = 10)`. Sizes are in points; the text is drawn smaller when it does not fit.
 
-`QrCodeBarcode` ([QrCodeBarcode.cs](../../QuietZone/QrCodeBarcode.cs)) and, from `QuietZone.BarcodeCore`, `BarcodeReading`, `BarcodeType`, `Gs1ElementString`, `Gs1Ai`, `Gs1Amount`, `Gs1DateRange`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
+`QrCodeBarcode` ([QrCodeBarcode.cs](../../QuietZone/QrCodeBarcode.cs)), `DataBarBarcode` ([DataBarBarcode.cs](../../QuietZone/DataBarBarcode.cs)) and, from `QuietZone.BarcodeCore`, `BarcodeReading`, `BarcodeType`, `Gs1ElementString`, `Gs1Ai`, `Gs1Amount`, `Gs1DateRange`, `Gs1DigitalLink`, `Gs1Validation`, `Gs1ValidationResult`, `Gs1Error` and `Gs1ErrorCode`: described in [[04-Applications/GS1-Guide]] and [[02-Architecture/GS1-Engine]].
 
 Other public types: `LinearVectors` (`Data`, `Width`), `LinearModule` (`ModuleType`, `Width`), and the enums `Symbology`, `HumanReadablePosition` (`Hidden`, `Above`, `Below`, `Embedded`), `Code128Subset` (`A`, `B`, `C`, `Null`), `ModuleType` (`Bar`, `Space`), `BarcodeHeightRule` (`Default`, `None`, `Gs1`, `Gs1SmallItem`, `Gs1Minimum`; explained in the README) and `ImageFormat` (`Jpeg`, `Png`). `ImageDpiInjector` is internal since 2026-12-26.
 
@@ -43,7 +43,8 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearModule` (`ModuleTy
 - Interleaved 2 of 5, EAN and UPC ignore spaces and hyphens between the digits.
 - Interleaved 2 of 5 has an even number of digits: when it is odd, with the check digit of `I2of5C` included, a zero is added in front.
 - A value whose bars would be wider than 12000 pixels, with 1 pixel for the thinnest bar, throws `ArgumentException`.
-- A QR Code image wider than 12000 pixels throws `InvalidOperationException`, with the largest `ModuleSize` for the value.
+- A QR Code or GS1 DataBar image wider or higher than 12000 pixels throws `InvalidOperationException`, with the largest `ModuleSize` for the value.
+- GS1 DataBar: a GTIN type with other AIs throws `ArgumentException`, and so does a character that Expanded cannot encode, such as `#`. Data that does not fit throws `InvalidOperationException`.
 - Text with half of a surrogate pair (half of a Unicode character) in a QR Code throws `ArgumentException`, in the image and in the ZPL.
 - An empty or blank value, or null, throws `InvalidOperationException` in the image, the vectors, the ZPL and `MinimumPointWidth`.
 - A value that does not fit in a QR Code throws `InvalidOperationException`, in the image and in the ZPL. The library uses one mode for the whole value; a printer that mixes modes could fit a little more.

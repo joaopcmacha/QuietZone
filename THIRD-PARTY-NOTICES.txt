@@ -54,6 +54,43 @@ version 3 (see LICENSE). The material below keeps its own licence, and each entr
 
    - QuietZone/QrEncoder.cs: follows the structure of this library.
 
+5. Zint
+   Copyright (C) 2008-2026 Robin Stuart <rstuart114@gmail.com>
+   Tests: Copyright (C) 2019-2026 Robin Stuart <rstuart114@gmail.com>
+   https://github.com/zint/zint, commit f54fa2c9ff9d45e16ecfbdbeacfb00a551737749
+   Package: QuietZone.
+   BSD 3-Clause License:
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met:
+
+   1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+   2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+   3. Neither the name of the project nor the names of its contributors
+   may be used to endorse or promote products derived from this software
+   without specific prior written permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+   ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+   IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+   ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE
+   FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+   DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+   OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+   HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+   LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+   OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+   SUCH DAMAGE.
+
+   - QuietZone/DataBarEncoder.cs and QuietZone/DataBarExpandedEncoder.cs: MODIFIED. Parts of backend/rss.c, backend/rss.h and
+     backend/general_field.c rewritten in C#. The widths of the elements are calculated by code of QuietZone, not of Zint.
+   - QuietZone.Tests/Resources/zint-databar-vectors.tsv: MODIFIED. Symbols of backend/tests/test_rss.c, converted to data.
+     Used only by the tests, in no package.
+
 SkiaSharp (MIT licence) is a NuGet dependency of the package QuietZone. It is not included here and comes with its own licence.
 GS1 is a trademark of GS1 AISBL. This library is not made or endorsed by GS1.
 

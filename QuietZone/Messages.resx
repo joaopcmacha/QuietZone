@@ -85,12 +85,27 @@
     <value>The value has half of a Unicode character, at position {0}.</value>
   </data>
   <data name="ModuleSizeTooLarge" xml:space="preserve">
-    <value>The image would be wider than {0} pixels, the maximum. The largest ModuleSize for this value is {1}.</value>
+    <value>The image would be wider or higher than {0} pixels, the maximum. The largest ModuleSize for this value is {1}.</value>
   </data>
   <data name="Gs1QrAsciiOnly" xml:space="preserve">
     <value>GS1 QR Code accepts ASCII only.</value>
   </data>
   <data name="QrDataTooLong" xml:space="preserve">
     <value>Data too long for a QR Code at this error correction level.</value>
+  </data>
+  <data name="DataBarTooLong" xml:space="preserve">
+    <value>Data too long for a GS1 DataBar Expanded.</value>
+  </data>
+  <data name="DataBarCharacter" xml:space="preserve">
+    <value>The character "{0}" cannot be used in a GS1 DataBar Expanded.</value>
+  </data>
+  <data name="DataBarOnlyGtin" xml:space="preserve">
+    <value>This type of GS1 DataBar holds only a GTIN, AI (01). Use Expanded or ExpandedStacked for other data.</value>
+  </data>
+  <data name="SegmentsPerRow" xml:space="preserve">
+    <value>SegmentsPerRow must be an even number from 2 to 20.</value>
+  </data>
+  <data name="UnknownDataBarType" xml:space="preserve">
+    <value>Unknown type of GS1 DataBar.</value>
   </data>
 </root>

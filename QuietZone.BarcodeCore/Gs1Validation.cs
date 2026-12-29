@@ -16,10 +16,15 @@ namespace QuietZone
         Associations = 4,
         /// <summary>GS1 Digital Link only: which AIs can be the key, its qualifiers (and their order) and the query attributes.</summary>
         UriStructure = 8,
-        /// <summary>Every rule.</summary>
+        /// <summary>
+        /// Not a rule: a barcode has the AIs in the order given. Without it, they are encoded in the order that GS1 recommends: AI 235 and
+        /// 01 first, then 00, 02 and 03, then the others of predefined length, such as 17, and the rest at the end, such as 10.
+        /// </summary>
+        IgnoreOrder = 16,
+        /// <summary>Every rule. The AIs are encoded in the order that GS1 recommends; add <see cref="IgnoreOrder"/> to keep the order given.</summary>
         All = Format | Linters | Associations | UriStructure,
-        /// <summary>For internal labels: only the format and the content of each AI.</summary>
-        Relaxed = Format | Linters
+        /// <summary>For internal labels: only the format and the content of each AI, in the order given.</summary>
+        Relaxed = Format | Linters | IgnoreOrder
     }
 
     /// <summary>What is wrong with the data.</summary>

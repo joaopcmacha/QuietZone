@@ -86,7 +86,10 @@ namespace QuietZone
         /// </summary>
         public bool Gs1 { get; set; }
 
-        /// <summary>The rules applied when <see cref="Gs1"/> is on. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.</summary>
+        /// <summary>
+        /// The rules applied when <see cref="Gs1"/> is on. Use <see cref="Gs1Validation.Relaxed"/> for internal labels.
+        /// The AIs are encoded in the order that GS1 recommends; add <see cref="Gs1Validation.IgnoreOrder"/> to keep the order given.
+        /// </summary>
         public Gs1Validation Gs1Rules { get; set; } = Gs1Validation.All;
 
         /// <summary>
@@ -185,33 +188,7 @@ namespace QuietZone
             return ValueToEncode;
         }
 
-        private SKBitmap Render()
-        {
-            bool[,] qr = QrEncoder.Encode(DataToEncode(), ErrorCorrection, Gs1);
-            {
-                int quiet = Quietzone ? 4 : 0;
-                int modules = qr.GetLength(0);
-                int largest = LinearRenderer.MaximumPixelWidth / (modules + 2 * quiet);
-                if (ModuleSize > largest)
-                    throw new Message("ModuleSizeTooLarge", LinearRenderer.MaximumPixelWidth, largest).InvalidOperation();
-                int size = (modules + 2 * quiet) * ModuleSize;
-
-                var bitmap = new SKBitmap(size, size, SKColorType.Rgba8888, SKAlphaType.Premul);
-                using (var canvas = new SKCanvas(bitmap))
-                using (var paint = new SKPaint { Color = BarColor, IsAntialias = false })
-                {
-                    canvas.Clear(BackgroundColor);
-                    for (int y = 0; y < modules; y++)
-                        for (int x = 0; x < modules; x++)
-                            if (qr[y, x])
-                                canvas.DrawRect((x + quiet) * ModuleSize, (y + quiet) * ModuleSize, ModuleSize, ModuleSize, paint);
-                }
-
-                SKBitmap rotated = LinearRenderer.Rotate(bitmap, (int)Rotation);
-                if (rotated == null) return bitmap;
-                bitmap.Dispose();
-                return rotated;
-            }
-        }
+        private SKBitmap Render() =>
+            MatrixRenderer.Draw(QrEncoder.Encode(DataToEncode(), ErrorCorrection, Gs1), ModuleSize, Quietzone ? 4 : 0, BarColor, BackgroundColor, Rotation);
     }
 }

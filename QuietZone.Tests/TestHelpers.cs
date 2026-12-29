@@ -52,16 +52,28 @@ internal static class TestHelpers
     }
 
     /// <summary>Descodifica um QR Code com o ZXing. Para os testes de QR (ver QrCodeTests), quando a biblioteca os gerar.</summary>
-    public static Result DecodeQr(SKBitmap image)
+    public static Result DecodeQr(SKBitmap image) => DecodeMatrix(image, BarcodeFormat.QR_CODE);
+
+    public static Result DecodeMatrix(SKBitmap image, BarcodeFormat format)
     {
         var hints = new Dictionary<DecodeHintType, object>
         {
-            [DecodeHintType.POSSIBLE_FORMATS] = new List<BarcodeFormat> { BarcodeFormat.QR_CODE },
+            [DecodeHintType.POSSIBLE_FORMATS] = new List<BarcodeFormat> { format },
             [DecodeHintType.TRY_HARDER] = true,
         };
         // O HybridBinarizer falha por vezes em imagens sinteticas perfeitas (depende do tamanho do modulo); tenta os dois.
         var result = new MultiFormatReader().decode(ToBinaryBitmap(image), hints) ?? new MultiFormatReader().decode(ToGlobalBitmap(image), hints);
         Assert.NotNull(result);
+        return result;
+    }
+
+    /// <summary>A copy with a white margin, which ZXing needs and GS1 DataBar does not have.</summary>
+    public static SKBitmap WithMargin(SKBitmap image, int pixels)
+    {
+        var result = new SKBitmap(image.Width + 2 * pixels, image.Height + 2 * pixels, SKColorType.Rgba8888, SKAlphaType.Premul);
+        using var canvas = new SKCanvas(result);
+        canvas.Clear(SKColors.White);
+        canvas.DrawBitmap(image, pixels, pixels);
         return result;
     }
 
