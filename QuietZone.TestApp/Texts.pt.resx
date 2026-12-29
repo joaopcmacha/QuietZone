@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="QuietZone - Test App" xml:space="preserve">
+    <value>QuietZone - Aplicação de teste</value>
+    <comment>QuietZone - Test App</comment>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Formato</value>
+    <comment>Format</comment>
+  </data>
+  <data name="Value (&lt;GS&gt; = separator char 29)" xml:space="preserve">
+    <value>Valor (&lt;GS&gt; = separador, carácter 29)</value>
+    <comment>Value (&lt;GS&gt; = separator char 29)</comment>
+  </data>
+  <data name="Human readable" xml:space="preserve">
+    <value>Texto legível</value>
+    <comment>Human readable</comment>
+  </data>
+  <data name="Rotation" xml:space="preserve">
+    <value>Rotação</value>
+    <comment>Rotation</comment>
+  </data>
+  <data name="Bar height (px)" xml:space="preserve">
+    <value>Altura das barras (px)</value>
+    <comment>Bar height (px)</comment>
+  </data>
+  <data name="Module size (px)" xml:space="preserve">
+    <value>Tamanho do módulo (px)</value>
+    <comment>Module size (px)</comment>
+  </data>
+  <data name="QR error correction" xml:space="preserve">
+    <value>Correção de erros do QR</value>
+    <comment>QR error correction</comment>
+  </data>
+  <data name="QR content" xml:space="preserve">
+    <value>Conteúdo do QR</value>
+    <comment>QR content</comment>
+  </data>
+  <data name="GS1 Digital Link takes a URI, or element strings that are converted to one" xml:space="preserve">
+    <value>O GS1 Digital Link aceita um URI, ou uma element string que é convertida num</value>
+    <comment>GS1 Digital Link takes a URI, or element strings that are converted to one</comment>
+  </data>
+  <data name="Print QR as image (^GFA)" xml:space="preserve">
+    <value>Imprimir o QR como imagem (^GFA)</value>
+    <comment>Print QR as image (^GFA)</comment>
+  </data>
+  <data name="Sends the library's own QR bitmap instead of a ^BQ command; needed for GS1 QR" xml:space="preserve">
+    <value>Envia a imagem do QR criada pela biblioteca em vez de um comando ^BQ; necessário para o GS1 QR</value>
+    <comment>Sends the library's own QR bitmap instead of a ^BQ command; needed for GS1 QR</comment>
+  </data>
+  <data name="GS1 rules" xml:space="preserve">
+    <value>Regras GS1</value>
+    <comment>GS1 rules</comment>
+  </data>
+  <data name="Relaxed, for internal labels: format and content are still checked, but not the rules between AIs" xml:space="preserve">
+    <value>Relaxed, para etiquetas internas: o formato e o conteúdo continuam a ser validados, mas não as regras entre AIs</value>
+    <comment>Relaxed, for internal labels: format and content are still checked, but not the rules between AIs</comment>
+  </data>
+  <data name="Quiet zone" xml:space="preserve">
+    <value>Margem de silêncio</value>
+    <comment>Quiet zone</comment>
+  </data>
+  <data name="Generate" xml:space="preserve">
+    <value>Gerar</value>
+    <comment>Generate</comment>
+  </data>
+  <data name="Save PNG..." xml:space="preserve">
+    <value>Guardar PNG...</value>
+    <comment>Save PNG...</comment>
+  </data>
+  <data name="Label ZPL (editable; rebuilt on Generate)" xml:space="preserve">
+    <value>ZPL da etiqueta (editável; refeito ao gerar)</value>
+    <comment>Label ZPL (editable; rebuilt on Generate)</comment>
+  </data>
+  <data name="Zebra printer" xml:space="preserve">
+    <value>Impressora Zebra</value>
+    <comment>Zebra printer</comment>
+  </data>
+  <data name="Network (TCP)" xml:space="preserve">
+    <value>Rede (TCP)</value>
+    <comment>Network (TCP)</comment>
+  </data>
+  <data name="Windows printer (RAW)" xml:space="preserve">
+    <value>Impressora do Windows (RAW)</value>
+    <comment>Windows printer (RAW)</comment>
+  </data>
+  <data name="IP or host name" xml:space="preserve">
+    <value>IP ou nome do anfitrião</value>
+    <comment>IP or host name</comment>
+  </data>
+  <data name="Read printer settings" xml:space="preserve">
+    <value>Ler as definições da impressora</value>
+    <comment>Read printer settings</comment>
+  </data>
+  <data name="Printer DPI " xml:space="preserve">
+    <value>DPI da impressora </value>
+    <comment>Printer DPI </comment>
+  </data>
+  <data name="  Module (mm) " xml:space="preserve">
+    <value>  Módulo (mm) </value>
+    <comment>  Module (mm) </comment>
+  </data>
+  <data name="Narrowest bar / QR square, in millimetres" xml:space="preserve">
+    <value>Barra mais fina / quadrado do QR, em milímetros</value>
+    <comment>Narrowest bar / QR square, in millimetres</comment>
+  </data>
+  <data name="  Height (mm) " xml:space="preserve">
+    <value>  Altura (mm) </value>
+    <comment>  Height (mm) </comment>
+  </data>
+  <data name="Linear barcodes only" xml:space="preserve">
+    <value>Só para códigos de barras lineares</value>
+    <comment>Linear barcodes only</comment>
+  </data>
+  <data name="Label width (mm) " xml:space="preserve">
+    <value>Largura da etiqueta (mm) </value>
+    <comment>Label width (mm) </comment>
+  </data>
+  <data name="Pre-cut: the label height. Continuous: the maximum height the printer may feed" xml:space="preserve">
+    <value>Pré-cortadas: a altura da etiqueta. Contínuo: a altura máxima que a impressora pode avançar</value>
+    <comment>Pre-cut: the label height. Continuous: the maximum height the printer may feed</comment>
+  </data>
+  <data name="Pre-cut labels" xml:space="preserve">
+    <value>Etiquetas pré-cortadas</value>
+    <comment>Pre-cut labels</comment>
+  </data>
+  <data name="Continuous (height = maximum)" xml:space="preserve">
+    <value>Contínuo (altura = máximo)</value>
+    <comment>Continuous (height = maximum)</comment>
+  </data>
+  <data name="Send to printer" xml:space="preserve">
+    <value>Enviar para a impressora</value>
+    <comment>Send to printer</comment>
+  </data>
+  <data name="Text" xml:space="preserve">
+    <value>Texto</value>
+    <comment>Text</comment>
+  </data>
+  <data name="GS1 element string" xml:space="preserve">
+    <value>Element string GS1</value>
+    <comment>GS1 element string</comment>
+  </data>
+  <data name="Check the size fields: {0}" xml:space="preserve">
+    <value>Verifique os campos dos tamanhos: {0}</value>
+    <comment>Check the size fields: {0}</comment>
+  </data>
+  <data name=" (reduced from {0} to fit the label)" xml:space="preserve">
+    <value> (reduzido de {0} para caber na etiqueta)</value>
+    <comment> (reduced from {0} to fit the label)</comment>
+  </data>
+  <data name=" WARNING: does not fit the label width even at 1 dot" xml:space="preserve">
+    <value> ATENÇÃO: não cabe na largura da etiqueta, nem com 1 ponto</value>
+    <comment> WARNING: does not fit the label width even at 1 dot</comment>
+  </data>
+  <data name="Module {0} dots = {1:0.00} mm" xml:space="preserve">
+    <value>Módulo de {0} pontos = {1:0.00} mm</value>
+    <comment>Module {0} dots = {1:0.00} mm</comment>
+  </data>
+  <data name=" (you asked {0} mm = {1} dots; ZPL max is {2})" xml:space="preserve">
+    <value> (pediu {0} mm = {1} pontos; o máximo do ZPL é {2})</value>
+    <comment> (you asked {0} mm = {1} dots; ZPL max is {2})</comment>
+  </data>
+  <data name=". Symbol {0} modules = {1} dots = {2:0.0} mm wide" xml:space="preserve">
+    <value>. Símbolo de {0} módulos = {1} pontos = {2:0.0} mm de largura</value>
+    <comment>. Symbol {0} modules = {1} dots = {2:0.0} mm wide</comment>
+  </data>
+  <data name=" (square)" xml:space="preserve">
+    <value> (quadrado)</value>
+    <comment> (square)</comment>
+  </data>
+  <data name=", {0} dots = {1:0.0} mm high" xml:space="preserve">
+    <value>, {0} pontos = {1:0.0} mm de altura</value>
+    <comment>, {0} dots = {1:0.0} mm high</comment>
+  </data>
+  <data name=". Label {0} x {1} dots." xml:space="preserve">
+    <value>. Etiqueta de {0} x {1} pontos.</value>
+    <comment>. Label {0} x {1} dots.</comment>
+  </data>
+  <data name=". Label {0} x {1} dots (continuous, max {2})." xml:space="preserve">
+    <value>. Etiqueta de {0} x {1} pontos (contínuo, máx. {2}).</value>
+    <comment>. Label {0} x {1} dots (continuous, max {2}).</comment>
+  </data>
+  <data name="Reading..." xml:space="preserve">
+    <value>A ler...</value>
+    <comment>Reading...</comment>
+  </data>
+  <data name="No Windows printer selected." xml:space="preserve">
+    <value>Não há nenhuma impressora do Windows selecionada.</value>
+    <comment>No Windows printer selected.</comment>
+  </data>
+  <data name="driver defaults" xml:space="preserve">
+    <value>predefinições do controlador</value>
+    <comment>driver defaults</comment>
+  </data>
+  <data name="printer {0}:{1}" xml:space="preserve">
+    <value>impressora {0}:{1}</value>
+    <comment>printer {0}:{1}</comment>
+  </data>
+  <data name="no network address (USB?), only the driver was read" xml:space="preserve">
+    <value>sem endereço de rede (USB?), só foi lido o controlador</value>
+    <comment>no network address (USB?), only the driver was read</comment>
+  </data>
+  <data name="nothing" xml:space="preserve">
+    <value>nada</value>
+    <comment>nothing</comment>
+  </data>
+  <data name="Read from {0}: {1} dpi, label {2} x {3} mm" xml:space="preserve">
+    <value>Lido de {0}: {1} dpi, etiqueta de {2} x {3} mm</value>
+    <comment>Read from {0}: {1} dpi, label {2} x {3} mm</comment>
+  </data>
+  <data name=", continuous" xml:space="preserve">
+    <value>, contínuo</value>
+    <comment>, continuous</comment>
+  </data>
+  <data name=", pre-cut" xml:space="preserve">
+    <value>, pré-cortada</value>
+    <comment>, pre-cut</comment>
+  </data>
+  <data name=". Check the values." xml:space="preserve">
+    <value>. Verifique os valores.</value>
+    <comment>. Check the values.</comment>
+  </data>
+  <data name="Could not read: {0}" xml:space="preserve">
+    <value>Não foi possível ler: {0}</value>
+    <comment>Could not read: {0}</comment>
+  </data>
+  <data name="No ZPL to send." xml:space="preserve">
+    <value>Não há ZPL para enviar.</value>
+    <comment>No ZPL to send.</comment>
+  </data>
+  <data name="Sending..." xml:space="preserve">
+    <value>A enviar...</value>
+    <comment>Sending...</comment>
+  </data>
+  <data name="Sent {0} bytes to {1}:{2}." xml:space="preserve">
+    <value>Enviados {0} bytes para {1}:{2}.</value>
+    <comment>Sent {0} bytes to {1}:{2}.</comment>
+  </data>
+  <data name="Sent {0} bytes to '{1}'." xml:space="preserve">
+    <value>Enviados {0} bytes para '{1}'.</value>
+    <comment>Sent {0} bytes to '{1}'.</comment>
+  </data>
+  <data name="Could not connect to {0}:{1}." xml:space="preserve">
+    <value>Não foi possível ligar a {0}:{1}.</value>
+    <comment>Could not connect to {0}:{1}.</comment>
+  </data>
+  <data name="The printer did not answer (not a Zebra, or port 9100 is not raw)." xml:space="preserve">
+    <value>A impressora não respondeu (não é uma Zebra, ou a porta 9100 não é raw).</value>
+    <comment>The printer did not answer (not a Zebra, or port 9100 is not raw).</comment>
+  </data>
+</root>

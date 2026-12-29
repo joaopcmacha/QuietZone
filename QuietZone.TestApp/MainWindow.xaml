@@ -1,7 +1,8 @@
 <Window x:Class="QuietZone.TestApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="QuietZone - Test App" Width="1000" Height="780" MinWidth="800" MinHeight="640"
+        xmlns:local="clr-namespace:QuietZone.TestApp"
+        Title="{local:Translate 'QuietZone - Test App'}" Width="1000" Height="780" MinWidth="800" MinHeight="640"
         WindowStartupLocation="CenterScreen">
     <Grid Margin="12">
         <Grid.ColumnDefinitions>
@@ -10,10 +11,10 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Margin="0,0,12,0">
-            <TextBlock Text="Format" FontWeight="Bold" />
+            <TextBlock Text="{local:Translate 'Format'}" FontWeight="Bold" />
             <ComboBox x:Name="FormatBox" SelectionChanged="FormatBox_SelectionChanged" Margin="0,2,0,8" />
 
-            <TextBlock Text="Value (&lt;GS&gt; = separator char 29)" FontWeight="Bold" />
+            <TextBlock Text="{local:Translate 'Value (&lt;GS&gt; = separator char 29)'}" FontWeight="Bold" />
             <TextBox x:Name="ValueBox" Margin="0,2,0,8" KeyDown="ValueBox_KeyDown" />
 
             <Grid Margin="0,0,0,8">
@@ -23,11 +24,11 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="Human readable" />
+                    <TextBlock Text="{local:Translate 'Human readable'}" />
                     <ComboBox x:Name="HriBox" Margin="0,2,0,0" SelectionChanged="PrintSize_Changed" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <TextBlock Text="Rotation" />
+                    <TextBlock Text="{local:Translate 'Rotation'}" />
                     <ComboBox x:Name="RotationBox" Margin="0,2,0,0" SelectionChanged="PrintSize_Changed" />
                 </StackPanel>
             </Grid>
@@ -43,31 +44,31 @@
                     <TextBox x:Name="DpiBox" Text="300" Margin="0,2,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="2">
-                    <TextBlock x:Name="SizeLabel" Text="Bar height (px)" />
+                    <TextBlock x:Name="SizeLabel" Text="{local:Translate 'Bar height (px)'}" />
                     <TextBox x:Name="SizeBox" Text="100" Margin="0,2,0,0" />
                 </StackPanel>
             </Grid>
 
             <StackPanel x:Name="QrPanel" Visibility="Collapsed" Margin="0,0,0,8">
-                <TextBlock Text="QR error correction" />
+                <TextBlock Text="{local:Translate 'QR error correction'}" />
                 <ComboBox x:Name="EcBox" Margin="0,2,0,4" />
-                <TextBlock Text="QR content" />
+                <TextBlock Text="{local:Translate 'QR content'}" />
                 <ComboBox x:Name="QrContentBox" Margin="0,2,0,4" SelectionChanged="QrContentBox_SelectionChanged"
-                          ToolTip="GS1 Digital Link takes a URI, or element strings that are converted to one" />
-                <CheckBox x:Name="QrImageCheck" Content="Print QR as image (^GFA)" Margin="0,4,0,0" Click="PrintSize_Changed"
-                          ToolTip="Sends the library's own QR bitmap instead of a ^BQ command; needed for GS1 QR" />
+                          ToolTip="{local:Translate 'GS1 Digital Link takes a URI, or element strings that are converted to one'}" />
+                <CheckBox x:Name="QrImageCheck" Content="{local:Translate 'Print QR as image (^GFA)'}" Margin="0,4,0,0" Click="PrintSize_Changed"
+                          ToolTip="{local:Translate 'Sends the library\'s own QR bitmap instead of a ^BQ command; needed for GS1 QR'}" />
             </StackPanel>
 
             <StackPanel x:Name="RulesPanel" Visibility="Collapsed" Margin="0,0,0,8">
-                <TextBlock Text="GS1 rules" />
+                <TextBlock Text="{local:Translate 'GS1 rules'}" />
                 <ComboBox x:Name="RulesBox" Margin="0,2,0,0" SelectionChanged="RulesBox_SelectionChanged"
-                          ToolTip="Relaxed, for internal labels: format and content are still checked, but not the rules between AIs" />
+                          ToolTip="{local:Translate 'Relaxed, for internal labels: format and content are still checked, but not the rules between AIs'}" />
             </StackPanel>
 
-            <CheckBox x:Name="QuietCheck" Content="Quiet zone" IsChecked="True" Margin="0,0,0,12" />
+            <CheckBox x:Name="QuietCheck" Content="{local:Translate 'Quiet zone'}" IsChecked="True" Margin="0,0,0,12" />
 
-            <Button Content="Generate" Click="Generate_Click" Padding="0,6" IsDefault="True" />
-            <Button x:Name="SaveButton" Content="Save PNG..." Click="Save_Click" Padding="0,6" Margin="0,6,0,0" IsEnabled="False" />
+            <Button Content="{local:Translate 'Generate'}" Click="Generate_Click" Padding="0,6" IsDefault="True" />
+            <Button x:Name="SaveButton" Content="{local:Translate 'Save PNG...'}" Click="Save_Click" Padding="0,6" Margin="0,6,0,0" IsEnabled="False" />
         </StackPanel>
 
         <Grid Grid.Column="1">
@@ -81,25 +82,25 @@
             </Border>
             <TextBlock x:Name="ErrorText" Grid.Row="1" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,8,0,0" />
             <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                <TextBlock Text="Label ZPL (editable; rebuilt on Generate)" FontWeight="Bold" />
+                <TextBlock Text="{local:Translate 'Label ZPL (editable; rebuilt on Generate)'}" FontWeight="Bold" />
                 <TextBox x:Name="ZplBox" FontFamily="Consolas" AcceptsReturn="True" Height="130" VerticalScrollBarVisibility="Auto" />
 
-                <GroupBox Header="Zebra printer" Margin="0,8,0,0" Padding="6">
+                <GroupBox Header="{local:Translate 'Zebra printer'}" Margin="0,8,0,0" Padding="6">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
-                            <RadioButton x:Name="NetRadio" Content="Network (TCP)" IsChecked="True" Margin="0,0,16,0" />
-                            <RadioButton x:Name="WinRadio" Content="Windows printer (RAW)" />
+                            <RadioButton x:Name="NetRadio" Content="{local:Translate 'Network (TCP)'}" IsChecked="True" Margin="0,0,16,0" />
+                            <RadioButton x:Name="WinRadio" Content="{local:Translate 'Windows printer (RAW)'}" />
                         </StackPanel>
                         <Grid Margin="0,6,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="70" />
                             </Grid.ColumnDefinitions>
-                            <TextBox x:Name="HostBox" ToolTip="IP or host name" IsEnabled="{Binding IsChecked, ElementName=NetRadio}" />
+                            <TextBox x:Name="HostBox" ToolTip="{local:Translate 'IP or host name'}" IsEnabled="{Binding IsChecked, ElementName=NetRadio}" />
                             <TextBox x:Name="PortBox" Grid.Column="1" Text="9100" Margin="6,0,0,0" IsEnabled="{Binding IsChecked, ElementName=NetRadio}" />
                         </Grid>
                         <ComboBox x:Name="PrinterBox" Margin="0,6,0,0" SelectionChanged="PrinterBox_SelectionChanged" IsEnabled="{Binding IsChecked, ElementName=WinRadio}" />
-                        <Button Content="Read printer settings" Click="ReadConfig_Click" Margin="0,6,0,0" Padding="0,3" HorizontalAlignment="Left" />
+                        <Button Content="{local:Translate 'Read printer settings'}" Click="ReadConfig_Click" Margin="0,6,0,0" Padding="0,3" HorizontalAlignment="Left" />
                         <TextBlock x:Name="PrinterInfo" TextWrapping="Wrap" Foreground="DimGray" Margin="0,4,0,0" />
                         <Grid Margin="0,6,0,0">
                             <Grid.ColumnDefinitions>
@@ -110,11 +111,11 @@
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="55" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Printer DPI " VerticalAlignment="Center" />
+                            <TextBlock Text="{local:Translate 'Printer DPI '}" VerticalAlignment="Center" />
                             <ComboBox x:Name="ZDpiBox" Grid.Column="1" SelectionChanged="PrintSize_Changed" />
-                            <TextBlock Grid.Column="2" Text="  Module (mm) " VerticalAlignment="Center" ToolTip="Narrowest bar / QR square, in millimetres" />
+                            <TextBlock Grid.Column="2" Text="{local:Translate '  Module (mm) '}" VerticalAlignment="Center" ToolTip="{local:Translate 'Narrowest bar / QR square, in millimetres'}" />
                             <TextBox x:Name="ZModBox" Grid.Column="3" Text="0.5" TextChanged="PrintSize_Changed" />
-                            <TextBlock Grid.Column="4" Text="  Height (mm) " VerticalAlignment="Center" ToolTip="Linear barcodes only" />
+                            <TextBlock Grid.Column="4" Text="{local:Translate '  Height (mm) '}" VerticalAlignment="Center" ToolTip="{local:Translate 'Linear barcodes only'}" />
                             <TextBox x:Name="ZHeightBox" Grid.Column="5" Text="15" TextChanged="PrintSize_Changed" />
                         </Grid>
                         <Grid Margin="0,6,0,0">
@@ -125,17 +126,17 @@
                                 <ColumnDefinition Width="55" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Label width (mm) " VerticalAlignment="Center" />
+                            <TextBlock Text="{local:Translate 'Label width (mm) '}" VerticalAlignment="Center" />
                             <TextBox x:Name="LabelWBox" Grid.Column="1" Text="50" TextChanged="PrintSize_Changed" />
-                            <TextBlock Grid.Column="2" Text="  height (mm) " VerticalAlignment="Center" ToolTip="Pre-cut: the label height. Continuous: the maximum height the printer may feed" />
+                            <TextBlock Grid.Column="2" Text="{local:Translate '  Height (mm) '}" VerticalAlignment="Center" ToolTip="{local:Translate 'Pre-cut: the label height. Continuous: the maximum height the printer may feed'}" />
                             <TextBox x:Name="LabelHBox" Grid.Column="3" Text="30" TextChanged="PrintSize_Changed" />
                             <ComboBox x:Name="ZMediaBox" Grid.Column="4" Margin="8,0,0,0" SelectedIndex="0" SelectionChanged="PrintSize_Changed">
-                                <ComboBoxItem Content="Pre-cut labels" />
-                                <ComboBoxItem Content="Continuous (height = maximum)" />
+                                <ComboBoxItem Content="{local:Translate 'Pre-cut labels'}" />
+                                <ComboBoxItem Content="{local:Translate 'Continuous (height = maximum)'}" />
                             </ComboBox>
                         </Grid>
                         <TextBlock x:Name="ZInfo" TextWrapping="Wrap" Margin="0,6,0,0" Foreground="DimGray" />
-                        <Button Content="Send to printer" Click="Send_Click" Margin="0,6,0,0" Padding="0,4" />
+                        <Button Content="{local:Translate 'Send to printer'}" Click="Send_Click" Margin="0,6,0,0" Padding="0,4" />
                         <TextBlock x:Name="SendStatus" TextWrapping="Wrap" Margin="0,6,0,0" />
                     </StackPanel>
                 </GroupBox>
