@@ -47,4 +47,4 @@ GS1-128 data goes through the GS1 engine before the encoder: [[02-Architecture/G
 
 ## Constraints visible in the project files
 
-Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `QuietZone` depends on `QuietZone.BarcodeCore` and `SkiaSharp` 3.119.0; `QuietZone.BarcodeCore` has no dependencies ([[10-Development/Dependencies]]).
+Targets: `netframework4.6.2`, `netstandard2.0`, `net8.0`; the same in both projects. `QuietZone` depends on `QuietZone.BarcodeCore` and `SkiaSharp` (3.119.0 or 4.x); `QuietZone.BarcodeCore` has no dependencies ([[10-Development/Dependencies]]).

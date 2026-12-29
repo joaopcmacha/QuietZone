@@ -9,6 +9,9 @@ on:
     branches: [master, main]
   pull_request:
   workflow_dispatch:
+  # Segunda-feira as 06:00 UTC: encontra uma versao nova do SkiaSharp 4.x que quebre a biblioteca, mesmo sem commits.
+  schedule:
+    - cron: "0 6 * * 1"
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -71,5 +74,47 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results-linux
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
+
+  # Os mesmos testes com o SkiaSharp 4.x mais recente. A biblioteca continua compilada com a 3.119.0, como no pacote.
+  # Se so este job falhar, a versao nova do SkiaSharp mudou alguma coisa: ver a versao no passo "SkiaSharp version".
+  skiasharp-4:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+          - os: ubuntu-latest
+            framework: --framework net8.0
+    runs-on: ${{ matrix.os }}
+    env:
+      SkiaSharpTestVersion: 4.*
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore QuietZone.Tests
+
+      - name: SkiaSharp version
+        run: dotnet list QuietZone.Tests package
+
+      # Em Windows corre o .NET Framework e o .NET 8; em Linux, so o .NET 8.
+      - name: Test
+        run: dotnet test QuietZone.Tests --configuration Release ${{ matrix.framework }} --logger "trx;LogFilePrefix=test-results"
+
+      - name: Test (.NET Standard 2.0)
+        if: always()
+        run: dotnet test QuietZone.Tests.NetStandard --configuration Release --logger "trx;LogFilePrefix=test-results"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-skiasharp-4-${{ matrix.os }}
           path: "**/TestResults/*.trx"
           if-no-files-found: ignore

@@ -27,6 +27,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\QuietZone.BarcodeCore\QuietZone.BarcodeCore.csproj" />
-    <PackageReference Include="SkiaSharp" Version="3.119.0" />
+    <!-- The program that uses the package can choose any version of the range. Without a choice, NuGet gives the lowest.
+         Keep compiling with 3.119.0: code compiled with 4.x may use methods that 3.119.0 does not have. -->
+    <PackageReference Include="SkiaSharp" Version="[3.119.0,5.0.0)" />
   </ItemGroup>
 </Project>
