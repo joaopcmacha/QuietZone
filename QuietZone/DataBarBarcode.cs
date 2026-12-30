@@ -109,12 +109,31 @@ namespace QuietZone
         public ImageFormat ImageCodec { get; set; } = ImageFormat.Png;
 
         /// <summary>
-        /// A new image on every call; the caller disposes it. SKBitmap has no resolution, so use SaveToFile
-        /// or SaveImageToFile to get an image that prints at Dpi.
+        /// A new image on every call; the caller disposes it. SKBitmap has no resolution, so use SaveToFile,
+        /// SaveImageToFile or SaveImage to get an image that prints at Dpi.
         /// </summary>
         /// <exception cref="ArgumentException">The data is not valid, or this type cannot hold it.</exception>
         /// <exception cref="InvalidOperationException">No value, data too long, or an image too large.</exception>
         public SKBitmap Image => MatrixRenderer.Draw(Encode(), ModuleSize, 0, BarColor, BackgroundColor, Rotation);
+
+        /// <summary>The bytes of the image file, with the DPI, in the given format.</summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public byte[] SaveImage(ImageFormat format)
+        {
+            using (SKBitmap bitmap = Image)
+            {
+                return ImageHelpers.Encode(bitmap, format, Dpi, BarColor, BackgroundColor);
+            }
+        }
+
+        /// <summary>The bytes of the image file, with the DPI, in the format with this name: "PNG", "JPEG" or "JPG", in any case.</summary>
+        /// <exception cref="ArgumentException">Unknown name.</exception>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public byte[] SaveImage(string codec)
+        {
+            if (codec == null) throw new ArgumentNullException(nameof(codec));
+            return SaveImage(ImageHelpers.FindCodecInfo(codec));
+        }
 
         /// <summary>Saves the image to a file, with the DPI, in the format of <see cref="ImageCodec"/>.</summary>
         /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
@@ -122,13 +141,7 @@ namespace QuietZone
 
         /// <summary>Saves the image to a file, with the DPI, in the given format.</summary>
         /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
-        public void SaveImageToFile(string destinationPath, ImageFormat format)
-        {
-            using (SKBitmap bitmap = Image)
-            {
-                File.WriteAllBytes(destinationPath, ImageHelpers.Encode(bitmap, format, Dpi, BarColor, BackgroundColor));
-            }
-        }
+        public void SaveImageToFile(string destinationPath, ImageFormat format) => File.WriteAllBytes(destinationPath, SaveImage(format));
 
         private bool[,] Encode()
         {
@@ -165,9 +178,8 @@ namespace QuietZone
                     elements.Insert(1, element);
                 }
             }
-            var ordered = new Gs1ElementString();
-            foreach (KeyValuePair<string, string> element in elements) ordered.Add(element.Key, element.Value);
-            return ordered.ToFnc1String();
+            // As text, because Add would replace the value of a repeated AI, which the relaxed rules accept.
+            return Gs1ElementString.Parse(string.Concat(elements.Select(e => "(" + e.Key + ")" + e.Value.Replace("(", "\\(")))).ToFnc1String();
         }
 
         private static bool IsFamily(string ai, string family) => ai.StartsWith(family, StringComparison.Ordinal);

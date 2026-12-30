@@ -103,9 +103,53 @@ public class Gs1ElementStringEditTests
     }
 
     [Fact]
-    public void Add_does_not_fill_or_replace()
+    public void Add_replaces_the_value_of_an_ai_that_is_already_there()
     {
-        Assert.Equal("(01)4006381333931(01)4006381333931", new Gs1ElementString().Add("01", "4006381333931").Add("01", "4006381333931").ToString());
+        Assert.Equal("(10)B(21)1", new Gs1ElementString().Add("10", "A").Add("21", "1").Add("10", "B").ToString());
+        Assert.Equal("(10)C(21)1", Read("(10)A(21)1(10)B").Add("10", "C").ToString());
+        Assert.Equal("(10)A", new Gs1ElementString().Add("10", "A").Add("10", "A").ToString());
+    }
+
+    [Fact]
+    public void Add_follows_the_same_rules_as_set()
+    {
+        Assert.Equal("(01)04006381333931", new Gs1ElementString().Add("01", "4006381333931").ToString());
+        Assert.Contains("SetDecimal", Assert.Throws<ArgumentException>(() => Read("(3103)001500").Add("310n", "000150")).Message);
+        Assert.Throws<ArgumentNullException>(() => new Gs1ElementString().Add(null!, "1"));
+        Assert.Throws<ArgumentNullException>(() => new Gs1ElementString().Add("10", null!));
+    }
+
+    [Theory]
+    [InlineData("3103", "001500", "3102", "000150")]
+    [InlineData("3922", "1299", "3923", "12990")]
+    [InlineData("3202", "000150", "3200", "000001")]
+    public void Add_with_other_decimal_places_is_an_error_and_changes_nothing(string present, string value, string ai, string other)
+    {
+        Gs1ElementString data = new Gs1ElementString().Add(present, value);
+        var error = Assert.Throws<ArgumentException>(() => data.Add(ai, other));
+        Assert.Contains("AI " + ai, error.Message);
+        Assert.Contains(present, error.Message);
+        Assert.Equal("AiExcluded", error.Data["QuietZone.Error"]);
+        Assert.Equal($"({present}){value}", data.ToString());
+        Assert.Equal($"({ai}){other}", data.Set(ai, other).ToString());     // Set is the way to change it
+    }
+
+    [Fact]
+    public void Digital_link_with_both_decimal_places_gives_all_its_data()
+    {
+        Gs1DigitalLink link = Gs1DigitalLink.Parse("https://a.pt/01/09506000134352?3103=001500&3102=000150", Gs1Validation.Relaxed);
+        Assert.Equal("(01)09506000134352(3102)000150(3103)001500", link.ToGs1ElementString().ToString());
+    }
+
+    // Data that was read keeps every value, so that Validate can say that they are different.
+    [Fact]
+    public void Repeated_ais_that_were_read_are_all_kept()
+    {
+        const string gs = "\u001D";
+        Assert.Equal("(10)A(10)B", Read("(10)A(10)B").ToString());
+        Assert.Equal("(10)A(10)B", Read("10A" + gs + "10B").ToString());
+        Assert.Equal("(10)A(10)B", BarcodeReading.Parse("]C110A" + gs + "10B").ToGs1ElementString().ToString());
+        Assert.Contains(Read("(10)A(10)B").Validate().Errors, e => e.Code == Gs1ErrorCode.DuplicateAi);
     }
 
     [Fact]

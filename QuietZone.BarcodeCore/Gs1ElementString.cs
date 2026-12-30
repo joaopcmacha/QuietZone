@@ -21,12 +21,25 @@ namespace QuietZone
         /// <summary>The AIs and their values, in the order of the data.</summary>
         public IReadOnlyList<KeyValuePair<string, string>> Elements => _elements.AsReadOnly();
 
-        /// <summary>Adds an AI and its value at the end. Nothing is checked until <see cref="Validate"/> or the encoding.</summary>
+        /// <summary>
+        /// Adds an AI and its value at the end. When the AI is already there, the new value replaces the one before, in the same position.
+        /// It is the same as <see cref="Set(string, string)"/>, except that 3102 is an error when 3103 is there, and does not replace it.
+        /// Nothing else is checked until <see cref="Validate"/> or the encoding.
+        /// </summary>
+        /// <exception cref="ArgumentException">
+        /// The AI is written as "310n", or it is already there with another number of decimal places. The data does not change.
+        /// </exception>
         public Gs1ElementString Add(string ai, string value)
         {
-            _elements.Add(new KeyValuePair<string, string>(ai ?? throw new ArgumentNullException(nameof(ai)), value ?? throw new ArgumentNullException(nameof(value))));
-            return this;
+            if (ai == null) throw new ArgumentNullException(nameof(ai));
+            RequireDecimalPlaces(ai);
+            string other = _elements.Select(e => e.Key).FirstOrDefault(present => present != ai && Matches(present, Family(ai)));
+            if (other != null) new Gs1ValidationResult(new[] { new Gs1Error(ai, Gs1ErrorCode.Excluded, new Message("AiExcluded", other)) }).ThrowIfInvalid();
+            return Set(ai, value);
         }
+
+        /// <summary>Adds an AI that was read. A repeated one stays, so that <see cref="Validate"/> can say that the values are different.</summary>
+        internal void Append(string ai, string value) => _elements.Add(new KeyValuePair<string, string>(ai, value));
 
         /// <summary>
         /// Whether the AI is present. "310n" means any of 3100 to 3105, and the same for the other AIs whose last digit is the number of
@@ -145,7 +158,7 @@ namespace QuietZone
             RequireDecimalPlaces(ai);
             if (value == null) throw new ArgumentNullException(nameof(value));
 
-            string family = IsFamilyMember(ai) ? ai.Substring(0, 3) + "n" : ai;
+            string family = Family(ai);
             int position = _elements.FindIndex(e => Matches(e.Key, family));
             Remove(family);
             _elements.Insert(position < 0 ? _elements.Count : position, new KeyValuePair<string, string>(ai, FillGtin(ai, value)));
@@ -259,10 +272,13 @@ namespace QuietZone
         // Every AI of four digits that starts with 3 has the number of decimal places in the last digit, and no other AI does.
         internal static bool IsFamilyMember(string ai) => ai.Length == 4 && ai[0] == '3';
 
+        /// <summary>"310n" for 3102, and the same AI when it has no decimal places.</summary>
+        internal static string Family(string ai) => IsFamilyMember(ai) ? ai.Substring(0, 3) + "n" : ai;
+
         /// <summary>Whether the AI is written as "310n".</summary>
         private static bool IsFamily(string ai) => IsFamilyMember(ai) && ai[3] == 'n';
 
-        private static bool Matches(string present, string ai) =>
+        internal static bool Matches(string present, string ai) =>
             present == ai || IsFamily(ai) && IsFamilyMember(present) && string.CompareOrdinal(present, 0, ai, 0, 3) == 0;
 
         /// <summary>The AI as text: "01" for 1, and "310n" for 310.</summary>
@@ -283,7 +299,7 @@ namespace QuietZone
         }
 
         // General Specifications, 3.3.2 to 3.3.4. AI 03 does not accept a GTIN-8.
-        private static string FillGtin(string ai, string value)
+        internal static string FillGtin(string ai, string value)
         {
             bool isGtin = ai == "01" || ai == "02" || ai == "03";
             bool isShort = value.Length == 12 || value.Length == 13 || value.Length == 8 && ai != "03";
@@ -336,7 +352,7 @@ namespace QuietZone
                     if (text[i] == '\\' && i + 1 < text.Length && text[i + 1] == '(') i++;
                     value.Append(text[i]);
                 }
-                result.Add(ai, value.ToString());
+                result.Append(ai, value.ToString());
             }
             return result;
         }
@@ -357,7 +373,7 @@ namespace QuietZone
                 int end = text.IndexOf(Gs, i);
                 if (end < 0) end = text.Length;
                 if (def.FixedLength) end = Math.Min(end, i + def.Components.Sum(c => c.Max));
-                result.Add(def.Ai, text.Substring(i, end - i));
+                result.Append(def.Ai, text.Substring(i, end - i));
                 // A GS after a value of predefined length is not needed, but it is allowed.
                 i = end < text.Length && text[end] == Gs ? end + 1 : end;
             }

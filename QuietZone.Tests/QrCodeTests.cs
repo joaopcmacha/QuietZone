@@ -138,12 +138,12 @@ public class QrCodeTests : IDisposable
         Assert.Throws<ArgumentException>(() => new QrCodeBarcode("0109506000134352" + "10ç") { Gs1 = true }.Image);
     }
 
-    // Notas de versao Link-OS 6.6: FNC1 inicial com ">8" como primeiros dados; o separador ">8" e o mesmo convencionado do Code 128.
+    // Notas de versao Link-OS 6.6: FNC1 inicial com ">8" como primeiros dados; o separador e o proprio GS, lido de uma impressora em 2026-12-30 (com ">8" saia texto).
     [Fact]
-    public void Gs1_qr_zpl_starts_with_fnc1_and_replaces_gs()
+    public void Gs1_qr_zpl_starts_with_fnc1_and_keeps_gs()
     {
         char gs = (char)29;
-        Assert.Equal("MA,>8010950600013435210ABC>821X", new QrCodeBarcode("0109506000134352" + "10ABC" + gs + "21X") { Gs1 = true }.ZplEncode);
+        Assert.Equal("MA,>8010950600013435210ABC" + gs + "21X", new QrCodeBarcode("0109506000134352" + "10ABC" + gs + "21X") { Gs1 = true }.ZplEncode);
         // GS no inicio ou no fim e ignorado, como no GS1-128.
         Assert.Equal("MA,>8" + "0109506000134352" + "10ABC", new QrCodeBarcode(gs + "0109506000134352" + "10ABC" + gs) { Gs1 = true }.ZplEncode);
     }

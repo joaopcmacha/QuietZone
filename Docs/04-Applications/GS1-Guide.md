@@ -2,7 +2,7 @@
 title: GS1 usage guide
 type: guide
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - application
   - gs1
@@ -91,11 +91,11 @@ if (Gs1ElementString.TryParse("(01)09506000134352(3103)001500(10)ABC123", out Gs
 ```
 
 - An AI is given as text (`"10"`) or with the enum `Gs1Ai` (`Gs1Ai.BatchLot`). The number of each member is the AI, and its comment says what it means. `Add` only receives text.
-- `GetValue` gives `null` when the AI is not present, and an error when it is repeated with different values.
-- `Set` replaces the value in the same position, or adds the AI at the end. It leaves only one when the AI is repeated. `Add` always adds.
-- `Set` fills a GTIN of 8, 12 or 13 digits with zeros to 14 (AI 03: 12 or 13). `Add` does not change the value.
-- The last digit of some AIs is the number of decimal places: 3103 is a net weight in kilograms with three. `Gs1Ai.NetWeightKg` and `"310n"` mean any of them in `Has` and `Remove`. `GetValue` and `Set` need the exact one, such as `"3103"`. `Set("3102", ...)` replaces a 3103, because an item has only one net weight.
-- `Set` does not check the rules. They are checked by `Validate()` and when the data is encoded.
+- `GetValue` gives `null` when the AI is not present, and an error when it is repeated with different values. This happens only in data that was read, with `Parse` or from a scanner: it keeps every value, so that `Validate` can report them.
+- `Set` replaces the value in the same position, or adds the AI at the end. It leaves only one when the AI is repeated. `Add` does the same, except that a 3102 is an error when there is a 3103.
+- `Set` and `Add` fill a GTIN of 8, 12 or 13 digits with zeros to 14 (AI 03: 12 or 13).
+- The last digit of some AIs is the number of decimal places: 3103 is a net weight in kilograms with three. `Gs1Ai.NetWeightKg` and `"310n"` mean any of them in `Has` and `Remove`. `GetValue`, `Set` and `Add` need the exact one, such as `"3103"`. `Set("3102", ...)` replaces a 3103, because an item has only one net weight. `Add("3102", ...)` throws an `ArgumentException` in that case, and the data does not change.
+- `Set` and `Add` do not check the other rules, such as the check digit or 01 together with 37. They are checked by `Validate()` and when the data is encoded.
 
 ## Values as numbers and dates
 
@@ -160,11 +160,11 @@ Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
 - **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program can give the `BarcodeType`. The identifiers are in [[12-References/AIM-Identifiers]].
 - **Without both, the type is deduced and `IsDeduced` is `true`.** It is the most likely type, not a certain one. When the data proves nothing, such as `ABC123`, it is an error. Do not use a deduced type for something important without another check.
 - What is deduced: a web address is `QrCode`; 13, 12, 14 or 8 digits with a correct check digit are `Ean13`, `UpcA`, `Itf14`, `Ean8` or `UpcE`; valid AIs with a GS character, a check digit or a date are `Gs1128`. GS1 DataMatrix and GS1 QR Code send the same text as GS1-128, so they also give `Gs1128`.
-- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
+- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type. With 12 digits the result is `UpcA`: some scanners send a UPC-A without the zero at the start. With 8 digits it is `UpcE`.
 - `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
 - `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.
 - `ToGs1ElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
-- The check digits, dates and characters are checked. The rules between AIs are not, because the AIs of one item can be in different barcodes: join them with `Add` and call `Validate`.
+- The check digits, dates and characters are checked. The rules between AIs are not, because the AIs of one item can be in different barcodes: join them with `Add` and call `Validate`. `Add` replaces the value of an AI that is already there. If two barcodes can have different values, such as two batches, compare with `GetValue` first: `Validate` only sees the last one.
 
 ## GS1 Digital Link
 
@@ -182,6 +182,9 @@ Console.WriteLine(read.KeyAi + " " + read.KeyValue);   // 01 09506000134352
 - Do not turn on `QrCodeBarcode.Gs1` for a Digital Link: it is a normal QR Code with a web address.
 - The keys are 00, 01, 253, 255, 401, 402, 414, 415, 417, 8003, 8004, 8006, 8010, 8013, 8017 and 8018.
 - `SetExtension` adds a parameter that is not an AI. Its name cannot be `lot`, `exp` or `expdt`, which are short names of AIs. Other short names, such as `ser`, are AIs only in the path: in `?ser=X1` it is a free parameter.
+- `Set` follows the rules of `Gs1ElementString.Set`: it replaces the value of an AI that is already there, a 3102 replaces a 3103, and a short GTIN is filled with zeros. The difference is that it checks the format and the content of the value immediately, because only some AIs can be in the URI of each key.
+- In `Parse`, an AI that is repeated in the URI keeps the last value. The key is the exception: with two values, it is an error. A URI with both 3103 and 3102 is an error too.
+- `Domain` cannot have spaces, backslashes, control characters, a query, a fragment or bad percent-encoding.
 - Compressed URIs are not supported, and the error says so.
 - `ToGs1ElementString` gives the data of a link. The domain and the parameters that are not AIs are left out. To change a link that was read:
 
@@ -206,7 +209,7 @@ Console.WriteLine(internalLabel.ZplEncode);   // >:>810ABC123
 Console.WriteLine(batch.ToDigitalLink(validation: Gs1Validation.Relaxed));   // https://id.gs1.org/10/ABC123
 ```
 
-`QrCodeBarcode` and `DataBarBarcode` have the same `Gs1Rules` property. Relaxed mode also keeps the order given, and accepts an AI repeated with different values, except in a Digital Link.
+`QrCodeBarcode` and `DataBarBarcode` have the same `Gs1Rules` property. Relaxed mode also keeps the order given, and accepts an AI repeated with different values. `ToDigitalLink` gives an error for such data in every mode, because a URI cannot hold both values.
 
 ## Errors
 
@@ -219,4 +222,4 @@ catch (ArgumentException e) { Console.WriteLine(e.Message); }   // Invalid GS1 d
 
 ## Printing with ZPL
 
-`ZplEncode` gives only the text of the `^FD` field; the caller writes the rest of the label ([[02-Architecture/ZPL-Output]]). GS1 QR Code by ZPL needs Link-OS 6.6 or later. None of this was tested on a printer yet: [[10-Development/Physical-Tests]].
+`ZplEncode` gives only the text of the `^FD` field; the caller writes the rest of the label ([[02-Architecture/ZPL-Output]]). GS1 QR Code by ZPL needs Link-OS 6.6 or later, and its text has the GS character (0x1D) between the AIs: send it as it is, or as text in a field with `^FH`. For that, first replace each `_` with `_5F`, and then each GS with `_1D`: the printer reads `_` and two hexadecimal digits, such as `_10` in a batch, as one byte. A value with `%` is an error. Tested on one printer on 2026-12-30: [[10-Development/Physical-Tests]].

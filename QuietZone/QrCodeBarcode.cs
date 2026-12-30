@@ -137,18 +137,20 @@ namespace QuietZone
         public ImageFormat ImageCodec { get; set; } = ImageFormat.Png;
 
         /// <summary>
-        /// A new image on every call; the caller disposes it. SKBitmap has no resolution, so use SaveToFile
-        /// or SaveImageToFile to get an image that prints at Dpi.
+        /// A new image on every call; the caller disposes it. SKBitmap has no resolution, so use SaveToFile,
+        /// SaveImageToFile or SaveImage to get an image that prints at Dpi.
         /// </summary>
         public SKBitmap Image => Render();
 
         /// <summary>
         /// Content for the ^FD field of a Zebra ^BQ command: error level, automatic input mode, then the data
         /// (for example "MA,Hello"). The printer draws the QR itself; send ^CI28 first for non-ASCII text.
-        /// GS1: the data starts with ">8" (FNC1) and each GS becomes ">8"; needs Link-OS 6.6 or later.
+        /// GS1: the data starts with ">8" (FNC1) and keeps the GS character (0x1D) between the AIs; needs Link-OS 6.6 or later.
+        /// To write GS as text, use a field with ^FH: first replace each "_" with "_5F", and then each GS with "_1D".
+        /// GS1 data with "%" is an InvalidOperationException: the printer can use the mode in which "%" is the separator.
+        /// Other data that starts with ">8" is an InvalidOperationException too: the printer would make a GS1 QR Code without it.
         /// Data with "^" or "~", which start the commands of the printer, is an InvalidOperationException.
         /// So is data that does not fit in the QR Code of <see cref="Image"/>, also when the printer could fit it by mixing modes.
-        /// shortcut: the ">8" separator and its position after the "MA," switches are not checked on a printer; test on hardware.
         /// </summary>
         public string ZplEncode
         {
@@ -157,11 +159,30 @@ namespace QuietZone
                 string data = DataToEncode();
                 if (data.IndexOfAny(new[] { '^', '~' }) >= 0)
                     throw new Message("ZplCommandInData").InvalidOperation();
-                if (Gs1 && data.Contains(">8")) throw new Message("ZplSeparatorInData").InvalidOperation();
+                if (Gs1 && data.Contains("%")) throw new Message("ZplSeparatorInData").InvalidOperation();
+                if (!Gs1 && data.StartsWith(">8", StringComparison.Ordinal)) throw new Message("ZplGs1StartInData").InvalidOperation();
                 QrEncoder.Encode(data, ErrorCorrection, Gs1);   // Only for its errors: the printer does not say that the data does not fit.
-                if (!Gs1) return ErrorCorrection + "A," + data;
-                return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
+                return ErrorCorrection + (Gs1 ? "A,>8" : "A,") + data;
             }
+        }
+
+        /// <summary>The bytes of the image file, with the DPI, in the given format.</summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public byte[] SaveImage(ImageFormat format)
+        {
+            using (SKBitmap bitmap = Render())
+            {
+                return ImageHelpers.Encode(bitmap, format, Dpi, BarColor, BackgroundColor);
+            }
+        }
+
+        /// <summary>The bytes of the image file, with the DPI, in the format with this name: "PNG", "JPEG" or "JPG", in any case.</summary>
+        /// <exception cref="ArgumentException">Unknown name.</exception>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public byte[] SaveImage(string codec)
+        {
+            if (codec == null) throw new ArgumentNullException(nameof(codec));
+            return SaveImage(ImageHelpers.FindCodecInfo(codec));
         }
 
         /// <summary>Saves the image to a file, with the DPI, in the format of <see cref="ImageCodec"/>.</summary>
@@ -170,13 +191,7 @@ namespace QuietZone
 
         /// <summary>Saves the image to a file, with the DPI, in the given format.</summary>
         /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
-        public void SaveImageToFile(string destinationPath, ImageFormat format)
-        {
-            using (SKBitmap bitmap = Render())
-            {
-                File.WriteAllBytes(destinationPath, ImageHelpers.Encode(bitmap, format, Dpi, BarColor, BackgroundColor));
-            }
-        }
+        public void SaveImageToFile(string destinationPath, ImageFormat format) => File.WriteAllBytes(destinationPath, SaveImage(format));
 
         private string DataToEncode()
         {

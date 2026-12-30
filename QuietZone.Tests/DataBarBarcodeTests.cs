@@ -99,6 +99,8 @@ public class DataBarBarcodeTests
     [InlineData("0190614141000015" + "17261231" + "39241299", "0190614141000015" + "17261231" + "39241299")]       // only 0 to 3 decimal places
     [InlineData("0109506000134352" + "17261231" + "39221299", "0109506000134352" + "17261231" + "39221299")]       // the GTIN does not start with 9
     [InlineData("00106141411234567897" + "10A", "00106141411234567897" + "10A")]
+    [InlineData("0190614141000015" + "10A" + Gs + "10B" + Gs + "3103001750", "0190614141000015" + "3103001750" + "10A" + Gs + "10B")]    // relaxed rules: both values
+    [InlineData("0190614141000015" + "10A(B" + Gs + "3103001750", "0190614141000015" + "3103001750" + "10A(B")]
     public void Compressed_ais_go_after_the_gtin(string data, string expected) => Assert.Equal(expected, DataBarBarcode.ToCompressedOrder(data));
 
     [Fact]

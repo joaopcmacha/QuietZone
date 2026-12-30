@@ -62,7 +62,7 @@ The recommended order. AIs of the same group keep the order given:
 - The default changes barcodes that are generated today, when their AIs are not in this order. A system that reads the AIs by position, and not by AI, needs `All | IgnoreOrder`.
 - Tried on 2026-12-29 in a copy outside the repository, on .NET 8 only: 732 of 735 tests passed. The three that failed expect AI 10 before 17, the order that this request changes.
 
-- `Relaxed` changes from 3 to 35. A program that uses `Format | Linters`, that stored the number 3, or that is not compiled again with the new DLL, gets the recommended order.
+- `Relaxed` changes from 3 to 19. A program that uses `Format | Linters`, that stored the number 3, or that is not compiled again with the new DLL, gets the recommended order.
 - AI 235 as the only AI of variable length needs a separator when it goes first, which counts for the 48 characters of GS1-128.
 - PT-03 of [[10-Development/Physical-Tests]] needs `IgnoreOrder`.
 

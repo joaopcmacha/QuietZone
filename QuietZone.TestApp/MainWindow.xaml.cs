@@ -152,7 +152,7 @@ namespace QuietZone.TestApp
                     qr.ModuleSize = size;
                     qr.Quietzone = QuietCheck.IsChecked == true;
                     qr.Rotation = rotation;
-                    _png = ToPng(path => qr.SaveImageToFile(path, ImageFormat.Png));
+                    _png = qr.SaveImage(ImageFormat.Png);
                     _qr = qr;
                     TrySetZpl(() => QrImageCheck.IsChecked == true ? "" : qr.ZplEncode, null);
                 }
@@ -164,7 +164,7 @@ namespace QuietZone.TestApp
                     barcode.Encoder.Quietzone = QuietCheck.IsChecked == true;
                     barcode.Encoder.Rotation = rotation;
                     barcode.Encoder.SetHumanReadablePosition((string)HriBox.SelectedItem);
-                    _png = ToPng(path => barcode.SaveImageToFile(path, ImageFormat.Png));
+                    _png = barcode.SaveImage(ImageFormat.Png);
                     _qr = null;
                     TrySetZpl(() => barcode.ZplEncode, barcode.Symbology);
                 }
@@ -411,14 +411,6 @@ namespace QuietZone.TestApp
         {
             var dlg = new SaveFileDialog { Filter = "PNG|*.png", FileName = (string)FormatBox.SelectedItem + ".png" };
             if (dlg.ShowDialog(this) == true) File.WriteAllBytes(dlg.FileName, _png);
-        }
-
-        // SaveImageToFile is the only path that keeps the DPI in the PNG, so go through a temp file.
-        private static byte[] ToPng(Action<string> save)
-        {
-            string path = Path.GetTempFileName();
-            try { save(path); return File.ReadAllBytes(path); }
-            finally { File.Delete(path); }
         }
     }
 }

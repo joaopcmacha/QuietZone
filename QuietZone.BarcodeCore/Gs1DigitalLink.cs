@@ -66,6 +66,7 @@ namespace QuietZone
         public string KeyValue { get; }
 
         /// <summary>Scheme, host and any fixed path before the AIs, without a trailing slash.</summary>
+        /// <exception cref="ArgumentException">Not an http or https address, or it has a space, a backslash, a control character, a query, a fragment or bad percent-encoding.</exception>
         public string Domain
         {
             get => _domain;
@@ -74,9 +75,9 @@ namespace QuietZone
                 string d = (value ?? "").TrimEnd('/');
                 string rest = d.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ? d.Substring(8)
                     : d.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ? d.Substring(7) : null;
-                if (string.IsNullOrEmpty(rest) || rest[0] == '/' || rest.IndexOfAny(new[] { '?', '#', ' ' }) >= 0)
+                if (string.IsNullOrEmpty(rest) || rest[0] == '/' || rest.Any(c => c == '?' || c == '#' || c == ' ' || c == '\\' || char.IsControl(c)))
                     throw new Message("DomainInvalid").Argument(nameof(value));
-                CheckText(Uri.UnescapeDataString(d), nameof(value));
+                CheckText(Decode(d, false), nameof(value));
                 _domain = d;
             }
         }
@@ -91,15 +92,26 @@ namespace QuietZone
 
         /// <summary>
         /// Adds or replaces a key qualifier (cpv/22, lot/10, ser/21, ...) or a data attribute (17 or exp, 15, 3103, ...), by AI or short name.
+        /// As in <see cref="Gs1ElementString.Set(string, string)"/>, 3102 replaces 3103, and a GTIN of 8, 12 or 13 digits is filled with zeros to 14.
         /// </summary>
+        /// <exception cref="ArgumentException">The AI or its value is not valid, or it cannot be in the URI of this key. The data does not change.</exception>
         public Gs1DigitalLink Set(string ai, string value)
+        {
+            Put(ai, value);
+            ai = Resolve(ai, OtherNames);
+            string family = Gs1ElementString.Family(ai);
+            foreach (string other in _others.Keys.Where(present => present != ai && Gs1ElementString.Matches(present, family)).ToArray()) _others.Remove(other);
+            return this;
+        }
+
+        /// <summary>Like <see cref="Set"/>, for data that was read: 3103 stays next to 3102, so that <see cref="Validate"/> can report them.</summary>
+        private void Put(string ai, string value)
         {
             ai = Resolve(ai, OtherNames);
             value = CheckedValue(ai, value);
             if (ai == KeyAi) throw new Message("AiIsTheKey", ai).Argument(nameof(ai));
             if (HasUriRules && !IsQualifier(ai) && !Gs1SyntaxDictionary.Find(ai).DigitalLinkAttribute) Fail(NotAllowed(ai));
             _others[ai] = value;
-            return this;
         }
 
         /// <summary>Checks the complete item with the rules of <see cref="Validation"/>.</summary>
@@ -184,7 +196,7 @@ namespace QuietZone
         {
             string[] path = PathOrder();
             Gs1ElementString elements = new Gs1ElementString().Add(KeyAi, KeyValue);
-            foreach (string ai in path.Where(_others.ContainsKey).Concat(_others.Keys.Except(path))) elements.Add(ai, _others[ai]);
+            foreach (string ai in path.Where(_others.ContainsKey).Concat(_others.Keys.Except(path))) elements.Append(ai, _others[ai]);
             return elements;
         }
 
@@ -192,6 +204,7 @@ namespace QuietZone
         /// Reads and validates an existing URI. Short names are accepted (and written back as numeric AIs by ToString).
         /// The path must end with the key followed by its qualifiers in the standard order; a fixed path before the key is kept as part of
         /// the domain. A qualifier in the query is accepted and moves to the path. In the query, the only short names are lot, exp and expdt.
+        /// When an AI is repeated, its last value replaces the one before, as in <see cref="Set"/>; the key with two values is an error.
         /// Without <see cref="Gs1Validation.UriStructure"/> the path can have any AIs in any order, and the first one is the key.
         /// </summary>
         /// <exception cref="ArgumentException">The URI is not valid.</exception>
@@ -229,8 +242,9 @@ namespace QuietZone
             var qualifiers = new List<string>();
             for (int i = k + 2; i < end; i += 2)
             {
-                qualifiers.Add(PathAi(seg[i]));
-                link.SetOnce(PathAi(seg[i]), Decode(seg[i + 1], false));
+                string ai = PathAi(seg[i]);
+                if (!qualifiers.Contains(ai)) qualifiers.Add(ai);
+                link.SetLast(ai, Decode(seg[i + 1], false));
             }
             if (uriRules && qualifiers.Count > 0 && !link.QualifierSequences.Any(sequence => sequence.Where(qualifiers.Contains).SequenceEqual(qualifiers)))
                 Fail(new Gs1Error(link.KeyAi, Gs1ErrorCode.UriQualifierOrder, new Message("UriQualifiersOrder", string.Join(", ", qualifiers))));
@@ -241,7 +255,7 @@ namespace QuietZone
                 int eq = pair.IndexOf('=');
                 if (eq <= 0) throw new Message("QueryParameter", pair).Argument(nameof(uri));
                 string name = Decode(pair.Substring(0, eq), true), value = Decode(pair.Substring(eq + 1), true);
-                if (QueryNames.Contains(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetOnce(name, value);
+                if (QueryNames.Contains(name) || Gs1SyntaxDictionary.Find(name) != null) link.SetLast(name, value);
                 else link.SetExtension(name, value);
             }
             link.Validate().ThrowIfInvalid();
@@ -265,17 +279,25 @@ namespace QuietZone
             }
         }
 
-        /// <summary>Like <see cref="Set"/>, but an AI that is already present must have the same value.</summary>
+        /// <summary>Like <see cref="Put"/>, but the key can be repeated with the same value.</summary>
+        private void SetLast(string ai, string value)
+        {
+            if (Resolve(ai, OtherNames) == KeyAi) SetOnce(ai, value);
+            else Put(ai, value);
+        }
+
+        /// <summary>Like <see cref="Put"/>, but an AI that is already present must have the same value.</summary>
         internal void SetOnce(string ai, string value)
         {
             ai = Resolve(ai, OtherNames);
             string present = ai == KeyAi ? KeyValue : _others.TryGetValue(ai, out string other) ? other : null;
-            if (present == null) Set(ai, value);
+            if (present == null) Put(ai, value);
             else if (present != CheckedValue(ai, value)) Fail(new Gs1Error(ai, Gs1ErrorCode.DuplicateAi, new Message("AiRepeated")));
         }
 
-        private static string Resolve(string aiOrName, Dictionary<string, string> names)
-            => names.TryGetValue(aiOrName ?? "", out string ai) ? ai : aiOrName ?? "";
+        /// <returns>The AI of a short name, or the same text when it is not one.</returns>
+        private static string Resolve(string ai, Dictionary<string, string> names)
+            => names.TryGetValue(ai ?? throw new ArgumentNullException(nameof(ai)), out string known) ? known : ai;
 
         // GS1 Digital Link Standard, 8.7: a key, its value, and one last segment in base64url. A last segment that is an AI has lost its value.
         private static bool IsPartlyCompressed(string[] seg, int end) =>
@@ -289,10 +311,10 @@ namespace QuietZone
             return Gs1SyntaxDictionary.Find(ai) == null ? null : ai;
         }
 
-        /// <summary>Checks one value (format and content) and pads a shorter GTIN to 14 digits.</summary>
+        /// <summary>Checks one value (format and content) and fills a shorter GTIN with zeros to 14 digits.</summary>
         private static string CheckedValue(string ai, string value)
         {
-            if (ai == "01" && value != null && (value.Length == 8 || value.Length == 12 || value.Length == 13)) value = value.PadLeft(14, '0');
+            value = Gs1ElementString.FillGtin(ai, value ?? throw new ArgumentNullException(nameof(value)));
             Gs1Validator.Validate(new[] { new KeyValuePair<string, string>(ai, value) }, Gs1Validation.Relaxed).ThrowIfInvalid();
             return value;
         }

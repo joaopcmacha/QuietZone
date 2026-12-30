@@ -2,7 +2,7 @@
 title: QuietZone library
 type: application
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - application
 ---
@@ -22,7 +22,7 @@ Folder `QuietZone/`; project [QuietZone.csproj](../../QuietZone/QuietZone.csproj
 - Constructors: `(string barcodeValue, string symbology)` and `(string barcodeValue, Symbology symbology)`; a null value throws `ArgumentNullException`, and an unknown symbology name throws `ArgumentException`.
 - Properties: `ValueToEncode`, `Symbology`, `Image` (SKBitmap; a new one on every call, which the caller disposes), `Vectors` (LinearVectors), `MinimumPointWidth`, `ZplEncode`, `Encoder`, `Gs1Rules` (GS1-128 only).
 - Static methods: `GetSymbologies()`, `GetHumanReadablePositions()`.
-- Methods: `SaveImage(string codec)` returns the image bytes; `SaveToFile(string destinationPath)` uses the format in `Encoder.ImageCodec`; `SaveImageToFile(string destinationPath, ImageFormat format)`. None of them changes `Encoder.ImageCodec`.
+- Methods: `SaveImage(ImageFormat format)` and `SaveImage(string codec)` return the bytes of the image file, with the DPI; `SaveToFile(string destinationPath)` uses the format in `Encoder.ImageCodec`; `SaveImageToFile(string destinationPath, ImageFormat format)`. None of them changes `Encoder.ImageCodec`. `QrCodeBarcode` and `DataBarBarcode` have the same methods, and their own `ImageCodec`.
 - Keep `Image` in a `using` variable while it is read. In a test on .NET Framework with the garbage collector always running, `barcode.Image.Pixels` gave 725 memory errors in 4809 reads, and none with `using`: SkiaSharp does not keep a temporary image alive.
 
 `LinearEncoder` ([LinearEncoder.cs](../../QuietZone/LinearEncoder.cs)), reached through `LinearBarcode.Encoder`; public members:
@@ -53,6 +53,13 @@ Other public types: `LinearVectors` (`Data`, `Width`), `LinearModule` (`ModuleTy
 ## Text of the label
 
 - `HumanReadableValue` replaces the text of a centred label. Where each character is under its own bars (always in EAN and UPC, and in the others with `HumanReadableSymbolAligned`), it throws `InvalidOperationException` when the image is drawn with a visible label. Until 2026-12-24 it was ignored.
+- A centred label has one blank pixel on each side, since 2026-12-30. Before, some letters and digits were cut on the right, because they are drawn a little outside their own width. Some symbols go further out, and can still lose a small part.
+
+## Blank margin
+
+- In the linear barcodes, `Encoder.Quietzone` is `false` by default. Decided by the user on 2026-12-30: the image does not always need the margin, because the place where the barcode goes can already have it. The program must guarantee it there, or set `Quietzone` to `true`.
+- In `QrCodeBarcode`, `Quietzone` is `true` by default.
+- EAN and UPC always have the margin. GS1 DataBar does not need one.
 
 ## Target width
 
@@ -89,7 +96,7 @@ PNG and JPEG, both with the DPI in the file. An unknown format name throws `Argu
 
 ## Colours
 
-- `BarColor` (bars and text) and `BackgroundColor` (quiet zones included) are `SKColor` values, in `LinearBarcode.Encoder` and in `QrCodeBarcode`. The defaults are black and white.
+- `BarColor` (bars and text) and `BackgroundColor` (quiet zones included) are `SKColor` values, in `LinearBarcode.Encoder`, `QrCodeBarcode` and `DataBarBarcode`. The defaults are black and white.
 - `SKColors.Transparent` as the background gives a transparent PNG. Saving a JPEG with a transparent colour throws `InvalidOperationException`, because the format has no transparency.
 - The colours are not used in ZPL: the printer draws the barcode.
 - The library does not check if a scanner can read the colours. Many scanners use red light and see red, orange and yellow as white. Light bars on a dark background are not read by many scanners.

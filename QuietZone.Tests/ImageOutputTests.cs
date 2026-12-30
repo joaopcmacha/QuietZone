@@ -236,6 +236,30 @@ public class ImageOutputTests : IDisposable
     }
 
     [Theory]
+    [InlineData(ImageFormat.Png, "png")]
+    [InlineData(ImageFormat.Jpeg, "JPG")]
+    public void SaveImage_gives_the_same_bytes_as_the_file_in_every_kind_of_barcode(ImageFormat format, string name)
+    {
+        string path = Path.Combine(_dir, "bytes");
+        var linear = TestHelpers.Create("Hello123", Symbology.Code128BAC);
+        var qr = new QrCodeBarcode("Hello") { Dpi = 203 };
+        var dataBar = new DataBarBarcode("(01)09506000134352", DataBarType.Omnidirectional) { Dpi = 203 };
+
+        void Check(Action<string, ImageFormat> toFile, Func<ImageFormat, byte[]> fromFormat, Func<string, byte[]> fromName)
+        {
+            toFile(path, format);
+            Assert.Equal(File.ReadAllBytes(path), fromFormat(format));
+            Assert.Equal(File.ReadAllBytes(path), fromName(name));
+            Assert.Throws<ArgumentOutOfRangeException>(() => fromFormat((ImageFormat)99));
+            Assert.Throws<ArgumentException>(() => fromName("GIF"));
+            Assert.Throws<ArgumentNullException>(() => fromName(null!));
+        }
+        Check(linear.SaveImageToFile, linear.SaveImage, linear.SaveImage);
+        Check(qr.SaveImageToFile, qr.SaveImage, qr.SaveImage);
+        Check(dataBar.SaveImageToFile, dataBar.SaveImage, dataBar.SaveImage);
+    }
+
+    [Theory]
     [InlineData("Arial", false)]
     [InlineData("Arial", true)]
     [InlineData("Times New Roman", false)]
@@ -255,6 +279,42 @@ public class ImageOutputTests : IDisposable
         using var font = new SKFont(barcode.Encoder.HumanReadableFont, 50);
         font.MeasureText("gjpqy", out SKRect bounds);
         Assert.InRange(rows.Last() - rows.First() + 1, bounds.Height - 2, bounds.Height + 2);
+    }
+
+    [Theory]
+    [InlineData("Arial")]
+    [InlineData("Courier New")]
+    [InlineData("Times New Roman")]
+    public void Label_is_not_cut_at_the_sides(string family)
+    {
+        foreach (string text in new[] { "1234567890", "0246813579", "ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "4006381333931", "LOTE-7R" })
+        {
+            for (int points = 8; points <= 40; points++)
+            {
+                var barcode = new LinearBarcode("0123456789ABCDEFGHIJ", Symbology.Code128BAC);
+                barcode.Encoder.Dpi = 72; // 1 point is 1 pixel
+                barcode.Encoder.XDimension = 10;
+                barcode.Encoder.HumanReadableValue = text;
+                barcode.Encoder.SetHumanReadableFont(family, points);
+                barcode.Encoder.SetHumanReadablePosition("Below");
+                _ = barcode.Vectors; // calculates the sizes
+                using SKBitmap label = LinearRenderer.GetHumanReadableImageCentered(barcode.Encoder, 0).Image;
+                Assert.False(barcode.Encoder.HumanReadableFontSizeChanged);
+
+                // The same text, in an image with space on both sides.
+                using var expected = new SKBitmap(label.Width + 40, label.Height, label.ColorType, label.AlphaType);
+                using var canvas = new SKCanvas(expected);
+                canvas.Clear(SKColors.Transparent);
+                using var font = new SKFont(barcode.Encoder.HumanReadableFont, points);
+                using var paint = new SKPaint { Color = SKColors.Black, IsAntialias = true };
+                canvas.DrawText(text, 21, ImageHelpers.GetBaseline(font), font, paint);
+                canvas.Flush();
+
+                Assert.True(DarkPixels(expected) == DarkPixels(label), $"{family} {points}: {text}");
+            }
+        }
+
+        static int DarkPixels(SKBitmap image) => image.Bytes.Where((_, i) => i % 4 == 3).Count(alpha => alpha > 64);
     }
 
     [Theory]

@@ -225,11 +225,14 @@ namespace QuietZone
             // Calculate the barcode image width from the minimum width multiplied by the x-dimension
             int barcodeWidth = linearEncoder.LinearEncoding.MinimumWidth * linearEncoder.XDimension;
 
-            // Adjust the human readable font size so that the value does not exceed the width of the barcode image
-            float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, text, barcodeWidth);
+            // Adjust the human readable font size so that the value does not exceed the width of the barcode image.
+            // Some letters are drawn a little outside their own width: one pixel on each side is for them.
+            const int margin = 1;
+            float humanReadableFontSize = GetHumanReadableFontSize(linearEncoder, text, barcodeWidth - 2 * margin);
 
             // Measure the value label text size, based on the font provided
             SKSizeI labelTextSize = ImageHelpers.GetTextSize(text, linearEncoder.HumanReadableFont, humanReadableFontSize);
+            labelTextSize.Width += 2 * margin;
 
             // The bars already fit, but the text does not get smaller than 1 pixel.
             if (linearEncoder.TargetWidth > 0 && labelTextSize.Width > linearEncoder.TargetWidth)
@@ -249,7 +252,7 @@ namespace QuietZone
                 {
                     using (SKPaint paint = new SKPaint { Color = linearEncoder.BarColor, IsAntialias = true })
                     {
-                        labelValueGraphics.DrawText(text, 1, ImageHelpers.GetBaseline(font), font, paint);
+                        labelValueGraphics.DrawText(text, margin, ImageHelpers.GetBaseline(font), font, paint);
                     }
                 }
 

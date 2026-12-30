@@ -3,41 +3,53 @@ title: Open findings
 type: audit-follow-up
 status: current
 request_origin: "Requested by the user"
-updated: 2026-12-27
+updated: 2026-12-30
 tags:
   - audit
 ---
 
 # Open findings
 
-Everything that is still open on 2026-12-27, from the first audit ([[07-Audits/Audit-Records/AUD-2026-001]]), the ZPL proposals ([[07-Audits/Follow-Up/Proposed-Findings]]) and the second audit. Nothing here is approved for correction. All the findings of the first audit (FIND-001 to FIND-019; the report has no number 12) are closed, so what is open comes from the other two.
+Everything that is still open on 2026-12-30, from the first audit ([[07-Audits/Audit-Records/AUD-2026-001]]), the ZPL proposals ([[07-Audits/Follow-Up/Proposed-Findings]]), the second audit, the physical tests and the review of the code given by the user on 2026-12-30. Nothing here is approved for correction. All the findings of the first audit (FIND-001 to FIND-019; the report has no number 12) are closed, so what is open comes from the others.
 
 "Reproduced" means that the case was run on the current code. When an item is closed, move it to the last section with the date.
 
 ## Must be corrected
 
-Before the packages are published. Both need a printer.
-
-### 1. ZPL of control characters in Code 128 (P-4)
-
-- Where: `EncodeSection` in [Code128Encoder.cs](../../../QuietZone/Code128Encoder.cs). Details in [[07-Audits/Follow-Up/Proposed-Findings]].
-- Subset A characters are written as two-digit values. `Ab` + U+0001 + `x` in `Code128ABC` gives `>:Ab>765>6x`. Reproduced.
-- The manual of Zebra (page 99) says that the data of subset A is written in this way, so there is nothing to correct in the code.
-- Needs: only the test on a printer, PT-09 in [[10-Development/Physical-Tests]].
-
-### 2. The tests with a printer and a scanner were not done
-
-- [[10-Development/Physical-Tests]], PT-01 to PT-10. The packages are published on NuGet only after them.
-- Also without a physical test: the colours, the long guard bars, the smaller digits of UPC-A and a small `TargetWidth`.
+Nothing at the moment.
 
 ## Should be corrected
 
 Nothing at the moment.
 
+## Not tested
+
+- A QR Code with accents in ZPL, with `^CI28`. The image was read correctly on a screen, and the emulator Labelary gives the correct text, but no real printer was used.
+- The colours on a colour printer.
+
+## Closed on 2026-12-30
+
+- The tests with a printer and a scanner: PT-01 to PT-13 were run, and the long guard bars, the smaller digits and thin bars were read from paper.
+- ZPL of control characters in Code 128 (P-4): read correctly from a printer, PT-09.
+- Found in PT-06: the separator of a GS1 QR Code in ZPL was printed as the text `>8`. The library now gives the GS character, and `%` is an error in GS1 mode.
+- Found in PT-08: a UPC-A sent as `]E0` and 12 digits, without the zero at the start, was an error in `BarcodeReading.Parse` without a type. Decided by the user: it is now read as `UpcA`.
+- The ZPL of a normal QR Code that starts with `>8` gave a GS1 QR Code without it. Found by reading the code and seen in the emulator Labelary, not on a printer ([[10-Development/Physical-Tests]]). Decided by the user: it is now an error.
+
+From the review of the code given by the user. The first four have tests that failed before the change:
+
+- The text of a centred label was cut on the right in some sizes. In 4860 texts of each kind, with sizes from 8 to 60 pixels, it was 109 with only digits and 462 with capital letters and digits. Now it is none. With symbols, a few can still lose a small part.
+- `Gs1DigitalLink.Domain` accepted control characters, backslashes and bad percent-encoding, which then were in the URI. Now they are an error.
+- A URI with a repeated AI was an error. Decided by the user: the last value replaces the one before. `Gs1ElementString.Add` does the same, also decided by the user, and follows the rules of `Set`; 3102 is an error when there is a 3103. `Gs1DigitalLink.Set` had other rules: it kept 3102 and 3103 together, and did not fill the GTIN of 02 and 03 with zeros. Now it has the ones of `Gs1ElementString.Set`. Data that was read, with `Parse` or from a scanner, keeps every value, and `Validate` and `ToDigitalLink` give an error.
+- `]E0` with 8 digits was an error in `BarcodeReading.Parse` without a type. Requested by the user: it is now read as `UpcE`. Confirmed with a real scanner, which sends these 8 digits: PT-12.
+- The Portuguese message about the domain had words missing.
+- `QrCodeBarcode` and `DataBarBarcode` could only save the image to a file. Requested by the user: `SaveImage` gives the bytes in every kind of barcode, with the format as `ImageFormat` or as text.
+- The README said that ITF-14 is `I2of5C` with 14 digits, which gives a barcode with 16. The text was corrected.
+- `Quietzone` stays `false` by default in the linear barcodes. Decided by the user ([[04-Applications/QuietZone]]).
+
 ## Closed on 2026-12-27
 
 - The CI ran only on Windows. Requested by the user: a second job runs the tests on Linux, for .NET 8 and .NET Standard 2.0.
-- ZPL of Code 39 with check digit has no check digit (P-2): `Code39C` and `Code39` give the same ZPL text. Decided by the user: the text stays the same and the README explains that the `^B3` command asks the printer for the digit. Adding it to the text would give two digits to the programs that already ask for it. Not verified on a printer: PT-10.
+- ZPL of Code 39 with check digit has no check digit (P-2): `Code39C` and `Code39` give the same ZPL text. Decided by the user: the text stays the same and the README explains that the `^B3` command asks the printer for the digit. Adding it to the text would give two digits to the programs that already ask for it. Verified on a printer on 2026-12-30: PT-10.
 
 ## Closed after the second audit (2026-12-24)
 

@@ -115,15 +115,77 @@ public class Gs1DigitalLinkEngineTests
         Assert.False(Gs1DigitalLink.TryParse("https://a.pt/01/09506000134353", out _, out _, Gs1Validation.Relaxed));
     }
 
-    // Antes, o valor da query substituia o do caminho sem aviso.
-    [Fact]
-    public void An_ai_with_two_values_is_rejected_in_every_mode()
+    [Theory]
+    [InlineData("/10/A/10/A", "/10/A")]
+    [InlineData("/10/A/10/B", "/10/B")]
+    [InlineData("/10/A/21/S1/10/B", "/10/B/21/S1")]
+    [InlineData("/10/A?10=B", "/10/B")]
+    [InlineData("/10/A?lot=B", "/10/B")]
+    [InlineData("?17=261231&17=271231", "?17=271231")]
+    public void Last_value_of_a_repeated_ai_replaces_the_one_before(string data, string expected)
     {
-        const string uri = "https://a.pt/01/09506000134352/10/A?10=";
-        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + "B"));
-        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + "B", Gs1Validation.Relaxed));
+        const string uri = "https://a.pt/01/09506000134352";
+        Assert.Equal(uri + expected, Gs1DigitalLink.Parse(uri + data).ToString());
+        Assert.Equal(uri + expected, Gs1DigitalLink.Parse(uri + data, Gs1Validation.Relaxed).ToString());
+    }
+
+    // The same operation in Gs1ElementString has to give the same data.
+    [Theory]
+    [InlineData("3103", "001500", "3102", "000150")]
+    [InlineData("3922", "1299", "3920", "13")]
+    [InlineData("10", "A", "10", "B")]
+    [InlineData("3103", "001500", "3202", "000150")]
+    public void Set_replaces_the_same_ais_as_in_an_element_string(string first, string value, string second, string other)
+    {
+        Gs1DigitalLink link = Gs1DigitalLink.ForGtin("09506000134352").Set(first, value).Set(second, other);
+        Assert.Equal(new Gs1ElementString().Set("01", "09506000134352").Set(first, value).Set(second, other).ToString(), link.ToGs1ElementString().ToString());
+    }
+
+    [Theory]
+    [InlineData("02", "96385074")]
+    [InlineData("02", "036000291452")]
+    [InlineData("02", "4006381333931")]
+    [InlineData("03", "4006381333931")]
+    public void Set_fills_the_same_gtins_as_in_an_element_string(string ai, string gtin)
+    {
+        var link = new Gs1DigitalLink("10", "A") { Validation = Gs1Validation.Relaxed };
+        Assert.Equal(new Gs1ElementString().Set("10", "A").Set(ai, gtin).ToString(), link.Set(ai, gtin).ToGs1ElementString().ToString());
+    }
+
+    [Fact]
+    public void Null_is_an_argument_null_error_as_in_an_element_string()
+    {
+        Gs1DigitalLink link = Gs1DigitalLink.ForGtin("09506000134352");
+        Assert.Equal("ai", Assert.Throws<ArgumentNullException>(() => link.Set(null!, "A")).ParamName);
+        Assert.Throws<ArgumentNullException>(() => link.Set("10", null!));
+        Assert.Throws<ArgumentNullException>(() => Gs1DigitalLink.ForGtin(null!));
+    }
+
+    [Fact]
+    public void Set_with_a_wrong_value_changes_nothing()
+    {
+        Gs1DigitalLink link = Gs1DigitalLink.ForGtin("09506000134352").Set("3103", "001500");
+        Assert.Throws<ArgumentException>(() => link.Set("3102", "15"));
+        Assert.Equal("(01)09506000134352(3103)001500", link.ToGs1ElementString().ToString());
+    }
+
+    // Two weights that were read are an error, and not only the last one without warning.
+    [Fact]
+    public void Data_that_was_read_with_two_weights_is_an_error()
+    {
+        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse("https://a.pt/01/09506000134352?3103=001500&3102=000150"));
+        Assert.Throws<ArgumentException>(() => Gs1ElementString.Parse("(01)09506000134352(3103)001500(3102)000150").ToDigitalLink().ToString());
+    }
+
+    [Fact]
+    public void Repeated_key_or_element_string_with_two_values_is_an_error()
+    {
+        const string uri = "https://a.pt/01/09506000134352";
+        Assert.Equal(uri, Gs1DigitalLink.Parse(uri + "?01=09506000134352").ToString());
+        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse(uri + "?01=04006381333931", Gs1Validation.Relaxed));
+        Assert.Equal("https://a.pt/10/A", Gs1DigitalLink.Parse("https://a.pt/10/A?lot=A", Gs1Validation.Relaxed).ToString());   // the short name of the key
+        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.Parse("https://a.pt/10/A?lot=B", Gs1Validation.Relaxed));
         Assert.Throws<ArgumentException>(() => Gs1ElementString.Parse("(01)09506000134352(10)A(10)B").ToDigitalLink(validation: Gs1Validation.Relaxed));
-        Assert.Equal("https://a.pt/01/09506000134352/10/A", Gs1DigitalLink.Parse(uri + "A").ToString());
     }
 
     [Fact]

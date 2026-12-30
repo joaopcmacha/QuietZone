@@ -2,7 +2,7 @@
 title: Project overview
 type: project-overview
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - project
 ---
@@ -11,24 +11,20 @@ tags:
 
 ## What it is
 
-QuietZone is a C#/.NET library that draws one-dimensional (linear) barcodes as images. Besides the image it can return the bar and space widths ([[04-Applications/QuietZone|vectors]]) and a string with the encoded data for Zebra ZPL label printers ([[02-Architecture/ZPL-Output]]). Details of the code are in [[04-Applications/QuietZone]] and [[02-Architecture/System-Overview]].
+QuietZone is a C#/.NET library that draws barcodes as images, and reads, checks and writes GS1 data. It draws linear barcodes, QR Codes and GS1 DataBar. For the linear ones it can also return the bar and space widths ([[04-Applications/QuietZone|vectors]]) and, as for QR Codes, a string with the encoded data for Zebra ZPL label printers ([[02-Architecture/ZPL-Output]]). Details of the code are in [[04-Applications/QuietZone]] and [[02-Architecture/System-Overview]].
 
-Supported symbologies, taken one by one from the `Symbology` enum in [Enums.cs](../../QuietZone/Enums.cs) (the enum member name, then the `Description` attribute text exactly as written in the source):
+Linear barcodes, from the `Symbology` enum in [Enums.cs](../../QuietZone/Enums.cs), where each one has a comment:
 
-- `Code128ABC`: "Code 128 Start A"
-- `Code128BAC`: "Code 128 Start B"
-- `Code128AB`: "Code 128 Start A Supress C"
-- `Code128BA`: "Code 128 Start B Supress C"
-- `GS1128`: "GS1-128"
-- `Code39`: "Code 39"
-- `Code39Full`: "Code 39 Full ASCII"
-- `Code39C`: "Code 39 With Check Digit"
-- `Code39FullC`: "Code 39 Full ASCII With Check Digit"
-- `I2of5`: "Interleaved 2 of 5"
-- `I2of5C`: "Interleaved 2 of 5 With Check Digit"
-- `Ean13`: "EAN-13"
-- `UpcA`: "UPC-A"
-- `Ean8`: "EAN-8"
+- `Code128ABC`, `Code128BAC`, `Code128AB` and `Code128BA`: Code 128. The letters say which subsets it uses and which it prefers. `Code128BAC` is the usual choice.
+- `GS1128`: GS1-128.
+- `Code39`, `Code39Full`, `Code39C` and `Code39FullC`: Code 39, `Full` with all the ASCII characters and `C` with check digit.
+- `I2of5` and `I2of5C`: Interleaved 2 of 5, `C` with check digit.
+- `Ean13`, `UpcA` and `Ean8`.
+
+The others have their own classes:
+
+- `QrCodeBarcode`: QR Code, GS1 QR Code and QR Code with a GS1 Digital Link.
+- `DataBarBarcode`: the six types of GS1 DataBar in `DataBarType`.
 
 ## Origin
 
@@ -48,9 +44,9 @@ GPL-3.0: the licence text is in [LICENSE](../../LICENSE) and `Directory.Build.pr
 
 ## Stated purpose of the ZPL output (user, 2026-11-16)
 
-The user stated that the ZPL output is meant to make it possible to generate the correct command to print a barcode with the ZPL language of Zebra printers (many other printers also emulate ZPL). This is a statement of purpose, not an approved requirement. What the library generates today differs from a complete command; see [[02-Architecture/ZPL-Output]] and [[07-Audits/Follow-Up/Proposed-Findings]]. The printer language itself is summarised in [[02-Architecture/ZPL-Language-Reference]].
+The user stated that the ZPL output is meant to make it possible to generate the correct command to print a barcode with the ZPL language of Zebra printers (many other printers also emulate ZPL). This is a statement of purpose, not an approved requirement. What the library generates today differs from a complete command, and on 2026-12-30 the user left that decision for later; see [[02-Architecture/ZPL-Output]] and [[07-Audits/Follow-Up/Proposed-Findings]]. The printer language itself is summarised in [[02-Architecture/ZPL-Language-Reference]].
 
 ## Not known
 
 - Which printer models and firmware will receive the ZPL; the manufacturer manual that is stored in the project covers the language, not a specific model ([[12-References/External-Documentation]]).
-- When the packages are published: the user decided (2026-12-24) to do it only after the tests with a physical printer ([[10-Development/Physical-Tests]]).
+- When the packages are published: the user decided (2026-12-24) to do it only after the tests with a physical printer. They were run on 2026-12-30 ([[10-Development/Physical-Tests]]); the packages are not published yet.

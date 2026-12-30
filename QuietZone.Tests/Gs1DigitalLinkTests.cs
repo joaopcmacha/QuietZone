@@ -68,6 +68,20 @@ public class Gs1DigitalLinkTests
         Assert.Equal("https://example.com/dl/01/09506000134352?src=a%20b", link.ToString());
     }
 
+    [Theory]
+    [InlineData("https://example.com\r\n")]
+    [InlineData("https://example.com\t/dl")]
+    [InlineData("https://example.com/\u0085")]
+    [InlineData("https://example.com/%ZZ")]
+    [InlineData("https://example.com/%4")]
+    [InlineData("https://example.com\\dl")]
+    [InlineData("https://example.com/%FF")]      // not UTF-8
+    public void Domain_that_would_give_a_wrong_uri_is_an_error(string domain)
+    {
+        Assert.Throws<ArgumentException>(() => Gs1DigitalLink.ForGtin("09506000134352", domain));
+        Assert.Equal("https://example.com/%C3%A7/01/09506000134352", Gs1DigitalLink.ForGtin("09506000134352", "https://example.com/%C3%A7").ToString());
+    }
+
     // Digital Link Standard 1.1.1, 5.9: in the query, only lot, exp and expdt are short names of AIs. The others are free parameters.
     [Theory]
     [InlineData("ser")]
@@ -114,7 +128,8 @@ public class Gs1DigitalLinkTests
     [InlineData("id.gs1.org/01/09506000134352")]                       // no scheme
     [InlineData("https://id.gs1.org/09506000134352")]                  // no key
     [InlineData("https://id.gs1.org/01/09506000134352/21/X/10/Y")]     // qualifiers out of order
-    [InlineData("https://id.gs1.org/01/09506000134352/10/Y/10/Z")]     // repeated
+    [InlineData("https://id.gs1.org/01/09506000134352?01=04006381333931")]     // another value for the key
+    [InlineData("https://id.gs1.org/%ZZ/01/09506000134352")]           // bad percent-encoding before the key
     [InlineData("https://id.gs1.org/01/09506000134352/10")]            // missing value
     [InlineData("https://id.gs1.org/01/09506000134352?17")]            // not name=value
     [InlineData("https://id.gs1.org/01/09506000134352?9999=1")]        // numeric but unknown

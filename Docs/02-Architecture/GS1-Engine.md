@@ -2,7 +2,7 @@
 title: GS1 engine
 type: architecture
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - architecture
   - gs1
@@ -14,7 +14,7 @@ How the library validates GS1 data. Origin and decisions: [[05-Requirements/Chan
 
 ## Parts
 
-The engine is in the project [QuietZone.BarcodeCore](../../QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj), which does not depend on the rest of the library. `LinearBarcode` and `QrCodeBarcode` are in `QuietZone`, which references it.
+The engine is in the project [QuietZone.BarcodeCore](../../QuietZone.BarcodeCore/QuietZone.BarcodeCore.csproj), which does not depend on the rest of the library. `LinearBarcode`, `QrCodeBarcode` and `DataBarBarcode` are in `QuietZone`, which references it.
 
 ```mermaid
 flowchart LR
@@ -27,6 +27,7 @@ flowchart LR
     V --> L[Gs1Linters]
     ES --> LB[LinearBarcode GS1-128]
     ES --> QR[QrCodeBarcode GS1 QR]
+    ES --> DB[DataBarBarcode]
     DL --> QN[QrCodeBarcode normal QR]
 ```
 

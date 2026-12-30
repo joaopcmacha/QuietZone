@@ -349,7 +349,7 @@
     <value>There is no GS1 AI at position {0} of the data: '{1}'.</value>
   </data>
   <data name="DomainInvalid" xml:space="preserve">
-    <value>Domain must be an http or https address without query or fragment, for example https://id.gs1.org.</value>
+    <value>Domain must be an http or https address without spaces, backslashes, control characters, query or fragment, for example https://id.gs1.org.</value>
   </data>
   <data name="AiIsTheKey" xml:space="preserve">
     <value>AI {0} is already the key of this link.</value>

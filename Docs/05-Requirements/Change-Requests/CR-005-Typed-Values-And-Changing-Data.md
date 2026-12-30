@@ -233,7 +233,7 @@ Each `Get` has its `Set`. AI 8005 (price per unit) stays as text, because the st
 
 - `Set` does not check the value, like `Add` today: `Validate` and `ToFnc1String` do. The typed methods check it immediately.
 - `Set` fills a GTIN with zeros to 14 digits: 8, 12 or 13 digits in 01 and 02; 12 or 13 in 03, which does not allow GTIN-8 (3.3.4, p. 209).
-- `Add` and `Parse` do not change.
+- `Add` and `Parse` do not change. Changed on 2026-12-30, decided by the user: `Add` follows the rules of `Set`. It replaces the value of an AI that is already there, fills a GTIN with zeros and rejects `310n`. The difference is that 3102 is an error when there is a 3103. `Parse` still keeps every value. `Gs1DigitalLink.Set` follows the rules of `Set` too.
 
 ## Errors
 
