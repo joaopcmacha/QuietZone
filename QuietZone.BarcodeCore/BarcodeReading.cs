@@ -13,7 +13,7 @@ namespace QuietZone
     {
         private const string Code39Characters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%";
 
-        // The types that agree with each identifier; the first is the result when the program gives none. No types: rejected on purpose.
+        // The types that agree with each identifier; the first is the result when the program gives none (but see "]E0" in Parse). No types: rejected on purpose.
         // General Specifications, Table 5-2 and 7.2.7. The ones that GS1 does not use come from Docs/12-References/AIM-Identifiers.md.
         private static readonly Dictionary<string, BarcodeType[]> Identifiers = new Dictionary<string, BarcodeType[]>(StringComparer.Ordinal)
         {
@@ -72,7 +72,7 @@ namespace QuietZone
         /// <param name="text">The text, with or without the AIM identifier at the start.</param>
         /// <param name="type">
         /// The kind of barcode. Without it and without an identifier, it is deduced. With an identifier, it must agree with it: "]E0" is an
-        /// EAN-13, a UPC-A or a UPC-E, and the result is <see cref="BarcodeType.Ean13"/> when no type is given.
+        /// EAN-13, a UPC-A or a UPC-E, and the result without a type is <see cref="BarcodeType.Ean13"/>, or <see cref="BarcodeType.UpcA"/> when the data has 12 digits.
         /// </param>
         /// <exception cref="ArgumentException">The kind of barcode could not be identified, or the data is not valid for it.</exception>
         public static BarcodeReading Parse(string text, BarcodeType? type = null)
@@ -88,7 +88,8 @@ namespace QuietZone
                     if (types.Length == 0) throw new Message("IdentifierNotSupported", identifier).Argument(nameof(text));
                     if (type != null && !types.Contains(type.Value))
                         throw new Message("IdentifierOfOtherType", identifier, type, types.Select(t => t.ToString()).Aggregate((list, item) => new Message("ListOr", list, item).ToString())).Argument(nameof(type));
-                    type = type ?? types[0];
+                    // Some scanners send a UPC-A without the zero at the start.
+                    type = type ?? (identifier == "]E0" && data.Length == 12 ? BarcodeType.UpcA : types[0]);
                 }
                 else if (type == null) throw new Message("IdentifierUnknown", identifier).Argument(nameof(text));
             }

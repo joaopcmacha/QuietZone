@@ -145,7 +145,7 @@ From the General Specifications 26.0, Table 5-2 (p. 323), except where noted. Th
 | `]Q1` | `QrCode` | Any text |
 | `]E1`, `]E2`, `]E3`, `]e1`, `]e2` | None | Error: add-on symbols, or kept for future use (p. 398) |
 
-- `]E0` does not say which of the three it is, so the result is `Ean13` unless the caller says another. This is not a deduction: the number is the same.
+- `]E0` does not say which of the three it is, so the result is `Ean13` unless the caller says another. This is not a deduction: the number is the same. Changed on 2026-12-30, approved by the user: with 12 digits the result is `UpcA`, because a scanner sent a UPC-A without the zero at the start (PT-08 in [[10-Development/Physical-Tests]]).
 - The identifiers that GS1 does not use come from the pages of two scanner manufacturers. The full list, the sources and their differences are in [[12-References/AIM-Identifiers]]. These are the ones that the library reads:
 
 | Identifier | Type | Note |

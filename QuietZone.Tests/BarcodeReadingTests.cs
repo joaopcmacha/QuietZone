@@ -12,6 +12,7 @@ public class BarcodeReadingTests
     // Every row of the two tables of identifiers in CR-006.
     [Theory]
     [InlineData("]E0", "4006381333931", BarcodeType.Ean13)]
+    [InlineData("]E0", "036000291452", BarcodeType.UpcA)]     // without the zero at the start, as a real scanner sent it (PT-08)
     [InlineData("]E4", "96385074", BarcodeType.Ean8)]
     [InlineData("]I0", "09506000134352", BarcodeType.Itf14)]
     [InlineData("]I1", "09506000134352", BarcodeType.Itf14)]
@@ -90,6 +91,13 @@ public class BarcodeReadingTests
         BarcodeReading reading = BarcodeReading.Parse(text, type);
         Assert.Equal(type, reading.Type);
         Assert.Equal(text.Substring(3), reading.Text);
+    }
+
+    [Fact]
+    public void Ean_identifier_with_12_digits_checks_the_check_digit()
+    {
+        Assert.Contains("check digit", ErrorOf(() => BarcodeReading.Parse("]E0036000291453")));
+        Assert.Contains("13 digits", ErrorOf(() => BarcodeReading.Parse("]E003600029145")));
     }
 
     [Fact]

@@ -2,7 +2,7 @@
 title: AIM symbology identifiers
 type: reference
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - references
   - readings
@@ -37,7 +37,7 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 
 | Identifier | Meaning | Sources | CR-006 |
 |---|---|---|---|
-| `]E0` | EAN-13, UPC-A or UPC-E, always 13 digits | G, H, Z | yes |
+| `]E0` | EAN-13, UPC-A or UPC-E, always 13 digits (note 7) | G, H, Z | yes |
 | `]E1` | Add-on of 2 digits, alone | G, H, Z | error |
 | `]E2` | Add-on of 5 digits, alone | G, H, Z | error |
 | `]E3` | EAN-13, UPC-A or UPC-E together with its add-on: 15 or 18 digits | G, H, Z | error |
@@ -251,3 +251,4 @@ The identifiers are defined by ISO/IEC 15424, which was not read. So this list m
 4. `]F1` and `]F3`: H gives two descriptions for each one. `]F1` is also "ABC Codabar, concatenated", and `]F3` is also "check digit checked and sent". The table has the description of Z.
 5. `]M0` and `]M1`: H gives two descriptions for each one. `]M1` is also "two check digits checked". The table has the description of Z.
 6. `]X0` does not identify one symbology. The sources give it to Bookland EAN, ISSN EAN, Trioptic Code 39, Code 32, Matrix, Chinese, Korean and NEC 2 of 5, Han Xin, postal codes and signature capture. Z also gives other letters to Code 32 (`]A`) and Han Xin (`]h`).
+7. `]E0`: 13 digits is what the sources say. A real scanner sent a UPC-A with 12, without the zero at the start (PT-08 in [[10-Development/Physical-Tests]]). The library reads both.

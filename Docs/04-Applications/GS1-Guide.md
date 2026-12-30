@@ -2,7 +2,7 @@
 title: GS1 usage guide
 type: guide
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - application
   - gs1
@@ -160,7 +160,7 @@ Console.WriteLine(guess.Type + " " + guess.IsDeduced);    // Ean13 True
 - **Set the scanner to send the AIM identifier**, the three characters such as `]C1` at the start. It says which barcode was read. Without it, the program can give the `BarcodeType`. The identifiers are in [[12-References/AIM-Identifiers]].
 - **Without both, the type is deduced and `IsDeduced` is `true`.** It is the most likely type, not a certain one. When the data proves nothing, such as `ABC123`, it is an error. Do not use a deduced type for something important without another check.
 - What is deduced: a web address is `QrCode`; 13, 12, 14 or 8 digits with a correct check digit are `Ean13`, `UpcA`, `Itf14`, `Ean8` or `UpcE`; valid AIs with a GS character, a check digit or a date are `Gs1128`. GS1 DataMatrix and GS1 QR Code send the same text as GS1-128, so they also give `Gs1128`.
-- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type.
+- When the text has an identifier and the program gives a type, they must agree. `]E0` is the same for EAN-13, UPC-A and UPC-E, so the result is `Ean13` unless the program gives another type. With 12 digits the result is `UpcA`: some scanners send a UPC-A without the zero at the start.
 - `Text` is the data as it was sent, without the identifier and the CR, LF or Tab at the end.
 - `Has`, `GetValue`, `GetDecimal`, `GetDate` and the others work as in `Gs1ElementString`. They answer for the GS1 barcodes and for a QR Code or Data Matrix with a GS1 Digital Link. In the other barcodes, `Has` is `false` and the others give `null`.
 - `ToGs1ElementString` gives a copy of the GS1 data, to change it or write it again. An EAN, a UPC or an ITF-14 gives AI 01. It is an error in a barcode without GS1 data, and for numbers that are not GTINs: internal use, refunds and coupons.
@@ -219,4 +219,4 @@ catch (ArgumentException e) { Console.WriteLine(e.Message); }   // Invalid GS1 d
 
 ## Printing with ZPL
 
-`ZplEncode` gives only the text of the `^FD` field; the caller writes the rest of the label ([[02-Architecture/ZPL-Output]]). GS1 QR Code by ZPL needs Link-OS 6.6 or later. None of this was tested on a printer yet: [[10-Development/Physical-Tests]].
+`ZplEncode` gives only the text of the `^FD` field; the caller writes the rest of the label ([[02-Architecture/ZPL-Output]]). GS1 QR Code by ZPL needs Link-OS 6.6 or later, and its text has the GS character (0x1D) between the AIs: send it as it is, or as text in a field with `^FH`. For that, first replace each `_` with `_5F`, and then each GS with `_1D`: the printer reads `_` and two hexadecimal digits, such as `_10` in a batch, as one byte. A value with `%` is an error. Tested on one printer on 2026-12-30: [[10-Development/Physical-Tests]].

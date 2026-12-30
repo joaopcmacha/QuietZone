@@ -145,10 +145,12 @@ namespace QuietZone
         /// <summary>
         /// Content for the ^FD field of a Zebra ^BQ command: error level, automatic input mode, then the data
         /// (for example "MA,Hello"). The printer draws the QR itself; send ^CI28 first for non-ASCII text.
-        /// GS1: the data starts with ">8" (FNC1) and each GS becomes ">8"; needs Link-OS 6.6 or later.
+        /// GS1: the data starts with ">8" (FNC1) and keeps the GS character (0x1D) between the AIs; needs Link-OS 6.6 or later.
+        /// To write GS as text, use a field with ^FH: first replace each "_" with "_5F", and then each GS with "_1D".
+        /// GS1 data with "%" is an InvalidOperationException: the printer can use the mode in which "%" is the separator.
+        /// Other data that starts with ">8" is an InvalidOperationException too: the printer would make a GS1 QR Code without it.
         /// Data with "^" or "~", which start the commands of the printer, is an InvalidOperationException.
         /// So is data that does not fit in the QR Code of <see cref="Image"/>, also when the printer could fit it by mixing modes.
-        /// shortcut: the ">8" separator and its position after the "MA," switches are not checked on a printer; test on hardware.
         /// </summary>
         public string ZplEncode
         {
@@ -157,10 +159,10 @@ namespace QuietZone
                 string data = DataToEncode();
                 if (data.IndexOfAny(new[] { '^', '~' }) >= 0)
                     throw new Message("ZplCommandInData").InvalidOperation();
-                if (Gs1 && data.Contains(">8")) throw new Message("ZplSeparatorInData").InvalidOperation();
+                if (Gs1 && data.Contains("%")) throw new Message("ZplSeparatorInData").InvalidOperation();
+                if (!Gs1 && data.StartsWith(">8", StringComparison.Ordinal)) throw new Message("ZplGs1StartInData").InvalidOperation();
                 QrEncoder.Encode(data, ErrorCorrection, Gs1);   // Only for its errors: the printer does not say that the data does not fit.
-                if (!Gs1) return ErrorCorrection + "A," + data;
-                return ErrorCorrection + "A,>8" + data.Replace(Gs1ElementString.Gs.ToString(), ">8");
+                return ErrorCorrection + (Gs1 ? "A,>8" : "A,") + data;
             }
         }
 

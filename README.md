@@ -231,7 +231,11 @@ string fieldData = gs1.ZplEncode;
 Console.WriteLine(fieldData);   // >;>8010950600013435210>6ABC123
 ```
 
-`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). For `Code39C` and `Code39FullC` the text does not have the check digit: ask the printer for it in the command, with `^B3N,Y`. For a QR Code, a value with `^` or `~` is an error, because the printer would read it as a command: print the image instead. It has not been tested on a printer yet; the [tests to do](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/10-Development/Physical-Tests.md) are listed.
+`ZplEncode` is only the text that goes between `^FD` and `^FS`. Your code writes the rest of the label, with the barcode command (`^BC`, `^BQ`, ...). For `Code39C` and `Code39FullC` the text does not have the check digit: ask the printer for it in the command, with `^B3N,Y`. For a QR Code, a value with `^` or `~` is an error, because the printer would read it as a command: print the image instead. In a GS1 QR Code `%` is also an error, because the printer can read it as the separator. In the other QR Codes, a value that starts with `>8` is an error, because the printer would make a GS1 QR Code.
+
+The text of a GS1 QR Code has the GS character (0x1D) between the AIs. Send it to the printer as it is, or as text in a field with `^FH`: first replace each `_` with `_5F`, and then each GS with `_1D`. It needs Link-OS 6.6 or later.
+
+The ZPL was tested on one printer, at 203 dpi: see the [results](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/10-Development/Physical-Tests.md).
 
 ## Known limits
 

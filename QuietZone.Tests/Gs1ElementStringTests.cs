@@ -149,13 +149,29 @@ public class Gs1ElementStringTests
         qr.Gs1Rules = Gs1Validation.Relaxed;
         using var image = qr.Image;
         Assert.Equal("10ABC" + Gs + "211", TestHelpers.DecodeQr(image).Text);
-        Assert.Equal("MA,>810ABC>8211", qr.ZplEncode);
+        Assert.Equal("MA,>810ABC" + Gs + "211", qr.ZplEncode);
 
         Assert.Throws<ArgumentException>(() => new QrCodeBarcode("(01)09506000134353") { Gs1 = true, Gs1Rules = 0 }.Image);   // digito de controlo errado
         Assert.Throws<ArgumentNullException>(() => QrCodeBarcode.FromElementString(null));
     }
 
+    // Read from a printer on 2026-12-30: "%" came out as GS, and ">8" after the start as text.
     [Fact]
-    public void Gs1_zpl_rejects_data_that_looks_like_the_separator() =>
-        Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode("(01)09506000134352(10)A>8B") { Gs1 = true }.ZplEncode);
+    public void Gs1_zpl_rejects_data_that_looks_like_the_separator()
+    {
+        Assert.Throws<InvalidOperationException>(() => new QrCodeBarcode("(01)09506000134352(10)A%B") { Gs1 = true }.ZplEncode);
+        Assert.Equal("MA,>8010950600013435210A>8B", new QrCodeBarcode("(01)09506000134352(10)A>8B") { Gs1 = true }.ZplEncode);
+        Assert.Equal("MA,A%B", new QrCodeBarcode("A%B").ZplEncode);
+    }
+
+    // The printer takes ">8" at the start for FNC1, so a plain QR would be a GS1 QR Code without it.
+    [Fact]
+    public void Zpl_of_a_plain_qr_that_starts_like_a_gs1_qr_is_an_error()
+    {
+        var qr = new QrCodeBarcode(">8abc");
+        Assert.Contains("\">8\"", Assert.Throws<InvalidOperationException>(() => qr.ZplEncode).Message);
+        using SkiaSharp.SKBitmap image = qr.Image;   // the image has no such problem
+        Assert.Equal("MA,a>8", new QrCodeBarcode("a>8").ZplEncode);
+        Assert.Equal("MA,>9", new QrCodeBarcode(">9").ZplEncode);
+    }
 }

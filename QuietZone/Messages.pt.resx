@@ -101,8 +101,12 @@
     <comment>The data contains "^" or "~", which the printer would read as a command. Print the image instead.</comment>
   </data>
   <data name="ZplSeparatorInData" xml:space="preserve">
-    <value>Os dados têm "&gt;8", que a impressora leria como um separador GS1. Imprima antes a imagem.</value>
-    <comment>The data contains "&gt;8", which the printer would read as a GS1 separator. Print the image instead.</comment>
+    <value>Os dados têm "%", que a impressora pode ler como um separador GS1. Imprima antes a imagem.</value>
+    <comment>The data contains "%", which the printer can read as a GS1 separator. Print the image instead.</comment>
+  </data>
+  <data name="ZplGs1StartInData" xml:space="preserve">
+    <value>Os dados começam por "&gt;8", que a impressora leria como o início de um GS1 QR Code. Imprima antes a imagem.</value>
+    <comment>The data starts with "&gt;8", which the printer would read as the start of a GS1 QR Code. Print the image instead.</comment>
   </data>
   <data name="HalfCharacter" xml:space="preserve">
     <value>O valor tem metade de um carácter Unicode, na posição {0}.</value>

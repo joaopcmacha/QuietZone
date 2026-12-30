@@ -1,8 +1,8 @@
 ---
 title: Physical tests
 type: test-plan
-status: pending
-updated: 2026-12-27
+status: current
+updated: 2026-12-30
 tags:
   - development
   - tests
@@ -10,13 +10,13 @@ tags:
 
 # Physical tests
 
-Tests that need a **Zebra printer and a scanner**. The automated tests only compare the ZPL text and read the images; they do not show what a printer does with the ZPL. None of these has been run yet.
+Tests that need a **printer that accepts ZPL and a scanner**. The automated tests only compare the ZPL text and read the images; they do not show what a printer does with the ZPL. The first ones were run on 2026-12-30.
 
 ## How to run them
 
 1. Send the ZPL of the test to the printer. It is a complete label: the library gives the text between `^FD` and `^FS` (`ZplEncode`), and the rest was added here.
 2. Read the printed barcode with a scanner that shows the symbology identifier and the GS character. For GS1-128 the identifier must be `]C1`.
-3. Write the result, the date, the printer model and the firmware in the table.
+3. Write the result, the date, the kind of printer and its dpi in the table. Do not write the brand, the model or other data that identifies the equipment.
 
 ## Tests
 
@@ -70,9 +70,10 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 
 - Value: `(01)09506000134352(10)ABC123(21)SERIAL`
 - Expected reading: The three AIs, and the scanner reports GS1 QR Code (`]Q3`), not a normal QR Code (`]Q1`).
+- `_1D`, with `^FH`, is the GS character that the text of the library has. Until 2026-12-30 the library gave `>8` there.
 
 ```text
-^XA^FO50,50^BQN,2,6^FDMA,>8010950600013435210ABC123>821SERIAL^FS^XZ
+^XA^FO50,50^BQN,2,6^FH^FDMA,>8010950600013435210ABC123_1D21SERIAL^FS^XZ
 ```
 
 ### PT-07. EAN-13, first digit
@@ -88,7 +89,7 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 
 - Use the labels of PT-02 (GS1-128), PT-06 (GS1 QR Code) and PT-07 (EAN-13), and a UPC-A. Set the scanner to send the AIM identifier and the GS character.
 - Give the complete text to `BarcodeReading.Parse`, without changing it.
-- Expected result: the types `Gs1128`, `Gs1QrCode` and `Ean13`, and the values of the labels. The UPC-A gives `Ean13` with 13 digits, or `UpcA` when the program gives that type.
+- Expected result: the types `Gs1128`, `Gs1QrCode` and `Ean13`, and the values of the labels. The UPC-A gives `Ean13` with 13 digits, or `UpcA` when the program gives that type or the scanner sends 12 digits.
 - Write down if the scanner sends another character in place of GS, or a UPC-A without the zero at the start.
 
 ### PT-09. Code 128, control character
@@ -120,18 +121,51 @@ Tests that need a **Zebra printer and a scanner**. The automated tests only comp
 
 ## Results
 
-| Test | Result | Date | Printer and firmware |
+| Test | Result | Date | Printer |
 |---|---|---|---|
-| PT-01 | Pending | | |
-| PT-02 | Pending | | |
-| PT-03 | Pending | | |
-| PT-04 | Pending | | |
-| PT-05 | Pending | | |
-| PT-06 | Pending | | |
-| PT-07 | Pending | | |
-| PT-08 | Pending | | |
-| PT-09 | Pending | | |
-| PT-10 | Pending | | |
-| PT-11 | Pending | | |
+| PT-01 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-02 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-03 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-04 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-05 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-06 | Correct after a correction in the library. With `>8` as the separator, it was read as text: `ABC123>821SERIAL`. With GS it is correct: with this value, sent as the byte 0x1D, and with other values, as the byte and as `_1D` with `^FH` (table below) | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-07 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-08 | `Gs1128`, `Gs1QrCode` and `Ean13` correct, with GS. The scanner sends a UPC-A as `]E0` and 12 digits, without the zero at the start: `Parse` without a type gave an error. Corrected in the library on the same day, and read again from paper: it gives `UpcA` | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-09 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-10 | Correct, with the value `P2-B1`: the printer adds the check digit with `Y` | 2026-12-30 | ZPL printer, 203 dpi |
+| PT-11 | Correct, the three images | 2026-12-30 | Office printer, 600 dpi, on paper |
+
+### Separator of a GS1 QR Code
+
+Run on 2026-12-30 with the same printer and scanner, to correct PT-06. The scanner had to give `]Q3`, and GS between the batch and AI 21.
+
+| Separator | Field | Reading |
+|---|---|---|
+| `_1D` with `^FH` | `^FH^FDMA,>8010950600013435210SEPA_1D21QZ6^FS` | `]Q3010950600013435210SEPA<GS>21QZ6`: correct |
+| The byte 0x1D | `^FDMA,>8010950600013435210SEPB<GS>21QZ6^FS` | `]Q3010950600013435210SEPB<GS>21QZ6`: correct |
+| `%` | `^FDMA,>8010950600013435210SEPD%21QZ6^FS` | `]Q3010950600013435210SEPD<GS>21QZ6`: the printer gives GS for `%`, so a real `%` in the data would be lost |
+
+`<GS>` is the byte 0x1D. Because of the third one, `ZplEncode` gives an error for `%` in GS1 mode.
+
+### Images on paper
+
+Run on 2026-12-30 with the same scanner and an office printer, at 600 dpi: 29 images, all read with the correct data. They are the linear barcodes, QR Code, GS1 QR Code, GS1 Digital Link and the three of PT-11. They include the long guard bars and the smaller digits of EAN and UPC, the three rotations, and Code 128 with bars of 0.169 mm and 0.127 mm.
+
+Three images had colours: dark blue bars, dark green on light yellow, and black on orange. This printer is black and white, so they were read in greys. The colours were read only on a screen.
+
+### Emulator (not a physical test)
+
+On 2026-12-30 six fields of `^BQ` were drawn by [Labelary](https://labelary.com), an online emulator of ZPL, and read with ZXing.Net. The emulator is not the printer: it gave the same result as the real printer in three known cases, and another one for `%`.
+
+| Field | Labelary | Real printer |
+|---|---|---|
+| `MA,QuietZone Z-17` | `]Q1`, correct | The same |
+| `MA,>8010950600013435210ABC123<GS>21SERIAL` | `]Q3`, with GS | The same |
+| `MA,>8010950600013435210ABC123>821SERIAL` | `]Q3`, with `>8` as text | The same |
+| `MA,>8010950600013435210SEPD%21QZ6` | `]Q3`, with `%` | GS in place of `%` |
+| `MA,Código Z-20 ção`, with `^CI28` | `]Q1`, correct: UTF-8, without ECI. Without `^CI28` the data is the same, so this does not test that command | Not printed |
+| `MA,>8abc` | `]Q3` and `abc`: a GS1 QR Code without the `>8`. Since then, the library gives an error for this value | Not printed |
 
 PT-09 and PT-10 are the tests of P-4 and P-2, in [[07-Audits/Follow-Up/Proposed-Findings]].
+
+All the tests used the same 2D scanner. The labels had other sizes than the ones above, with the same data.
