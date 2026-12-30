@@ -44,4 +44,4 @@ These observations come from comparing the ZPL manual ([[02-Architecture/ZPL-Lan
 
 ## What is still to be decided
 
-Nothing in P-1 to P-4. Only whether `ZplEncode` should stay a data string or become a complete command ([[00-Project/Overview]]).
+Nothing in P-1 to P-4. Only whether `ZplEncode` should stay a data string or become a complete command ([[00-Project/Overview]]). The user left it for later on 2026-12-30.

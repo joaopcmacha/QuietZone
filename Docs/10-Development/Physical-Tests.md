@@ -118,6 +118,26 @@ Tests that need a **printer that accepts ZPL and a scanner**. The automated test
 - Set the scanner to read GS1 DataBar, stacked included, and to send the AIM identifier and the GS character.
 - Expected reading: `]e0` and `0109506000134352` in the first two; `]e0`, `0109506000134352`, `10ABC`, GS and `21123456` in the third.
 - The third is the most important: ZXing.Net cannot check it, because it does not follow the rule of the standard for an AI after letters.
+- The types with one row are in PT-13.
+
+### PT-12. UPC-E in `BarcodeReading`
+
+- Use a UPC-E with the number `04567840`, or the one of a product. The library does not generate UPC-E, so the barcode has to come from another program.
+- Set the scanner to read UPC-E and to send the AIM identifier and the check digit. Give the complete text to `BarcodeReading.Parse`, without a type.
+- Expected reading: `]E0` and `04567840` (`UpcE`), `045670000080` (`UpcA`) or `0045670000080` (`Ean13`). In the three, `ToGs1ElementString` gives `(01)00045670000080`.
+- Write down which of the three the scanner sends. Wrong if the identifier is another one, or if the check digit is missing.
+
+### PT-13. GS1 DataBar with one row
+
+- Make the four images of the table with `DataBarBarcode`, and set the scanner as in PT-11.
+- The third is the most important, for the same reason as in PT-11: ZXing.Net reads only as far as `10ABC`.
+
+| Type | Value | Expected reading |
+|---|---|---|
+| `Omnidirectional` | `(01)09506000134352` | `]e00109506000134352` |
+| `Truncated` | `(01)04006381333931` | `]e00104006381333931` |
+| `Expanded` | `(01)09521234567899(10)ABC(21)123456` | `]e0010952123456789910ABC<GS>21123456` |
+| `Expanded` | `(01)90614141000015(3103)001750(17)261231` | `]e00190614141000015310300175017261231` |
 
 ## Results
 
@@ -134,6 +154,8 @@ Tests that need a **printer that accepts ZPL and a scanner**. The automated test
 | PT-09 | Correct | 2026-12-30 | ZPL printer, 203 dpi |
 | PT-10 | Correct, with the value `P2-B1`: the printer adds the check digit with `Y` | 2026-12-30 | ZPL printer, 203 dpi |
 | PT-11 | Correct, the three images | 2026-12-30 | Office printer, 600 dpi, on paper |
+| PT-12 | Correct: the scanner sends `]E0` and the 8 digits, `]E004567840`. `Parse` without a type gives `UpcE` and `(01)00045670000080` | 2026-12-30 | Image made with ZXing.Net |
+| PT-13 | Correct, the four images, with GS in the third. `Parse` gives `Gs1DataBar` and the right values | 2026-12-30 | Images of the library |
 
 ### Separator of a GS1 QR Code
 
@@ -168,4 +190,4 @@ On 2026-12-30 six fields of `^BQ` were drawn by [Labelary](https://labelary.com)
 
 PT-09 and PT-10 are the tests of P-4 and P-2, in [[07-Audits/Follow-Up/Proposed-Findings]].
 
-All the tests used the same 2D scanner. The labels had other sizes than the ones above, with the same data.
+PT-01 to PT-11 used the same 2D scanner. The labels had other sizes than the ones above, with the same data.

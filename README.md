@@ -81,7 +81,7 @@ var fresh = new DataBarBarcode("(01)90614141000015(3103)001750(17)261231", DataB
 fresh.SaveImageToFile("databar-expanded.png", ImageFormat.Png);
 ```
 
-`Omnidirectional`, `Truncated`, `Stacked` and `StackedOmnidirectional` hold only a GTIN; `Expanded` and `ExpandedStacked` hold any AIs, up to 74 digits (with a GTIN) or 41 characters with letters, AIs included. `ModuleSize` is the pixels of each module, as in a QR Code. There is no text under the bars and no ZPL: print the image. It has not been tested with a scanner yet.
+`Omnidirectional`, `Truncated`, `Stacked` and `StackedOmnidirectional` hold only a GTIN; `Expanded` and `ExpandedStacked` hold any AIs, up to 74 digits (with a GTIN) or 41 characters with letters, AIs included. `ModuleSize` is the pixels of each module, as in a QR Code. There is no text under the bars and no ZPL: print the image. The six types were read by a real scanner.
 
 ### Read and change GS1 data
 
@@ -148,7 +148,7 @@ Console.WriteLine(label.Encoder.BarcodeHeight);         // 375, the height that 
 
 - With `None`, when `BarcodeHeight` was not set the height is the one of `Default`. Low bars are harder to read: check them with your scanner.
 - The X-dimension is the width of the thinnest bar. For 0.33 mm, the normal size of a product in a shop, an EAN-13 has 22.85 mm and an EAN-8 has 18.23 mm. EAN and UPC cannot be reduced, because the scanners of the shops read them in any direction.
-- ITF-14 is `Symbology.I2of5` or `I2of5C` with 14 digits. In any other barcode, a GS1 rule is an error, because GS1 has no height for it.
+- ITF-14 is `Symbology.I2of5` with the 14 digits, or `I2of5C` with the first 13, because it adds the check digit. In any other barcode, a GS1 rule is an error, because GS1 has no height for it.
 - The height is of the bars only, without the text and without the extra length of the guard bars of EAN and UPC.
 - The library does not know where the label is used, and does not check the X-dimension that GS1 asks for there. The values are from the GS1 General Specifications 26.0, 5.12.3, tables 1 to 5. Healthcare, tobacco, returnable assets and some other uses have their own tables, which have no rule here yet: see [the list](https://github.com/joaopcmacha/QuietZone/blob/master/Docs/02-Architecture/GS1-Rules.md#height-of-the-bars-heightrule).
 - In ZPL the height is in the command that your code writes (such as `^BC`), so `HeightRule` changes only the image and the vectors.
@@ -215,7 +215,7 @@ Use dark bars on a light background. Many scanners use red light and see red, or
 
 ### Images
 
-The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage("png")`. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size. Each call draws a new image, so keep it in a variable and dispose it:
+The saved file has the DPI in its metadata, so it prints at the right size. For bytes instead of a file, use `barcode.SaveImage(ImageFormat.Png)` or `barcode.SaveImage("png")`: the linear barcodes, the QR Code and the GS1 DataBar have both. `barcode.Image` is an `SKBitmap`, which has no DPI: saving it yourself loses the size. Each call draws a new image, so keep it in a variable and dispose it:
 
 ```C#
 using (SKBitmap image = barcode.Image)

@@ -2,7 +2,7 @@
 title: GS1 rule catalogue
 type: architecture
 status: current
-updated: 2026-12-24
+updated: 2026-12-30
 tags:
   - architecture
   - gs1
@@ -77,7 +77,7 @@ In 4324 and 4325, the time `9999` is also accepted. It means that there is no ti
 | An AI is repeated with different values | `DuplicateAi` | GS1 reference engine |
 | 253, 255 and 8003 need their serial part when used with 8030 | `MissingRequired` | GS1 reference engine |
 
-A Digital Link rejects a repeated AI with different values in relaxed mode too, because a URI cannot hold both.
+A Digital Link holds one value of each AI. In a URI with a repeated AI, the last value replaces the one before: decision of the user, 2026-12-30. `Gs1ElementString.Add` replaces the value in the same way, also decided by the user. Data that was read keeps every value: an element string with two values for one AI cannot become a Digital Link, in relaxed mode too. A URI with two values for the key is an error.
 
 ## Digital Link URI (off in relaxed mode)
 
@@ -90,7 +90,7 @@ A Digital Link rejects a repeated AI with different values in relaxed mode too, 
 | Emojis, in the domain and in the extension parameters, also percent-encoded | none (`ArgumentException`) | Decision of the user, 2026-12-24 |
 | Text that is not valid Unicode: percent-encoded bytes that are not UTF-8, or half of a character | none (`ArgumentException`) | It cannot be written as UTF-8 |
 
-These are applied in every mode: http or https, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI, and no extension parameter named `lot`, `exp` or `expdt`. In the query, only these three short names are read as AIs; the others, such as `ser` and `cpv`, are extension parameters (GS1 Digital Link Standard 1.1.1, 5.9).
+These are applied in every mode: http or https, no spaces, backslashes or control characters in the domain, no fragment, valid percent-encoding, query parameters with "=", and no numeric names that are not an AI, and no extension parameter named `lot`, `exp` or `expdt`. In the query, only these three short names are read as AIs; the others, such as `ser` and `cpv`, are extension parameters (GS1 Digital Link Standard 1.1.1, 5.9).
 
 ## Typed values (`Gs1ElementString.Get...` and `Set...`)
 
@@ -102,12 +102,14 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 | A range of dates ends after it starts. One day is written as one date | General Specifications 26.0, 3.8.8 |
 | A temperature has two decimal places, and "-" at the end when it is negative | General Specifications 26.0, 3.7.48 to 3.7.51 |
 
-## Changing data (`Gs1ElementString.Set`)
+## Changing data (`Set` and `Add`)
+
+The same rules for `Gs1ElementString.Set`, `Gs1ElementString.Add` and `Gs1DigitalLink.Set`, by decision of the user on 2026-12-30. The other pairs of AIs that cannot be together, such as 01 and 37, are reported only by `Validate` and by the encoding, also by decision of the user: the relaxed rules accept them.
 
 | Rule | Source |
 |---|---|
 | A GTIN of 8, 12 or 13 digits is filled with zeros to 14 in 01 and 02. In 03 only 12 or 13 digits, because it does not accept a GTIN-8 | General Specifications 26.0, 3.3.2 to 3.3.4 |
-| AIs of four digits that start with 3 have the number of decimal places in the last digit. An item has only one of each group, so 3102 replaces 3103 | General Specifications 26.0, 3.2, note 3; dictionary, `ex` |
+| AIs of four digits that start with 3 have the number of decimal places in the last digit. An item has only one of each group, so with `Set` 3102 replaces 3103. With `Add` it is an error, whatever the rules in use (decision of the user, 2026-12-30) | General Specifications 26.0, 3.2, note 3; dictionary, `ex` |
 
 ## Readings (`BarcodeReading`)
 
@@ -117,6 +119,7 @@ These are applied in every mode: http or https, no fragment, valid percent-encod
 | EAN, UPC and ITF-14 have the right number of digits and check digit | General Specifications 26.0, 7.2.7 and 7.9 |
 | The number of an EAN, a UPC or an ITF-14 is AI 01, with 14 digits | General Specifications 26.0, 7.2.8 |
 | A UPC-E stands for 12 digits | General Specifications 26.0, Table 5-7 |
+| `]E0` with 12 digits is a UPC-A, and with 8 digits a UPC-E | None: the standard says 13 digits. Decisions of the user, 2026-12-30, in [[05-Requirements/Change-Requests/CR-006-Readings]] |
 | Numbers for internal use, refunds and coupons are not GTINs and have no AI | General Specifications 26.0, 1.2.2.2.1, Tables 1-4 and 1-5, and 2.1.11.3 |
 | Without identifier or type, the type is deduced from the address, the check digit, a date or the GS character | None: rules of the library, in [[05-Requirements/Change-Requests/CR-006-Readings]] |
 | Parentheses are not in the barcode | General Specifications 26.0, 4.14 |

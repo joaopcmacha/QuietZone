@@ -12,7 +12,7 @@ tags:
 
 Sources: the Git log of this repository (hash and date only; commit messages are not formal decisions and a commit does not prove that a requirement was approved) and the two earlier user sessions about this folder that were available on 2026-11-16. No conversation is linked or identified here.
 
-## Git history (19 commits, no tags)
+## Git history until 2026-11-16 (19 commits, no tags)
 
 Upstream author, 2019-2020:
 

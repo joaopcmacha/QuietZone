@@ -2,7 +2,7 @@
 title: Dependencies
 type: development
 status: current
-updated: 2026-12-29
+updated: 2026-12-30
 tags:
   - development
 ---
@@ -28,6 +28,6 @@ Requested by the user on 2026-12-29: one package that works with SkiaSharp 3.119
 - The job `skiasharp-4` of the CI runs the tests with the latest 4.x, on Windows and Linux, on each pull request and every Monday. If only that job fails, a new version of SkiaSharp changed something.
 - Checked on 2026-12-29 with 3.119.0 and 4.159.0, not with the versions between them: all the tests pass, and 938 images (all the symbologies, rotations and label positions) have the same pixels.
 
-Build status: the solution was not built with its own configuration during the documentation set-up. Only a copy targeting `net8.0` was compiled and run for observation ([[00-Project/Scope]]).
+Build status: on 2026-12-30 the solution builds in Release with 0 warnings, and the tests pass against the three builds of the library ([[00-Project/Progress]]).
 
 The upstream SkiaSharp migration is recorded in [[00-Project/Project-History]].

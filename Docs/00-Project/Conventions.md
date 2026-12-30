@@ -2,7 +2,7 @@
 title: Documentation conventions
 type: governance
 status: current
-updated: 2026-11-16
+updated: 2026-12-30
 tags:
   - project
   - governance
@@ -16,7 +16,7 @@ On 2026-11-16 the user chose to keep all documentation governance in the documen
 
 ## Commits
 
-Agents must not make Git commits. When documentation or code changes should be committed, the agent says so and the user makes the commit. This rule was stated by the user on 2026-11-16.
+Agents make a Git commit only when the user authorizes that commit. Decided by the user on 2026-12-25; before, since 2026-11-16, only the user made the commits.
 
 ## Language and format
 

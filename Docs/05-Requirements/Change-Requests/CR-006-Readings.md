@@ -133,7 +133,7 @@ From the General Specifications 26.0, Table 5-2 (p. 323), except where noted. Th
 
 | Identifier | Types that agree with it (the first is the result) | Data |
 |---|---|---|
-| `]E0` | `Ean13`, `UpcA`, `UpcE` | 13 digits |
+| `]E0` | `Ean13`, `UpcA`, `UpcE` | 13 digits; 12 or 8 are accepted too, as explained below |
 | `]E4` | `Ean8` | 8 digits |
 | `]I1`, `]I0` (7.2.7, p. 529) | `Itf14`, `Interleaved2of5` | 14 digits; any even number of digits when the caller says `Interleaved2of5` |
 | `]C1` | `Gs1128`, `Gs1DataBar`, `Gs1Composite` (p. 375 and 397) | AIs |
@@ -145,7 +145,7 @@ From the General Specifications 26.0, Table 5-2 (p. 323), except where noted. Th
 | `]Q1` | `QrCode` | Any text |
 | `]E1`, `]E2`, `]E3`, `]e1`, `]e2` | None | Error: add-on symbols, or kept for future use (p. 398) |
 
-- `]E0` does not say which of the three it is, so the result is `Ean13` unless the caller says another. This is not a deduction: the number is the same. Changed on 2026-12-30, approved by the user: with 12 digits the result is `UpcA`, because a scanner sent a UPC-A without the zero at the start (PT-08 in [[10-Development/Physical-Tests]]).
+- `]E0` does not say which of the three it is, so the result is `Ean13` unless the caller says another. This is not a deduction: the number is the same. Changed on 2026-12-30, approved by the user: with 12 digits the result is `UpcA`, because a scanner sent a UPC-A without the zero at the start (PT-08 in [[10-Development/Physical-Tests]]). Requested by the user on the same day: with 8 digits the result is `UpcE`, which is what a real scanner sent for a UPC-E (PT-12).
 - The identifiers that GS1 does not use come from the pages of two scanner manufacturers. The full list, the sources and their differences are in [[12-References/AIM-Identifiers]]. These are the ones that the library reads:
 
 | Identifier | Type | Note |
@@ -210,7 +210,7 @@ So the documentation must recommend that the scanner sends the identifier, and `
 | `Code128`, `Code39`, `Interleaved2of5` | The characters that the symbology allows | Error |
 
 - **Numbers that are not GTINs** (internal use, refunds, coupons): the reading works, and `ToElementString` is an error. The standard does not allow restricted numbers with an AI (1.2.2.2.1, p. 24). The prefixes are in Tables 1-4 and 1-5 (p. 26-27).
-- **Rules between AIs** are not checked in a reading, because the AIs of one item can be in different barcodes (4.13.2, p. 296). The program joins the readings with `Add` and calls `Validate()`.
+- **Rules between AIs** are not checked in a reading, because the AIs of one item can be in different barcodes (4.13.2, p. 296). The program joins the readings with `Add` and calls `Validate()`. Since 2026-12-30 `Add` replaces the value of a repeated AI, so the program must compare the values before, if they can be different.
 - **Compressed Digital Link** stays unsupported: `Text` has the address, and `ToElementString` is an error.
 
 ## Tests in the three frameworks
@@ -263,7 +263,7 @@ Recommended order with CR-005: phase 1 of this change, then CR-005, then the oth
 ## Risks
 
 - **A wrong deduction.** The flag is the protection; a program that ignores it can take an order number for an EAN-13.
-- **The scanner changes the data,** such as another character in place of GS (p. 539), or a UPC-A without the leading zero. No physical scanner was tested; add these readings to [[10-Development/Physical-Tests]].
+- **The scanner changes the data,** such as another character in place of GS (p. 539), or a UPC-A without the leading zero. No physical scanner was tested when this was written; one was on 2026-12-30: PT-08 in [[10-Development/Physical-Tests]].
 - **Restricted UPC-E numbers** that the scanner already expanded are not recognised, and are read as GTINs (2.1.11.3, p. 115), unless the program gives the type `UpcE`.
 
 ## Not in this change

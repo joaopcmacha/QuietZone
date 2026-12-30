@@ -83,7 +83,7 @@ ZXing.Net 0.16.9 does not return to numeric mode after an FNC1 either, so it mis
 - As in the plan, with these differences: the element widths are calculated by new code, because the two functions of Zint for them have their own copyright notice, of BSI; a GS that is not needed is removed before the encoding, because it would stop the compression; data over 77 characters is rejected at once.
 - All the 166 symbols of Zint in the tests are equal, module by module. A separate review compared the encoders with another port of Zint, in hundreds of thousands of cases, without differences in valid data.
 - Tests: 0 failed; 950 passed with .NET Framework, 951 with .NET Standard and 951 with .NET 8.
-- Read by a real scanner, from paper, on 2026-12-30, with the AI after letters: PT-11 in [[10-Development/Physical-Tests]].
+- Read by a real scanner, from paper, on 2026-12-30, with the AI after letters: PT-11 in [[10-Development/Physical-Tests]]. The types with one row were read on the same day: PT-13.
 
 ## Related records
 

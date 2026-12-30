@@ -25,9 +25,8 @@ tags:
 ## Pending (user decisions or inputs)
 
 - `netframework4.6.2` ([[08-Issues-Risks/Technical-Debt/DEBT-001-Target-Framework-Alias]]): decided on 2026-11-16 to leave it unchanged; nothing pending.
-- Physical tests: all run on 2026-12-30; PT-06 found an error, which was corrected in the library and tested again ([[10-Development/Physical-Tests]]).
+- Physical tests: PT-01 to PT-13 were run on 2026-12-30. PT-06 and PT-08 found errors, which were corrected in the library and tested again. What was not tested is in [[07-Audits/Follow-Up/Open-Findings]] ([[10-Development/Physical-Tests]]).
 - Sessions from the user's previous computer to complete [[00-Project/Project-History]].
-- Add the new files (`Docs/`, `Manuals/` as the user decides) to Git: the user makes the commits.
 
 ## Next
 
@@ -45,4 +44,5 @@ tags:
 - Colours of the bars and the background, with transparency in PNG: requested by the user and implemented on 2026-12-24 ([[04-Applications/QuietZone]]). Tests after it: 0 failed; 624 passed with .NET Framework, 625 with .NET Standard and 625 with .NET 8. Read by a real scanner on a screen on 2026-12-30, not on colour paper.
 - Second audit and the rest of the first one: requested by the user on 2026-12-24. Its problems 1 to 8, 10 and 13, and FIND-013, FIND-014 and FIND-017 to FIND-019, were corrected on the same day. Tests after it: 0 failed; 674 passed with .NET Framework, 675 with .NET Standard and 675 with .NET 8. What is still open is in [[07-Audits/Follow-Up/Open-Findings]].
 - Open findings that should be corrected: requested by the user on 2026-12-24. Points 4 to 10 of that day's list were corrected, and point 11, the test on Linux, was done: the 686 tests pass on Ubuntu 24.04. Tests after it: 0 failed; 685 passed with .NET Framework, 686 with .NET Standard and 686 with .NET 8. The ZPL and the encoded value of 5600 random values, and 1164 of 1392 sample images and errors, are the same as before; the other 228 are the new error of `HumanReadableValue`.
-- Review ZPL generation once the user decides what `ZplEncode` should produce.
+- Review of the code given by the user on 2026-12-30: each point was checked against the code. Decided by the user and done on the same day: the text of the label cut on the right, the checks of `Domain`, `]E0` with 8 digits, a repeated AI in a Digital Link and in `Gs1ElementString.Add`, `SaveImage` in every kind of barcode, and this documentation ([[07-Audits/Follow-Up/Open-Findings]]). Tests after it: 0 failed; 993 passed with .NET Framework, 994 with .NET Standard and 994 with .NET 8.
+- Review ZPL generation once the user decides what `ZplEncode` should produce. Left for later by the user on 2026-12-30.

@@ -461,8 +461,8 @@
     <comment>There is no GS1 AI at position {0} of the data: '{1}'.</comment>
   </data>
   <data name="DomainInvalid" xml:space="preserve">
-    <value>Dominío tem de ser um endereço http(s) query nem fragmento, por exemplo https://id.gs1.org.</value>
-    <comment>Domain must be an http or https address without query or fragment, for example https://id.gs1.org.</comment>
+    <value>O domínio tem de ser um endereço http ou https sem espaços, barras invertidas, caracteres de controlo, query nem fragmento, por exemplo https://id.gs1.org.</value>
+    <comment>Domain must be an http or https address without spaces, backslashes, control characters, query or fragment, for example https://id.gs1.org.</comment>
   </data>
   <data name="AiIsTheKey" xml:space="preserve">
     <value>O AI {0} já é a chave deste link.</value>

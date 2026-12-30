@@ -201,7 +201,11 @@ namespace QuietZone
             return SaveImage(ImageHelpers.FindCodecInfo(codec));
         }
 
-        private byte[] SaveImage(ImageFormat format)
+        /// <summary>
+        /// The bytes of the image file, with the DPI, in the given format.
+        /// </summary>
+        /// <exception cref="InvalidOperationException">No value, or JPEG with a transparent colour.</exception>
+        public byte[] SaveImage(ImageFormat format)
         {
             using (SKBitmap image = Image)
             {
